@@ -344,8 +344,8 @@ async function runSeedOnce(): Promise<void> {
     ]);
   }
 
-  // Update legacy Field 01 name if previously seeded
-  await fieldsCol.updateOne(
+  // Update legacy Field 01 name if previously seeded, then deduplicate seeded fields
+  await fieldsCol.updateMany(
     { name: "Pragati Home Turf Ground" },
     {
       $set: {
@@ -357,6 +357,20 @@ async function runSeedOnce(): Promise<void> {
       },
     }
   );
+
+  for (const fieldTag of [
+    "Field 01 • Academy Ground",
+    "Field 02 • College Ground",
+  ]) {
+    const dupes = await fieldsCol
+      .find({ tag: fieldTag })
+      .sort({ createdAt: 1 })
+      .toArray();
+    if (dupes.length > 1) {
+      const idsToDelete = dupes.slice(1).map((d) => d._id);
+      await fieldsCol.deleteMany({ _id: { $in: idsToDelete } });
+    }
+  }
 
   if (fieldCount === 0) {
     await fieldsCol.insertMany([
