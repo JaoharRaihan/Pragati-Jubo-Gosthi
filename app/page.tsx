@@ -34,10 +34,10 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-[#0B3502] text-white">
         <div className="absolute inset-0 opacity-22">
           <Image
-            src="/images/hero-stadium-legends.jpg"
-            alt="Pragati Jubo Gosthi Stadium Atmosphere"
+            src="/images/hero-legends-illustrated.jpg"
+            alt="Pragati Jubo Gosthi Football & Cricket Legends"
             fill
-            className="object-cover object-[50%_38%]"
+            className="object-cover object-center"
             priority
           />
         </div>
