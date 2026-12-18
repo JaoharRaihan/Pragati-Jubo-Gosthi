@@ -359,7 +359,7 @@ export default function ClubMembersSection({
                   Club Membership Form (সদস্য ফরম)
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Kuchiamora, Bauria, Sandwip, Chattagram
+                  Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattagram
                 </p>
               </div>
               <button
