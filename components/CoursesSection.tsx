@@ -283,6 +283,125 @@ const COURSES: CourseItem[] = [
     badgeBn: "ফ্রি রিসোর্স",
   },
 
+  // Curated Football YouTube Videos (shown first)
+  {
+    id: "fbv-u1",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 1",
+    titleBn: "ফুটবল অনুশীলন সেশন ১",
+    provider: "YouTube",
+    desc: "Recommended football training & match skills video.",
+    descBn: "ক্লাবের খেলোয়াড়দের জন্য নির্বাচিত ফুটবল অনুশীলন ভিডিও।",
+    url: "https://youtu.be/jWNJb3z_7q8",
+    badge: "Featured Video",
+    badgeBn: "নির্বাচিত ভিডিও",
+  },
+  {
+    id: "fbv-u2",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 2",
+    titleBn: "ফুটবল অনুশীলন সেশন ২",
+    provider: "YouTube",
+    desc: "Recommended football drills & ball control.",
+    descBn: "ফুটবল ড্রিলস ও বল কন্ট্রোল অনুশীলন।",
+    url: "https://youtu.be/K7acvXyyto0",
+    badge: "Featured Video",
+    badgeBn: "নির্বাচিত ভিডিও",
+  },
+  {
+    id: "fbv-u3",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 3",
+    titleBn: "ফুটবল অনুশীলন সেশন ৩",
+    provider: "YouTube",
+    desc: "Recommended football tactics & passing.",
+    descBn: "ফুটবল পাসিং ও মাঠের কৌশল।",
+    url: "https://youtu.be/WaaRc1VtbXo",
+    badge: "Featured Video",
+    badgeBn: "নির্বাচিত ভিডিও",
+  },
+  {
+    id: "fbv-u4",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 4",
+    titleBn: "ফুটবল অনুশীলন সেশন ৪",
+    provider: "YouTube",
+    desc: "Football skill development & agility.",
+    descBn: "ফুটবল স্কিল ও দ্রুতগতি অনুশীলন।",
+    url: "https://youtu.be/HJ0zBG0nczk",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-u5",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 5",
+    titleBn: "ফুটবল অনুশীলন সেশন ৫",
+    provider: "YouTube",
+    desc: "Football shooting & finishing practice.",
+    descBn: "শুটিং ও ফিনিশিং অনুশীলন।",
+    url: "https://youtu.be/x_H_Q-tJVS8",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-u6",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 6",
+    titleBn: "ফুটবল অনুশীলন সেশন ৬",
+    provider: "YouTube",
+    desc: "Football match awareness & movement.",
+    descBn: "ম্যাচ সচেতনতা ও পজিশনিং।",
+    url: "https://youtu.be/eISXGz4Z7nI",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-u7",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 7",
+    titleBn: "ফুটবল অনুশীলন সেশন ৭",
+    provider: "YouTube",
+    desc: "Football defending & team shape.",
+    descBn: "ডিফেন্ডিং ও দলগত ফর্মেশন।",
+    url: "https://youtu.be/RAUVaM9juz4",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-u8",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 8",
+    titleBn: "ফুটবল অনুশীলন সেশন ৮",
+    provider: "YouTube",
+    desc: "Football stamina & match fitness.",
+    descBn: "স্ট্যামিনা ও ম্যাচ ফিটনেস।",
+    url: "https://youtu.be/K1850UfG3Bs",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-u9",
+    kind: "video",
+    sport: "football",
+    title: "Football Training Session 9",
+    titleBn: "ফুটবল অনুশীলন সেশন ৯",
+    provider: "YouTube",
+    desc: "Football speed & reaction drills.",
+    descBn: "গতি ও রিঅ্যাকশন অনুশীলন।",
+    url: "https://youtu.be/hfowmMo3fl4",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+
   // 10 Football Video Resources
   {
     id: "fbv-1",
@@ -413,6 +532,99 @@ const COURSES: CourseItem[] = [
     url: "https://www.youtube.com/@FootballMadeSimple",
     badge: "Channel",
     badgeBn: "চ্যানেল",
+  },
+
+  // Curated Cricket YouTube Videos & Playlists (shown first)
+  {
+    id: "crv-u1",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Coaching Full Playlist",
+    titleBn: "ক্রিকেট কোচিং সম্পূর্ণ প্লেলিস্ট",
+    provider: "YouTube Playlist",
+    desc: "Complete cricket batting, bowling & fielding video series.",
+    descBn: "ব্যাটিং, বোলিং ও ফিল্ডিংয়ের সম্পূর্ণ প্লেলিস্ট।",
+    url: "https://youtube.com/playlist?list=PLx3PJUNvVHmtD50quwnWU1Ooto2YIWfsj",
+    badge: "Featured Playlist",
+    badgeBn: "নির্বাচিত প্লেলিস্ট",
+  },
+  {
+    id: "crv-u2",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Training Lesson 1",
+    titleBn: "ক্রিকেট অনুশীলন লেসন ১",
+    provider: "YouTube",
+    desc: "Recommended cricket technique & practice session.",
+    descBn: "ক্রিকেট টেকনিক ও নেট অনুশীলন ভিডিও।",
+    url: "https://youtu.be/GZsQ2lgz2Kc",
+    badge: "Featured Video",
+    badgeBn: "নির্বাচিত ভিডিও",
+  },
+  {
+    id: "crv-u3",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Training Lesson 2",
+    titleBn: "ক্রিকেট অনুশীলন লেসন ২",
+    provider: "YouTube",
+    desc: "Batting stance, footwork & shot selection.",
+    descBn: "ব্যাটিং স্ট্যান্স, ফুটওয়ার্ক ও শট সিলেকশন।",
+    url: "https://youtu.be/aDOJMB3TKfk",
+    badge: "Featured Video",
+    badgeBn: "নির্বাচিত ভিডিও",
+  },
+  {
+    id: "crv-u4",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Training Lesson 3",
+    titleBn: "ক্রিকেট অনুশীলন লেসন ৩",
+    provider: "YouTube",
+    desc: "Bowling rhythm, line & length drills.",
+    descBn: "বোলিং রিদম, লাইন ও লেংথ অনুশীলন।",
+    url: "https://youtu.be/s7Nsq8fv7qE",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "crv-u5",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Training Lesson 4",
+    titleBn: "ক্রিকেট অনুশীলন লেসন ৪",
+    provider: "YouTube",
+    desc: "Fielding agility, catching & throwing.",
+    descBn: "ফিল্ডিং, ক্যাচিং ও থ্রোয়িং অনুশীলন।",
+    url: "https://youtu.be/yj-4wXZI6tA",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "crv-u6",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Training Lesson 5",
+    titleBn: "ক্রিকেট অনুশীলন লেসন ৫",
+    provider: "YouTube",
+    desc: "Match strategy & game awareness.",
+    descBn: "ম্যাচ কৌশল ও খেলার পরিকল্পনা।",
+    url: "https://youtu.be/YJtJFeFbMvM",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "crv-u7",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Practice Series Playlist",
+    titleBn: "ক্রিকেট প্র্যাকটিস সিরিজ প্লেলিস্ট",
+    provider: "YouTube Playlist",
+    desc: "Full cricket training & skill-building playlist.",
+    descBn: "ক্রিকেট দক্ষতা উন্নয়নের সম্পূর্ণ প্লেলিস্ট।",
+    url: "https://youtube.com/playlist?list=PLHVi03gUGXTmh1m_fnoK0EQ1FBt40zxsP",
+    badge: "Playlist",
+    badgeBn: "প্লেলিস্ট",
   },
 
   // 10 Cricket Video Resources
@@ -550,7 +762,7 @@ const COURSES: CourseItem[] = [
 
 export default function CoursesSection() {
   const { t } = useLanguage();
-  const [kindTab, setKindTab] = useState<"course" | "video">("course");
+  const [kindTab, setKindTab] = useState<"course" | "video">("video");
   const [sportTab, setSportTab] = useState<"football" | "cricket">("football");
   const [showAll, setShowAll] = useState(false);
 
@@ -582,20 +794,6 @@ export default function CoursesSection() {
             <button
               type="button"
               onClick={() => {
-                setKindTab("course");
-                setShowAll(false);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                kindTab === "course"
-                  ? "bg-[#22272A] text-white"
-                  : "text-[var(--text-muted)]"
-              }`}
-            >
-              {t("Courses (20)", "কোর্স (২০)")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
                 setKindTab("video");
                 setShowAll(false);
               }}
@@ -605,7 +803,21 @@ export default function CoursesSection() {
                   : "text-[var(--text-muted)]"
               }`}
             >
-              {t("Videos (20)", "ভিডিও (২০)")}
+              {t("Videos", "ভিডিও")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setKindTab("course");
+                setShowAll(false);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                kindTab === "course"
+                  ? "bg-[#22272A] text-white"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              {t("Courses", "কোর্স")}
             </button>
           </div>
 
@@ -622,7 +834,7 @@ export default function CoursesSection() {
                 : "text-[var(--text-muted)]"
             }`}
           >
-            {t("Football (10)", "ফুটবল (১০)")}
+            {t("Football", "ফুটবল")}
           </button>
           <button
             type="button"
@@ -636,7 +848,7 @@ export default function CoursesSection() {
                 : "text-[var(--text-muted)]"
             }`}
           >
-            {t("Cricket (10)", "ক্রিকেট (১০)")}
+            {t("Cricket", "ক্রিকেট")}
           </button>
           </div>
         </div>
