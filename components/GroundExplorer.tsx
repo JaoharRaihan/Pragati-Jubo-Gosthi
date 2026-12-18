@@ -15,11 +15,17 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
     url: string;
     caption?: string;
   } | null>(null);
+  const [showAllPhotos, setShowAllPhotos] = useState(false);
+
+  const INITIAL_PHOTO_LIMIT = 3;
 
   if (!fields.length) return null;
 
   const active =
     fields.find((f) => (f._id || f.name) === activeId) || fields[0];
+  const visiblePhotos = showAllPhotos
+    ? active.photos
+    : (active.photos || []).slice(0, INITIAL_PHOTO_LIMIT);
 
   return (
     <section className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-6">
@@ -53,7 +59,10 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
               <button
                 key={key}
                 type="button"
-                onClick={() => setActiveId(key)}
+                onClick={() => {
+                  setActiveId(key);
+                  setShowAllPhotos(false);
+                }}
                 className={`text-left rounded-2xl p-5 border transition-all cursor-pointer ${
                   isActive
                     ? "bg-[#135604] text-white border-[#7AC143] shadow-lg"
@@ -164,7 +173,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                   )}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {active.photos.map((photo, i) => (
+                  {visiblePhotos.map((photo, i) => (
                     <button
                       key={`${photo.url}-${i}`}
                       type="button"
@@ -189,6 +198,22 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                     </button>
                   ))}
                 </div>
+                {active.photos.length > INITIAL_PHOTO_LIMIT && (
+                  <div className="flex justify-start pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllPhotos((v) => !v)}
+                      className="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#7AC143] hover:text-[#183800] text-white border border-white/15 transition-colors cursor-pointer"
+                    >
+                      {showAllPhotos
+                        ? t("Show Less", "কম দেখুন")
+                        : t(
+                            `See More Photos (${active.photos.length - INITIAL_PHOTO_LIMIT} more)`,
+                            `আরও ছবি দেখুন (${active.photos.length - INITIAL_PHOTO_LIMIT}টি)`
+                          )}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
