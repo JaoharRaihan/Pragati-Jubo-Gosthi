@@ -32,16 +32,16 @@ export default async function HomePage() {
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
       <section className="relative overflow-hidden bg-[#0B3502] text-white">
-        <div className="absolute inset-0 opacity-20">
+        <div className="absolute inset-0 opacity-22">
           <Image
-            src="/images/spl-2025-champion.jpg"
-            alt="Pragati Jubo Gosthi — Sandwip Premier League 2025 Champions"
+            src="/images/hero-stadium-legends.jpg"
+            alt="Pragati Jubo Gosthi Stadium Atmosphere"
             fill
-            className="object-cover object-top"
+            className="object-cover object-center"
             priority
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/90 via-[#0F4803]/82 to-[#161F18]/92" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/88 via-[#0F4803]/78 to-[#161F18]/88" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
