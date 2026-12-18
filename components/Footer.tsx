@@ -63,6 +63,14 @@ export default function Footer() {
           <p className="font-[family-name:var(--font-source-code-pro)] text-xs text-[#A8F08E]">
             Est. 1993 • Open Daily: 06:00 AM – 10:00 PM
           </p>
+          <a
+            href="https://www.facebook.com/profile.php?id=61597828701159"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-semibold text-[#ACF771] hover:underline self-start mt-1"
+          >
+            Official Facebook Page ↗
+          </a>
         </div>
       </div>
 

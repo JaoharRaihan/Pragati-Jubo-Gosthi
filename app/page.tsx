@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, MapPin, Users } from "lucide-react";
+import { Calendar, ExternalLink, MapPin, Users } from "lucide-react";
 import {
   getApprovedMembers,
   getGalleryImages,
@@ -34,10 +34,10 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-[#135604] text-white">
         <div className="absolute inset-0 opacity-20">
           <Image
-            src="/images/gallery/image_1.png"
-            alt="Pragati Jubo Gosthi Turf"
+            src="/images/spl-2025-champion.jpg"
+            alt="Pragati Jubo Gosthi — Sandwip Premier League 2025 Champions"
             fill
-            className="object-cover"
+            className="object-cover object-top"
             priority
           />
         </div>
@@ -72,6 +72,15 @@ export default async function HomePage() {
               >
                 <Users className="w-4 h-4" />
                 Squad ({players.length})
+              </a>
+              <a
+                href="https://www.facebook.com/profile.php?id=61597828701159"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/25 hover:bg-[#1877F2] hover:border-[#1877F2] transition-colors min-h-[44px]"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Facebook Page
               </a>
             </div>
           </div>
