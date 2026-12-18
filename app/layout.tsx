@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Radio_Canada, Poppins, Source_Code_Pro } from "next/font/google";
+import {
+  Radio_Canada,
+  Poppins,
+  Source_Code_Pro,
+  Barlow_Condensed,
+} from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -22,6 +27,12 @@ const sourceCodePro = Source_Code_Pro({
   weight: ["500", "600", "700"],
 });
 
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
+
 export const metadata: Metadata = {
   title: "Pragati Jubo Gosthi | Est. 1993 — Society Sports Club",
   description:
@@ -36,7 +47,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${radioCanada.variable} ${poppins.variable} ${sourceCodePro.variable} h-full antialiased`}
+      className={`${radioCanada.variable} ${poppins.variable} ${sourceCodePro.variable} ${barlowCondensed.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">

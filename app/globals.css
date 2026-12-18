@@ -28,6 +28,7 @@
 
 @theme inline {
   --font-display: var(--font-radio-canada), sans-serif;
+  --font-athletic: var(--font-barlow-condensed), sans-serif;
   --font-sans: var(--font-poppins), sans-serif;
   --font-mono: var(--font-source-code-pro), monospace;
 }
@@ -41,4 +42,29 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes pjg-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.pjg-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pjg-marquee 32s linear infinite;
+}
+
+.pjg-marquee-wrap:hover .pjg-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pjg-marquee-track {
+    animation: none;
+  }
 }
