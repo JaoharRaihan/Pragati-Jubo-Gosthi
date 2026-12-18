@@ -79,14 +79,14 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
-        <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] self-start">
+        <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] self-start max-w-full">
           <button
             type="button"
             onClick={() => {
               setTab("upcoming");
               setShowAll(false);
             }}
-            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
+            className={`px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
               tab === "upcoming"
                 ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
                 : "text-[var(--text-muted)]"
@@ -100,7 +100,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
               setTab("completed");
               setShowAll(false);
             }}
-            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
+            className={`px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
               tab === "completed"
                 ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
                 : "text-[var(--text-muted)]"
