@@ -34,14 +34,14 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-[#135604] text-white">
         <div className="absolute inset-0 opacity-20">
           <Image
-            src="/images/spl-2025-champion.jpg"
-            alt="Pragati Jubo Gosthi — Sandwip Premier League 2025 Champions"
+            src="/images/hero-logo-strip.png"
+            alt="Pragati Jubo Gosthi 6-Star Emblem"
             fill
-            className="object-cover object-top"
+            className="object-cover object-center"
             priority
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B3502]/95 via-[#135604]/90 to-[#1F2621]/95" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0B3502]/88 via-[#135604]/82 to-[#1F2621]/90" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
