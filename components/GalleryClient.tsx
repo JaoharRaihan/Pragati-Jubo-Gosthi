@@ -208,7 +208,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
               </button>
             </div>
 
-            <div className="relative w-full h-[65vh] rounded-2xl overflow-hidden bg-black border border-white/15">
+            <div className="relative w-full h-[55vh] sm:h-[65vh] rounded-2xl overflow-hidden bg-black border border-white/15">
               <Image
                 src={activeItem.imageUrl}
                 alt={activeItem.title}

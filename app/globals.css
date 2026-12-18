@@ -36,6 +36,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 72px;
+  overflow-x: clip;
 }
 
 body {
@@ -43,6 +44,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-poppins), system-ui, sans-serif;
   transition: background-color 180ms ease-out, color 180ms ease-out;
+  overflow-x: clip;
 }
 
 .tabular-nums {

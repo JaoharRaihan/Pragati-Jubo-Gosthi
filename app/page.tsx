@@ -49,7 +49,7 @@ export default async function HomePage() {
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
-            <span className="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full bg-black/30 border border-[#7AC143]/50 text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
+            <span className="inline-flex flex-wrap items-center justify-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-black/30 border border-[#7AC143]/50 text-[11px] sm:text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
               <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
                 <Star className="w-3 h-3 fill-[#7AC143]" />
                 <Star className="w-3 h-3 fill-[#7AC143]" />
