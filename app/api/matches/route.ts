@@ -41,9 +41,12 @@ export async function POST(req: NextRequest) {
 
     const match: Omit<Match, "_id"> = {
       title: String(body.title).trim(),
+      titleBn: body.titleBn ? String(body.titleBn).trim() : "",
       sport: body.sport || "Cricket",
       opponent: String(body.opponent).trim(),
+      opponentBn: body.opponentBn ? String(body.opponentBn).trim() : "",
       venue: String(body.venue || "Pragati Central Turf Ground").trim(),
+      venueBn: body.venueBn ? String(body.venueBn).trim() : "",
       matchDate: new Date(body.matchDate).toISOString(),
       deadlineDate: new Date(body.deadlineDate).toISOString(),
       status: body.status === "completed" ? "completed" : "upcoming",

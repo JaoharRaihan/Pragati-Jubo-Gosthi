@@ -41,7 +41,9 @@ export async function POST(req: NextRequest) {
 
     const item: Omit<GalleryImage, "_id"> = {
       title: String(body.title).trim(),
+      titleBn: body.titleBn ? String(body.titleBn).trim() : "",
       caption: String(body.caption || "").trim(),
+      captionBn: body.captionBn ? String(body.captionBn).trim() : "",
       event: String(body.event || "Club Archive").trim(),
       year: Number(body.year) || new Date().getFullYear(),
       sport: body.sport || "Multi-Sport",

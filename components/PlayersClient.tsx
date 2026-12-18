@@ -154,10 +154,10 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] leading-tight truncate">
-                      {player.name}
+                      {t(player.name, player.nameBn || player.name)}
                     </h3>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate">
-                      {player.role}
+                      {t(player.role, player.roleBn || player.role)}
                     </p>
                   </div>
                   <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold font-[family-name:var(--font-source-code-pro)] bg-[#135604] text-[#ACF771] tabular-nums">
@@ -246,9 +246,11 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                     {selected.sport} • {selected.ageTrack}
                   </span>
                   <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl text-white">
-                    {selected.name}
+                    {t(selected.name, selected.nameBn || selected.name)}
                   </h2>
-                  <p className="text-sm text-[#C1C9B8]">{selected.role}</p>
+                  <p className="text-sm text-[#C1C9B8]">
+                    {t(selected.role, selected.roleBn || selected.role)}
+                  </p>
                 </div>
                 <div className="font-[family-name:var(--font-source-code-pro)] font-bold text-3xl text-[#7AC143] tabular-nums">
                   #{selected.jerseyNumber}

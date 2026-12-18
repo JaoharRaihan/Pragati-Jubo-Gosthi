@@ -214,10 +214,10 @@ export default function ClubMembersSection({
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#135604] text-[#ACF771]">
                     <Crown className="w-3 h-3" />
-                    {m.designation}
+                    {t(m.designation, m.designationBn || m.designation)}
                   </span>
                   <h4 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] mt-1 truncate">
-                    {m.fullName}
+                    {t(m.fullName, m.fullNameBn || m.fullName)}
                   </h4>
                   <p className="text-xs text-[var(--text-muted)]">
                     {m.membershipType} • {m.serialNo}
@@ -272,10 +272,10 @@ export default function ClubMembersSection({
                 </div>
                 <div className="min-w-0">
                   <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#135604] text-[#ACF771]">
-                    {m.designation}
+                    {t(m.designation, m.designationBn || m.designation)}
                   </span>
                   <h4 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)] mt-1 truncate">
-                    {m.fullName}
+                    {t(m.fullName, m.fullNameBn || m.fullName)}
                   </h4>
                   <p className="text-[11px] text-[var(--text-muted)] truncate">
                     {m.serialNo}
@@ -337,10 +337,10 @@ export default function ClubMembersSection({
                 </div>
                 <div className="min-w-0">
                   <h4 className="font-[family-name:var(--font-radio-canada)] font-bold text-sm text-[var(--text-primary)] truncate">
-                    {m.fullName}
+                    {t(m.fullName, m.fullNameBn || m.fullName)}
                   </h4>
                   <p className="text-[11px] font-semibold text-[#387200] dark:text-[#91DA59] truncate">
-                    {m.designation}
+                    {t(m.designation, m.designationBn || m.designation)}
                   </p>
                   <p className="font-[family-name:var(--font-source-code-pro)] text-[10px] text-[var(--text-muted)]">
                     {m.serialNo}

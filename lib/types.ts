@@ -15,13 +15,16 @@ export type AgeTrack =
 export interface Player {
   _id?: string;
   name: string;
+  nameBn?: string;
   jerseyNumber: number;
   sport: SportCategory;
   role: string;
+  roleBn?: string;
   ageTrack: AgeTrack;
   isCaptain?: boolean;
   matchesPlayed: number;
   highlights: string;
+  highlightsBn?: string;
   bio: string;
   photoUrl: string;
   createdAt: string;
@@ -52,9 +55,12 @@ export type MatchStatus = "upcoming" | "completed";
 export interface Match {
   _id?: string;
   title: string;
+  titleBn?: string;
   sport: SportCategory;
   opponent: string;
+  opponentBn?: string;
   venue: string;
+  venueBn?: string;
   matchDate: string; // ISO string
   deadlineDate: string; // ISO string for registration / squad deadline
   status: MatchStatus;
@@ -67,7 +73,9 @@ export interface Match {
 export interface GalleryImage {
   _id?: string;
   title: string;
+  titleBn?: string;
   caption: string;
+  captionBn?: string;
   event: string;
   year: number;
   sport: SportCategory;
@@ -83,6 +91,7 @@ export interface ClubMember {
   _id?: string;
   serialNo?: string;
   fullName: string;
+  fullNameBn?: string;
   fatherOrHusbandName?: string;
   motherName?: string;
   dateOfBirth?: string;
@@ -94,6 +103,7 @@ export interface ClubMember {
   feeAmount?: string;
   tier: MemberTier;
   designation: string; // e.g., "President (সভাপতি)", "General Secretary (সাধারণ সম্পাদক)", "Lifetime Member"
+  designationBn?: string;
   status: MemberStatus;
   photoUrl: string;
   createdAt: string;

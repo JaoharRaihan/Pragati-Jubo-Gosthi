@@ -148,11 +148,11 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
                   {item.event}
                 </span>
                 <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-lg text-[var(--text-primary)]">
-                  {item.title}
+                  {t(item.title, item.titleBn || item.title)}
                 </h3>
-                {item.caption && (
+                {(item.caption || item.captionBn) && (
                   <p className="text-xs text-[var(--text-muted)] line-clamp-2">
-                    {item.caption}
+                    {t(item.caption, item.captionBn || item.caption)}
                   </p>
                 )}
               </div>
@@ -194,7 +194,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
                   {activeItem.year} • {activeItem.event} • {activeItem.sport}
                 </span>
                 <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl">
-                  {activeItem.title}
+                  {t(activeItem.title, activeItem.titleBn || activeItem.title)}
                 </h2>
               </div>
               <button

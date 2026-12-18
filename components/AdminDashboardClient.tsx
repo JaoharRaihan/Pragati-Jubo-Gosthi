@@ -90,8 +90,10 @@ export default function AdminDashboardClient({
 
   // Member / Committee form state
   const [memName, setMemName] = useState("");
+  const [memNameBn, setMemNameBn] = useState("");
   const [memTier, setMemTier] = useState<MemberTier>("committee");
   const [memDesignation, setMemDesignation] = useState("");
+  const [memDesignationBn, setMemDesignationBn] = useState("");
   const [memType, setMemType] = useState<
     "Lifetime Member (আজীবন সদস্য)" | "General Member (সাধারণ সদস্য)"
   >("Lifetime Member (আজীবন সদস্য)");
@@ -101,19 +103,24 @@ export default function AdminDashboardClient({
 
   // Gallery upload state
   const [gTitle, setGTitle] = useState("");
+  const [gTitleBn, setGTitleBn] = useState("");
   const [gEvent, setGEvent] = useState("");
   const [gYear, setGYear] = useState(String(new Date().getFullYear()));
   const [gSport, setGSport] = useState<SportCategory>("Cricket");
   const [gCaption, setGCaption] = useState("");
+  const [gCaptionBn, setGCaptionBn] = useState("");
   const [gFile, setGFile] = useState<File | null>(null);
   const [gCompressInfo, setGCompressInfo] = useState<string>("");
   const [gSubmitting, setGSubmitting] = useState(false);
 
   // Match form state
   const [mTitle, setMTitle] = useState("");
+  const [mTitleBn, setMTitleBn] = useState("");
   const [mSport, setMSport] = useState<SportCategory>("Cricket");
   const [mOpponent, setMOpponent] = useState("");
-  const [mVenue, setMVenue] = useState("Pragati Central Turf Ground");
+  const [mOpponentBn, setMOpponentBn] = useState("");
+  const [mVenue, setMVenue] = useState("Bauria Golam Khalek Academy Field");
+  const [mVenueBn, setMVenueBn] = useState("");
   const [mDate, setMDate] = useState("");
   const [mDeadline, setMDeadline] = useState("");
   const [mNotes, setMNotes] = useState("");
@@ -126,9 +133,11 @@ export default function AdminDashboardClient({
 
   // Player form state
   const [pName, setPName] = useState("");
+  const [pNameBn, setPNameBn] = useState("");
   const [pJersey, setPJersey] = useState("");
   const [pSport, setPSport] = useState<SportCategory>("Cricket");
   const [pRole, setPRole] = useState("");
+  const [pRoleBn, setPRoleBn] = useState("");
   const [pAgeTrack, setPAgeTrack] = useState<AgeTrack>("Adults (20–49)");
   const [pIsCaptain, setPIsCaptain] = useState(false);
   const [pMatches, setPMatches] = useState("0");
@@ -246,10 +255,12 @@ export default function AdminDashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: gTitle,
+          titleBn: gTitleBn,
           event: gEvent || "Club Archive",
           year: Number(gYear) || new Date().getFullYear(),
           sport: gSport,
           caption: gCaption,
+          captionBn: gCaptionBn,
           imageUrl: uploaded.url,
           publicId: uploaded.publicId,
         }),
@@ -258,8 +269,10 @@ export default function AdminDashboardClient({
       const data = await res.json();
       setGallery((prev) => [data.image, ...prev]);
       setGTitle("");
+      setGTitleBn("");
       setGEvent("");
       setGCaption("");
+      setGCaptionBn("");
       setGFile(null);
       setGCompressInfo("");
       notify("ok", "Photo compressed, uploaded to Cloudinary & saved!");
@@ -289,9 +302,12 @@ export default function AdminDashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: mTitle,
+          titleBn: mTitleBn,
           sport: mSport,
           opponent: mOpponent,
+          opponentBn: mOpponentBn,
           venue: mVenue,
+          venueBn: mVenueBn,
           matchDate: mDate,
           deadlineDate: mDeadline,
           notes: mNotes,
@@ -305,7 +321,10 @@ export default function AdminDashboardClient({
       const data = await res.json();
       setMatches((prev) => [...prev, data.match]);
       setMTitle("");
+      setMTitleBn("");
       setMOpponent("");
+      setMOpponentBn("");
+      setMVenueBn("");
       setMDate("");
       setMDeadline("");
       setMNotes("");
@@ -369,9 +388,11 @@ export default function AdminDashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: pName,
+          nameBn: pNameBn,
           jerseyNumber: Number(pJersey) || 0,
           sport: pSport,
           role: pRole,
+          roleBn: pRoleBn,
           ageTrack: pAgeTrack,
           isCaptain: pIsCaptain,
           matchesPlayed: Number(pMatches) || 0,
@@ -387,8 +408,10 @@ export default function AdminDashboardClient({
       const data = await res.json();
       setPlayers((prev) => [data.player, ...prev]);
       setPName("");
+      setPNameBn("");
       setPJersey("");
       setPRole("");
+      setPRoleBn("");
       setPHighlights("");
       setPBio("");
       setPFile(null);
@@ -442,14 +465,16 @@ export default function AdminDashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fullName: memName,
+          fullNameBn: memNameBn,
           tier: memTier,
           designation:
             memDesignation ||
             (memTier === "president"
-              ? "President (সভাপতি)"
+              ? "President"
               : memTier === "committee"
               ? "Committee Member"
               : memType),
+          designationBn: memDesignationBn,
           membershipType: memType,
           status: "approved",
           photoUrl,
@@ -459,7 +484,9 @@ export default function AdminDashboardClient({
       const data = await res.json();
       setMembers((prev) => [data.member, ...prev]);
       setMemName("");
+      setMemNameBn("");
       setMemDesignation("");
+      setMemDesignationBn("");
       setMemFile(null);
       setMemCompressInfo("");
       notify("ok", "Member added & published!");
@@ -747,9 +774,16 @@ export default function AdminDashboardClient({
             <input
               type="text"
               required
-              placeholder="Photo Title (e.g., 2019 Monsoon Cup Winners)"
+              placeholder="Photo Title (English)"
               value={gTitle}
               onChange={(e) => setGTitle(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+            <input
+              type="text"
+              placeholder="ছবির শিরোনাম (বাংলা — optional)"
+              value={gTitleBn}
+              onChange={(e) => setGTitleBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
@@ -786,10 +820,17 @@ export default function AdminDashboardClient({
             </select>
 
             <textarea
-              rows={3}
-              placeholder="Caption / story behind this memory..."
+              rows={2}
+              placeholder="Caption (English)"
               value={gCaption}
               onChange={(e) => setGCaption(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+            <textarea
+              rows={2}
+              placeholder="ক্যাপশন (বাংলা — optional)"
+              value={gCaptionBn}
+              onChange={(e) => setGCaptionBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
@@ -875,9 +916,16 @@ export default function AdminDashboardClient({
             <input
               type="text"
               required
-              placeholder="Match / Tournament Title"
+              placeholder="Match / Tournament Title (English)"
               value={mTitle}
               onChange={(e) => setMTitle(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+            <input
+              type="text"
+              placeholder="টুর্নামেন্টের নাম (বাংলা — optional)"
+              value={mTitleBn}
+              onChange={(e) => setMTitleBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
@@ -897,9 +945,26 @@ export default function AdminDashboardClient({
               <input
                 type="text"
                 required
-                placeholder="Opponent Team"
+                placeholder="Opponent Team (English)"
                 value={mOpponent}
                 onChange={(e) => setMOpponent(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="text"
+                placeholder="প্রতিপক্ষ দল (বাংলা — optional)"
+                value={mOpponentBn}
+                onChange={(e) => setMOpponentBn(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+              <input
+                type="text"
+                placeholder="মাঠ (বাংলা — optional)"
+                value={mVenueBn}
+                onChange={(e) => setMVenueBn(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               />
             </div>
@@ -1043,7 +1108,7 @@ export default function AdminDashboardClient({
               <input
                 type="text"
                 required
-                placeholder="Full Name"
+                placeholder="Full Name (English)"
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
                 className="col-span-2 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1054,6 +1119,23 @@ export default function AdminDashboardClient({
                 placeholder="Jersey #"
                 value={pJersey}
                 onChange={(e) => setPJersey(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="text"
+                placeholder="নাম (বাংলা — optional)"
+                value={pNameBn}
+                onChange={(e) => setPNameBn(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+              <input
+                type="text"
+                placeholder="ভূমিকা (বাংলা — optional)"
+                value={pRoleBn}
+                onChange={(e) => setPRoleBn(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               />
             </div>
@@ -1210,9 +1292,16 @@ export default function AdminDashboardClient({
             <input
               type="text"
               required
-              placeholder="Full Name (পূর্ণ নাম)"
+              placeholder="Full Name (English)"
               value={memName}
               onChange={(e) => setMemName(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+            <input
+              type="text"
+              placeholder="পূর্ণ নাম (বাংলা — optional)"
+              value={memNameBn}
+              onChange={(e) => setMemNameBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
@@ -1249,9 +1338,16 @@ export default function AdminDashboardClient({
 
             <input
               type="text"
-              placeholder="Designation (e.g. General Secretary / সাধারণ সম্পাদক)"
+              placeholder="Designation (English e.g. General Secretary)"
               value={memDesignation}
               onChange={(e) => setMemDesignation(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+            <input
+              type="text"
+              placeholder="পদবি (বাংলা e.g. সাধারণ সম্পাদক — optional)"
+              value={memDesignationBn}
+              onChange={(e) => setMemDesignationBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 

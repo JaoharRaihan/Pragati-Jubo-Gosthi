@@ -68,6 +68,7 @@ export async function POST(req: NextRequest) {
     const member: Omit<ClubMember, "_id"> = {
       serialNo: String(body.serialNo || generatedSerial).trim(),
       fullName: String(body.fullName).trim(),
+      fullNameBn: body.fullNameBn ? String(body.fullNameBn).trim() : "",
       fatherOrHusbandName: String(body.fatherOrHusbandName || "").trim(),
       motherName: String(body.motherName || "").trim(),
       dateOfBirth: String(body.dateOfBirth || "").trim(),
@@ -87,6 +88,7 @@ export async function POST(req: NextRequest) {
           : body.membershipType === "General Member (সাধারণ সদস্য)"
           ? "General Member (সাধারণ সদস্য)"
           : "Lifetime Member (আজীবন সদস্য)",
+      designationBn: body.designationBn ? String(body.designationBn).trim() : "",
       status: isAdminCreate ? "approved" : "pending",
       photoUrl: String(body.photoUrl || "/images/gallery/image_5.png").trim(),
       createdAt: new Date().toISOString(),

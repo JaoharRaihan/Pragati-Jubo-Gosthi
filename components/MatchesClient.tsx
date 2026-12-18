@@ -171,11 +171,12 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
 
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      {m.title}
+                      {t(m.title, m.titleBn || m.title)}
                     </p>
                     <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] mt-0.5 flex items-center gap-2">
                       <Swords className="w-5 h-5 text-[#7AC143] shrink-0" />
-                      Pragati Jubo Gosthi vs. {m.opponent}
+                      {t("Pragati Jubo Gosthi vs.", "প্রগতি যুব গোষ্ঠী বনাম")}{" "}
+                      {t(m.opponent, m.opponentBn || m.opponent)}
                     </h3>
                   </div>
 
@@ -200,7 +201,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-[#7AC143]" />
-                      {m.venue}
+                      {t(m.venue, m.venueBn || m.venue)}
                     </span>
                   </div>
 
