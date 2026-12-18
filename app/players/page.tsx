@@ -1,0 +1,28 @@
+import { getPlayers } from "@/lib/data";
+import PlayersClient from "@/components/PlayersClient";
+
+export const dynamic = "force-dynamic";
+
+export default async function PlayersPage() {
+  const players = await getPlayers();
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+          Pragati Jubo Gosthi • Est. 1993
+        </span>
+        <h1 className="font-[family-name:var(--font-radio-canada)] font-bold text-3xl sm:text-4xl text-[var(--text-primary)]">
+          Club Players &amp; Squad Roster
+        </h1>
+        <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-2xl">
+          Browse our active athletes across Cricket, Football, Badminton,
+          Volleyball, and Hadudu. Click any player card to view their full
+          profile and highlights.
+        </p>
+      </div>
+
+      <PlayersClient players={players} />
+    </div>
+  );
+}

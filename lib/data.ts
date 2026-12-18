@@ -1,0 +1,200 @@
+import { ensureSeedData, getDb } from "./mongodb";
+import type { GalleryImage, Match, Player } from "./types";
+
+const FALLBACK_NOW = new Date();
+const fallbackAddDays = (days: number, hours = 16) => {
+  const d = new Date(FALLBACK_NOW);
+  d.setDate(d.getDate() + days);
+  d.setHours(hours, 0, 0, 0);
+  return d.toISOString();
+};
+
+const FALLBACK_PLAYERS: Player[] = [
+  {
+    _id: "seed-p1",
+    name: "Tariqul Islam",
+    jerseyNumber: 7,
+    sport: "Cricket",
+    role: "Club Captain • All-Rounder",
+    ageTrack: "Adults (20–49)",
+    isCaptain: true,
+    matchesPlayed: 84,
+    highlights: "2,140 Runs • 68 Wickets",
+    bio: "Leading Pragati XI since 2021. Known for calm middle-order finishes and mentoring the Youth (13–19) Saturday net sessions.",
+    photoUrl: "/images/gallery/image_2.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-p2",
+    name: "Nafis Rahman",
+    jerseyNumber: 10,
+    sport: "Football",
+    role: "Striker • Vice-Captain",
+    ageTrack: "Adults (20–49)",
+    isCaptain: true,
+    matchesPlayed: 62,
+    highlights: "41 Goals • 19 Assists",
+    bio: "Top scorer in the Inter-Society Monsoon Cup. Runs evening agility drills on the North Football Pitch.",
+    photoUrl: "/images/gallery/image_3.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-p3",
+    name: "Sadia Akter",
+    jerseyNumber: 14,
+    sport: "Badminton",
+    role: "Singles & Doubles Specialist",
+    ageTrack: "Youth (13–19)",
+    isCaptain: false,
+    matchesPlayed: 38,
+    highlights: "2× District Semi-Finalist",
+    bio: "Unbeaten in the 2025 Society Winter Floodlight Doubles. Coaches the Kids (6–12) footwork group every Friday.",
+    photoUrl: "/images/gallery/image_4.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+];
+
+const FALLBACK_MATCHES: Match[] = [
+  {
+    _id: "seed-m1",
+    title: "Society Super Cup Quarterfinal",
+    sport: "Cricket",
+    opponent: "Town Strikers XI",
+    venue: "Pragati Central Turf Ground",
+    matchDate: fallbackAddDays(5, 15),
+    deadlineDate: fallbackAddDays(3, 20),
+    status: "upcoming",
+    notes:
+      "20-over floodlight fixture. Squad confirmation & jersey check closes on deadline.",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-m2",
+    title: "Neighborhood 7-a-Side Derby",
+    sport: "Football",
+    opponent: "Greenfield United",
+    venue: "Pragati North Pitch",
+    matchDate: fallbackAddDays(9, 17),
+    deadlineDate: fallbackAddDays(6, 18),
+    status: "upcoming",
+    notes: "Open for Youth & Adults squads. Report 45 minutes before kickoff.",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-m3",
+    title: "District Cricket Championship Final",
+    sport: "Cricket",
+    opponent: "Metro Challengers",
+    venue: "Pragati Central Turf Ground",
+    matchDate: fallbackAddDays(-12, 14),
+    deadlineDate: fallbackAddDays(-15, 18),
+    status: "completed",
+    scoreSummary: "Pragati XI 178/4 (19.2) def. Metro Challengers 174/8 (20)",
+    resultBadge: "Won by 6 Wickets",
+    notes: "Tariqul Islam scored 68* off 41 balls.",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+];
+
+const FALLBACK_GALLERY: GalleryImage[] = [
+  {
+    _id: "seed-g1",
+    title: "District Cricket Championship Trophy Lift",
+    caption:
+      "Pragati XI celebrating the 2025 District Cricket Championship under the home pavilion.",
+    event: "District Championship",
+    year: 2025,
+    sport: "Cricket",
+    imageUrl: "/images/gallery/image_1.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-g2",
+    title: "Saturday Morning Turf Session",
+    caption:
+      "All-ages cricket net practice with Kids (6–12) and Senior mentors side by side.",
+    event: "Weekend Open Play",
+    year: 2025,
+    sport: "Cricket",
+    imageUrl: "/images/gallery/image_2.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-g3",
+    title: "Monsoon Cup Kickoff",
+    caption:
+      "Floodlit 7-a-side action on the North Pitch during the annual society derby.",
+    event: "Monsoon Cup",
+    year: 2024,
+    sport: "Football",
+    imageUrl: "/images/gallery/image_3.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-g4",
+    title: "Winter Badminton Knockout",
+    caption: "Packed sidelines cheering on our Youth doubles pair at Court B.",
+    event: "Winter Floodlight",
+    year: 2024,
+    sport: "Badminton",
+    imageUrl: "/images/gallery/image_4.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+];
+
+export async function getPlayers(): Promise<Player[]> {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("players")
+      .find({})
+      .sort({ isCaptain: -1, jerseyNumber: 1 })
+      .toArray();
+    return docs.map((d) => ({
+      ...(d as unknown as Player),
+      _id: d._id.toString(),
+    }));
+  } catch (err) {
+    console.error("getPlayers fallback:", err);
+    return FALLBACK_PLAYERS;
+  }
+}
+
+export async function getMatches(): Promise<Match[]> {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("matches")
+      .find({})
+      .sort({ matchDate: 1 })
+      .toArray();
+    return docs.map((d) => ({
+      ...(d as unknown as Match),
+      _id: d._id.toString(),
+    }));
+  } catch (err) {
+    console.error("getMatches fallback:", err);
+    return FALLBACK_MATCHES;
+  }
+}
+
+export async function getGalleryImages(): Promise<GalleryImage[]> {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("gallery")
+      .find({})
+      .sort({ year: -1, createdAt: -1 })
+      .toArray();
+    return docs.map((d) => ({
+      ...(d as unknown as GalleryImage),
+      _id: d._id.toString(),
+    }));
+  } catch (err) {
+    console.error("getGalleryImages fallback:", err);
+    return FALLBACK_GALLERY;
+  }
+}

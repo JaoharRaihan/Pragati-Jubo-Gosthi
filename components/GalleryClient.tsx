@@ -1,0 +1,230 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
+import type { GalleryImage } from "@/lib/types";
+
+export default function GalleryClient({ images }: { images: GalleryImage[] }) {
+  const [yearFilter, setYearFilter] = useState<string>("All");
+  const [sportFilter, setSportFilter] = useState<string>("All");
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  const years = useMemo(() => {
+    const set = Array.from(new Set(images.map((i) => String(i.year)))).sort(
+      (a, b) => Number(b) - Number(a)
+    );
+    return ["All", ...set];
+  }, [images]);
+
+  const sports = useMemo(() => {
+    const set = Array.from(new Set(images.map((i) => i.sport)));
+    return ["All", ...set];
+  }, [images]);
+
+  const filtered = useMemo(() => {
+    return images.filter((img) => {
+      const matchYear = yearFilter === "All" || String(img.year) === yearFilter;
+      const matchSport = sportFilter === "All" || img.sport === sportFilter;
+      return matchYear && matchSport;
+    });
+  }, [images, yearFilter, sportFilter]);
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveIndex(null);
+      if (e.key === "ArrowRight")
+        setActiveIndex((idx) =>
+          idx === null ? null : (idx + 1) % filtered.length
+        );
+      if (e.key === "ArrowLeft")
+        setActiveIndex((idx) =>
+          idx === null ? null : (idx - 1 + filtered.length) % filtered.length
+        );
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeIndex, filtered.length]);
+
+  const activeItem = activeIndex !== null ? filtered[activeIndex] : null;
+
+  return (
+    <div className="flex flex-col gap-8">
+      {/* Filters */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+            Year:
+          </span>
+          {years.map((y) => (
+            <button
+              key={y}
+              type="button"
+              onClick={() => {
+                setYearFilter(y);
+                setActiveIndex(null);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-[family-name:var(--font-source-code-pro)] transition-all ${
+                yearFilter === y
+                  ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
+                  : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {y}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+            Sport:
+          </span>
+          {sports.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => {
+                setSportFilter(s);
+                setActiveIndex(null);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                sportFilter === s
+                  ? "bg-[#7AC143] text-[#183800]"
+                  : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Gallery Grid */}
+      {filtered.length === 0 ? (
+        <div className="text-center py-16 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <p className="text-[var(--text-muted)]">
+            No archived photos match this filter.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtered.map((item, idx) => (
+            <button
+              key={item._id || item.title}
+              type="button"
+              onClick={() => setActiveIndex(idx)}
+              className="group text-left rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] transition-all flex flex-col"
+            >
+              <div className="relative h-60 w-full bg-[#22272A] overflow-hidden">
+                <Image
+                  src={item.imageUrl}
+                  alt={item.title}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
+                <div className="absolute top-3 left-3 flex gap-2">
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-black/70 text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
+                    {item.year}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#135604]/90 text-white">
+                    {item.sport}
+                  </span>
+                </div>
+              </div>
+              <div className="p-4 flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] inline-flex items-center gap-1">
+                  <Calendar className="w-3 h-3" />
+                  {item.event}
+                </span>
+                <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-lg text-[var(--text-primary)]">
+                  {item.title}
+                </h3>
+                {item.caption && (
+                  <p className="text-xs text-[var(--text-muted)] line-clamp-2">
+                    {item.caption}
+                  </p>
+                )}
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Lightbox */}
+      {activeItem && activeIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setActiveIndex(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl flex flex-col gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between text-white">
+              <div>
+                <span className="text-xs font-[family-name:var(--font-source-code-pro)] text-[#91DA59]">
+                  {activeItem.year} • {activeItem.event} • {activeItem.sport}
+                </span>
+                <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl">
+                  {activeItem.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveIndex(null)}
+                aria-label="Close lightbox"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative w-full h-[65vh] rounded-2xl overflow-hidden bg-black border border-white/15">
+              <Image
+                src={activeItem.imageUrl}
+                alt={activeItem.title}
+                fill
+                className="object-contain"
+                sizes="100vw"
+              />
+              {filtered.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={() =>
+                      setActiveIndex(
+                        (activeIndex - 1 + filtered.length) % filtered.length
+                      )
+                    }
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/60 hover:bg-black text-white"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={() =>
+                      setActiveIndex((activeIndex + 1) % filtered.length)
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/60 hover:bg-black text-white"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {activeItem.caption && (
+              <p className="text-sm text-[#DEE4DF] text-center">
+                {activeItem.caption}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

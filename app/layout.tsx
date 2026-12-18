@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { Radio_Canada, Poppins, Source_Code_Pro } from "next/font/google";
+import "./globals.css";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+
+const radioCanada = Radio_Canada({
+  variable: "--font-radio-canada",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+const poppins = Poppins({
+  variable: "--font-poppins",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const sourceCodePro = Source_Code_Pro({
+  variable: "--font-source-code-pro",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+export const metadata: Metadata = {
+  title: "Pragati Jubo Gosthi | Est. 1993 — Society Sports Club",
+  description:
+    "Official hub of Pragati Jubo Gosthi (Est. 1993). Explore our squad roster, upcoming match deadlines, trophy gallery, and club heritage.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${radioCanada.variable} ${poppins.variable} ${sourceCodePro.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-full flex flex-col">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}

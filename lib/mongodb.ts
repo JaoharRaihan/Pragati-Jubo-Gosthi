@@ -1,0 +1,265 @@
+import { MongoClient, Db } from "mongodb";
+import type { Player, Match, GalleryImage } from "./types";
+
+const globalForMongo = globalThis as unknown as {
+  _mongoClientPromise?: Promise<MongoClient>;
+  _pjgSeeded?: boolean;
+};
+
+function getClientPromise(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("Please define MONGODB_URI in your environment variables.");
+  }
+
+  if (!globalForMongo._mongoClientPromise) {
+    const client = new MongoClient(uri);
+    globalForMongo._mongoClientPromise = client.connect();
+  }
+  return globalForMongo._mongoClientPromise;
+}
+
+export async function getDb(): Promise<Db> {
+  const client = await getClientPromise();
+  return client.db("pragati_jubo_gosthi");
+}
+
+export async function ensureSeedData(): Promise<void> {
+  if (globalForMongo._pjgSeeded) return;
+
+  const db = await getDb();
+  const playersCol = db.collection<Player>("players");
+  const matchesCol = db.collection<Match>("matches");
+  const galleryCol = db.collection<GalleryImage>("gallery");
+
+  const [playerCount, matchCount, galleryCount] = await Promise.all([
+    playersCol.countDocuments(),
+    matchesCol.countDocuments(),
+    galleryCol.countDocuments(),
+  ]);
+
+  const now = new Date();
+  const addDays = (days: number, hours = 16) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() + days);
+    d.setHours(hours, 0, 0, 0);
+    return d.toISOString();
+  };
+
+  if (playerCount === 0) {
+    await playersCol.insertMany([
+      {
+        name: "Tariqul Islam",
+        jerseyNumber: 7,
+        sport: "Cricket",
+        role: "Club Captain • All-Rounder",
+        ageTrack: "Adults (20–49)",
+        isCaptain: true,
+        matchesPlayed: 84,
+        highlights: "2,140 Runs • 68 Wickets",
+        bio: "Leading Pragati XI since 2021. Known for calm middle-order finishes and mentoring the Youth (13–19) Saturday net sessions.",
+        photoUrl: "/images/gallery/image_2.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        name: "Nafis Rahman",
+        jerseyNumber: 10,
+        sport: "Football",
+        role: "Striker • Vice-Captain",
+        ageTrack: "Adults (20–49)",
+        isCaptain: true,
+        matchesPlayed: 62,
+        highlights: "41 Goals • 19 Assists",
+        bio: "Top scorer in the Inter-Society Monsoon Cup. Runs evening agility drills on the North Football Pitch.",
+        photoUrl: "/images/gallery/image_3.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        name: "Sadia Akter",
+        jerseyNumber: 14,
+        sport: "Badminton",
+        role: "Singles & Doubles Specialist",
+        ageTrack: "Youth (13–19)",
+        isCaptain: false,
+        matchesPlayed: 38,
+        highlights: "2× District Semi-Finalist",
+        bio: "Unbeaten in the 2025 Society Winter Floodlight Doubles. Coaches the Kids (6–12) footwork group every Friday.",
+        photoUrl: "/images/gallery/image_4.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        name: "Mehedi Hasan",
+        jerseyNumber: 1,
+        sport: "Cricket",
+        role: "Wicketkeeper • Opening Batter",
+        ageTrack: "Adults (20–49)",
+        isCaptain: false,
+        matchesPlayed: 71,
+        highlights: "1,680 Runs • 52 Dismissals",
+        bio: "Aggressive powerplay hitter and safe hands behind the stumps for Pragati XI.",
+        photoUrl: "/images/gallery/image_5.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        name: "Rafiul Karim",
+        jerseyNumber: 23,
+        sport: "Volleyball",
+        role: "Outside Hitter",
+        ageTrack: "Youth (13–19)",
+        isCaptain: false,
+        matchesPlayed: 29,
+        highlights: "Best Spiker 2025",
+        bio: "High-flying attacker anchoring our floodlit evening volleyball squad.",
+        photoUrl: "/images/gallery/image_6.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        name: "Anwar Hossain",
+        jerseyNumber: 93,
+        sport: "Hadudu",
+        role: "Senior Heritage Anchor",
+        ageTrack: "Seniors (50+)",
+        isCaptain: true,
+        matchesPlayed: 140,
+        highlights: "Founding Squad Member • Est. 1993",
+        bio: "Playing on Pragati grounds since the club's founding year in 1993. Leads our Seniors morning walking & traditional games club.",
+        photoUrl: "/images/gallery/image_7.png",
+        createdAt: now.toISOString(),
+      },
+    ]);
+  }
+
+  if (matchCount === 0) {
+    await matchesCol.insertMany([
+      {
+        title: "Society Super Cup Quarterfinal",
+        sport: "Cricket",
+        opponent: "Town Strikers XI",
+        venue: "Pragati Central Turf Ground",
+        matchDate: addDays(5, 15),
+        deadlineDate: addDays(3, 20),
+        status: "upcoming",
+        notes: "20-over floodlight fixture. Squad confirmation & jersey check closes on deadline.",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Neighborhood 7-a-Side Derby",
+        sport: "Football",
+        opponent: "Greenfield United",
+        venue: "Pragati North Pitch",
+        matchDate: addDays(9, 17),
+        deadlineDate: addDays(6, 18),
+        status: "upcoming",
+        notes: "Open for Youth & Adults squads. Report 45 minutes before kickoff.",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Winter Floodlight Doubles",
+        sport: "Badminton",
+        opponent: "Shantinagar Shuttlers",
+        venue: "Pragati Court B (Covered)",
+        matchDate: addDays(14, 19),
+        deadlineDate: addDays(10, 21),
+        status: "upcoming",
+        notes: "Pairs registration closes on deadline. Feather shuttles provided by club.",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "District Cricket Championship Final",
+        sport: "Cricket",
+        opponent: "Metro Challengers",
+        venue: "Pragati Central Turf Ground",
+        matchDate: addDays(-12, 14),
+        deadlineDate: addDays(-15, 18),
+        status: "completed",
+        scoreSummary: "Pragati XI 178/4 (19.2) def. Metro Challengers 174/8 (20)",
+        resultBadge: "Won by 6 Wickets",
+        notes: "Tariqul Islam scored 68* off 41 balls.",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Victory Day Football Friendly",
+        sport: "Football",
+        opponent: "East End Rovers",
+        venue: "Pragati North Pitch",
+        matchDate: addDays(-25, 16),
+        deadlineDate: addDays(-28, 18),
+        status: "completed",
+        scoreSummary: "Pragati FC 3 – 1 East End Rovers",
+        resultBadge: "Won 3–1",
+        notes: "Brace by Nafis Rahman in front of 300+ society spectators.",
+        createdAt: now.toISOString(),
+      },
+    ]);
+  }
+
+  if (galleryCount === 0) {
+    await galleryCol.insertMany([
+      {
+        title: "District Cricket Championship Trophy Lift",
+        caption: "Pragati XI celebrating the 2025 District Cricket Championship under the home pavilion.",
+        event: "District Championship",
+        year: 2025,
+        sport: "Cricket",
+        imageUrl: "/images/gallery/image_1.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Saturday Morning Turf Session",
+        caption: "All-ages cricket net practice with Kids (6–12) and Senior mentors side by side.",
+        event: "Weekend Open Play",
+        year: 2025,
+        sport: "Cricket",
+        imageUrl: "/images/gallery/image_2.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Monsoon Cup Kickoff",
+        caption: "Floodlit 7-a-side action on the North Pitch during the annual society derby.",
+        event: "Monsoon Cup",
+        year: 2024,
+        sport: "Football",
+        imageUrl: "/images/gallery/image_3.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Winter Badminton Knockout",
+        caption: "Packed sidelines cheering on our Youth doubles pair at Court B.",
+        event: "Winter Floodlight",
+        year: 2024,
+        sport: "Badminton",
+        imageUrl: "/images/gallery/image_4.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Club Heritage Reunion",
+        caption: "Founding members from 1993 sharing stories with the current Youth squad.",
+        event: "Founders Day",
+        year: 2023,
+        sport: "Multi-Sport",
+        imageUrl: "/images/gallery/image_5.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Evening Volleyball Finals",
+        caption: "Match point spike during the neighborhood volleyball tournament.",
+        event: "Neighborhood Cup",
+        year: 2023,
+        sport: "Volleyball",
+        imageUrl: "/images/gallery/image_6.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        title: "Traditional Hadudu Showcase",
+        caption: "Keeping neighborhood heritage alive during the annual club festival.",
+        event: "Heritage Mela",
+        year: 2022,
+        sport: "Hadudu",
+        imageUrl: "/images/gallery/image_7.png",
+        createdAt: now.toISOString(),
+      },
+    ]);
+  }
+
+  globalForMongo._pjgSeeded = true;
+}

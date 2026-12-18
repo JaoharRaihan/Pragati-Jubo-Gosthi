@@ -1,0 +1,69 @@
+import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
+import { ensureSeedData, getDb } from "@/lib/mongodb";
+import type { Match } from "@/lib/types";
+
+export async function GET() {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("matches")
+      .find({})
+      .sort({ matchDate: 1 })
+      .toArray();
+
+    const matches = docs.map((d) => ({ ...d, _id: d._id.toString() }));
+    return NextResponse.json({ matches });
+  } catch (err) {
+    console.error("GET /api/matches error:", err);
+    return NextResponse.json(
+      { error: "Failed to load matches." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const authed = await isAdminAuthenticated();
+  if (!authed) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    if (!body?.title || !body?.opponent || !body?.matchDate || !body?.deadlineDate) {
+      return NextResponse.json(
+        { error: "Title, opponent, match date, and deadline are required." },
+        { status: 400 }
+      );
+    }
+
+    const match: Omit<Match, "_id"> = {
+      title: String(body.title).trim(),
+      sport: body.sport || "Cricket",
+      opponent: String(body.opponent).trim(),
+      venue: String(body.venue || "Pragati Central Turf Ground").trim(),
+      matchDate: new Date(body.matchDate).toISOString(),
+      deadlineDate: new Date(body.deadlineDate).toISOString(),
+      status: body.status === "completed" ? "completed" : "upcoming",
+      scoreSummary: body.scoreSummary ? String(body.scoreSummary).trim() : "",
+      resultBadge: body.resultBadge ? String(body.resultBadge).trim() : "",
+      notes: body.notes ? String(body.notes).trim() : "",
+      createdAt: new Date().toISOString(),
+    };
+
+    const db = await getDb();
+    const result = await db.collection("matches").insertOne(match);
+    return NextResponse.json(
+      { match: { ...match, _id: result.insertedId.toString() } },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error("POST /api/matches error:", err);
+    return NextResponse.json(
+      { error: "Failed to create match." },
+      { status: 500 }
+    );
+  }
+}
