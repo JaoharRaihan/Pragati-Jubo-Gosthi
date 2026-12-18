@@ -1,21 +1,28 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Calendar, MapPin, Users } from "lucide-react";
-import { getGalleryImages, getMatches, getPlayers } from "@/lib/data";
+import {
+  getApprovedMembers,
+  getGalleryImages,
+  getMatches,
+  getPlayers,
+} from "@/lib/data";
 import CountdownTimer from "@/components/CountdownTimer";
 import MatchesClient from "@/components/MatchesClient";
 import PlayersClient from "@/components/PlayersClient";
 import GalleryClient from "@/components/GalleryClient";
 import HeritageTimeline from "@/components/HeritageTimeline";
 import GroundExplorer from "@/components/GroundExplorer";
+import ClubMembersSection from "@/components/ClubMembersSection";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [players, matches, gallery] = await Promise.all([
+  const [players, matches, gallery, members] = await Promise.all([
     getPlayers(),
     getMatches(),
     getGalleryImages(),
+    getApprovedMembers(),
   ]);
 
   const upcomingMatches = matches.filter((m) => m.status === "upcoming");
@@ -147,22 +154,32 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Old Memories & Heritage */}
+      {/* 3. President, Committee & Club Members (Separate from Players) */}
+      <section
+        id="members"
+        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16"
+      >
+        <ClubMembersSection members={members} />
+      </section>
+
+      {/* 4. Old Memories & Heritage */}
       <section
         id="gallery"
-        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-8"
+        className="bg-[var(--bg-surface-low)] border-t border-[var(--border-subtle)] py-12 sm:py-16"
       >
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-            Club Archive
-          </span>
-          <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-            Old Memories &amp; Trophies
-          </h2>
-        </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+              Club Archive
+            </span>
+            <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
+              Old Memories &amp; Trophies
+            </h2>
+          </div>
 
-        <HeritageTimeline />
-        <GalleryClient images={gallery} />
+          <HeritageTimeline />
+          <GalleryClient images={gallery} />
+        </div>
       </section>
 
       {/* 4. Ground Zones & Timings */}

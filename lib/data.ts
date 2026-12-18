@@ -1,5 +1,5 @@
 import { ensureSeedData, getDb } from "./mongodb";
-import type { GalleryImage, Match, Player } from "./types";
+import type { ClubMember, GalleryImage, Match, Player } from "./types";
 
 const FALLBACK_NOW = new Date();
 const fallbackAddDays = (days: number, hours = 16) => {
@@ -196,5 +196,77 @@ export async function getGalleryImages(): Promise<GalleryImage[]> {
   } catch (err) {
     console.error("getGalleryImages fallback:", err);
     return FALLBACK_GALLERY;
+  }
+}
+
+const FALLBACK_MEMBERS: ClubMember[] = [
+  {
+    _id: "seed-mem1",
+    serialNo: "PJG-001",
+    fullName: "Md. Nurul Alam",
+    membershipType: "Lifetime Member (আজীবন সদস্য)",
+    tier: "president",
+    designation: "President (সভাপতি)",
+    status: "approved",
+    photoUrl: "/images/gallery/image_5.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-mem2",
+    serialNo: "PJG-002",
+    fullName: "Kamrul Hasan",
+    membershipType: "Lifetime Member (আজীবন সদস্য)",
+    tier: "committee",
+    designation: "General Secretary (সাধারণ সম্পাদক)",
+    status: "approved",
+    photoUrl: "/images/gallery/image_2.png",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+];
+
+export async function getApprovedMembers(): Promise<ClubMember[]> {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("members")
+      .find({ status: "approved" })
+      .project({
+        nidNumber: 0,
+        mobileNumber: 0,
+        fatherOrHusbandName: 0,
+        motherName: 0,
+        permanentAddress: 0,
+        presentAddress: 0,
+        dateOfBirth: 0,
+      })
+      .sort({ createdAt: 1 })
+      .toArray();
+    return docs.map((d) => ({
+      ...(d as unknown as ClubMember),
+      _id: d._id.toString(),
+    }));
+  } catch (err) {
+    console.error("getApprovedMembers fallback:", err);
+    return FALLBACK_MEMBERS;
+  }
+}
+
+export async function getAllMembersAdmin(): Promise<ClubMember[]> {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("members")
+      .find({})
+      .sort({ status: -1, createdAt: -1 })
+      .toArray();
+    return docs.map((d) => ({
+      ...(d as unknown as ClubMember),
+      _id: d._id.toString(),
+    }));
+  } catch (err) {
+    console.error("getAllMembersAdmin fallback:", err);
+    return FALLBACK_MEMBERS;
   }
 }

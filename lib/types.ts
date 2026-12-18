@@ -55,3 +55,26 @@ export interface GalleryImage {
   publicId?: string;
   createdAt: string;
 }
+
+export type MemberTier = "president" | "committee" | "member";
+export type MemberStatus = "pending" | "approved";
+
+export interface ClubMember {
+  _id?: string;
+  serialNo?: string;
+  fullName: string;
+  fatherOrHusbandName?: string;
+  motherName?: string;
+  dateOfBirth?: string;
+  nidNumber?: string;
+  mobileNumber?: string;
+  permanentAddress?: string;
+  presentAddress?: string;
+  membershipType: "Lifetime Member (আজীবন সদস্য)" | "General Member (সাধারণ সদস্য)";
+  feeAmount?: string;
+  tier: MemberTier;
+  designation: string; // e.g., "President (সভাপতি)", "General Secretary (সাধারণ সম্পাদক)", "Lifetime Member"
+  status: MemberStatus;
+  photoUrl: string;
+  createdAt: string;
+}

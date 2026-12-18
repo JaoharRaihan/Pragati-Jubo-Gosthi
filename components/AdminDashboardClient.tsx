@@ -5,18 +5,22 @@ import Image from "next/image";
 import {
   CalendarPlus,
   CheckCircle2,
+  Crown,
   ImagePlus,
   Lock,
   LogOut,
   Trash2,
   Trophy,
   UserPlus,
+  Users,
 } from "lucide-react";
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
 import type {
   AgeTrack,
+  ClubMember,
   GalleryImage,
   Match,
+  MemberTier,
   Player,
   SportCategory,
 } from "@/lib/types";
@@ -42,6 +46,7 @@ interface AdminDashboardClientProps {
   initialPlayers: Player[];
   initialMatches: Match[];
   initialGallery: GalleryImage[];
+  initialMembers: ClubMember[];
 }
 
 export default function AdminDashboardClient({
@@ -49,13 +54,16 @@ export default function AdminDashboardClient({
   initialPlayers,
   initialMatches,
   initialGallery,
+  initialMembers,
 }: AdminDashboardClientProps) {
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [tab, setTab] = useState<"gallery" | "matches" | "players">("gallery");
+  const [tab, setTab] = useState<"gallery" | "matches" | "players" | "members">(
+    "gallery"
+  );
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "err";
     text: string;
@@ -64,6 +72,18 @@ export default function AdminDashboardClient({
   const [players, setPlayers] = useState<Player[]>(initialPlayers);
   const [matches, setMatches] = useState<Match[]>(initialMatches);
   const [gallery, setGallery] = useState<GalleryImage[]>(initialGallery);
+  const [members, setMembers] = useState<ClubMember[]>(initialMembers);
+
+  // Member / Committee form state
+  const [memName, setMemName] = useState("");
+  const [memTier, setMemTier] = useState<MemberTier>("committee");
+  const [memDesignation, setMemDesignation] = useState("");
+  const [memType, setMemType] = useState<
+    "Lifetime Member (আজীবন সদস্য)" | "General Member (সাধারণ সদস্য)"
+  >("Lifetime Member (আজীবন সদস্য)");
+  const [memFile, setMemFile] = useState<File | null>(null);
+  const [memCompressInfo, setMemCompressInfo] = useState("");
+  const [memSubmitting, setMemSubmitting] = useState(false);
 
   // Gallery upload state
   const [gTitle, setGTitle] = useState("");
@@ -126,14 +146,16 @@ export default function AdminDashboardClient({
       }
       setAuthed(true);
       setPassword("");
-      const [pRes, mRes, gRes] = await Promise.all([
+      const [pRes, mRes, gRes, memRes] = await Promise.all([
         fetch("/api/players"),
         fetch("/api/matches"),
         fetch("/api/gallery"),
+        fetch("/api/members"),
       ]);
       if (pRes.ok) setPlayers((await pRes.json()).players || []);
       if (mRes.ok) setMatches((await mRes.json()).matches || []);
       if (gRes.ok) setGallery((await gRes.json()).images || []);
+      if (memRes.ok) setMembers((await memRes.json()).members || []);
     } catch {
       setAuthError("Network error while logging in.");
     } finally {
@@ -370,6 +392,93 @@ export default function AdminDashboardClient({
     }
   };
 
+  const handleSelectMemberFile = async (file: File | null) => {
+    if (!file) {
+      setMemFile(null);
+      setMemCompressInfo("");
+      return;
+    }
+    const res = await compressImageFile(file, {
+      maxDimension: 800,
+      quality: 0.78,
+    });
+    setMemFile(res.file);
+    setMemCompressInfo(
+      `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+    );
+  };
+
+  const handleMemberSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMemSubmitting(true);
+    try {
+      let photoUrl = "/images/gallery/image_5.png";
+      if (memFile) {
+        const uploaded = await uploadFile(memFile, "members");
+        photoUrl = uploaded.url;
+      }
+      const res = await fetch("/api/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: memName,
+          tier: memTier,
+          designation:
+            memDesignation ||
+            (memTier === "president"
+              ? "President (সভাপতি)"
+              : memTier === "committee"
+              ? "Committee Member"
+              : memType),
+          membershipType: memType,
+          status: "approved",
+          photoUrl,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to add member.");
+      const data = await res.json();
+      setMembers((prev) => [data.member, ...prev]);
+      setMemName("");
+      setMemDesignation("");
+      setMemFile(null);
+      setMemCompressInfo("");
+      notify("ok", "Member added & published!");
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Failed to add.");
+    } finally {
+      setMemSubmitting(false);
+    }
+  };
+
+  const handleUpdateMember = async (
+    id: string,
+    patch: Partial<Pick<ClubMember, "status" | "tier" | "designation">>
+  ) => {
+    const res = await fetch(`/api/members/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    if (res.ok) {
+      setMembers((prev) =>
+        prev.map((m) => (m._id === id ? { ...m, ...patch } : m))
+      );
+      notify("ok", "Member updated!");
+    } else {
+      notify("err", "Failed to update member.");
+    }
+  };
+
+  const handleDeleteMember = async (id: string) => {
+    const res = await fetch(`/api/members/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setMembers((prev) => prev.filter((m) => m._id !== id));
+      notify("ok", "Member removed.");
+    } else {
+      notify("err", "Failed to delete member.");
+    }
+  };
+
   if (!authed) {
     return (
       <div className="max-w-md mx-auto my-16 px-4">
@@ -495,6 +604,18 @@ export default function AdminDashboardClient({
         >
           <UserPlus className="w-4 h-4" />
           Club Players ({players.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("members")}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+            tab === "members"
+              ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
+              : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          Members &amp; Committee ({members.length})
         </button>
       </div>
 
@@ -953,6 +1074,239 @@ export default function AdminDashboardClient({
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: MEMBERS & COMMITTEE */}
+      {tab === "members" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <form
+            onSubmit={handleMemberSubmit}
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+          >
+            <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)] flex items-center gap-2">
+              <Crown className="w-5 h-5 text-[#7AC143]" />
+              Add President / Committee / Member
+            </h2>
+
+            <input
+              type="text"
+              required
+              placeholder="Full Name (পূর্ণ নাম)"
+              value={memName}
+              onChange={(e) => setMemName(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+
+            <div className="grid grid-cols-2 gap-3">
+              <select
+                value={memTier}
+                onChange={(e) => setMemTier(e.target.value as MemberTier)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              >
+                <option value="president">President (সভাপতি)</option>
+                <option value="committee">Committee (কমিটি)</option>
+                <option value="member">Club Member (সদস্য)</option>
+              </select>
+
+              <select
+                value={memType}
+                onChange={(e) =>
+                  setMemType(
+                    e.target.value as
+                      | "Lifetime Member (আজীবন সদস্য)"
+                      | "General Member (সাধারণ সদস্য)"
+                  )
+                }
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              >
+                <option value="Lifetime Member (আজীবন সদস্য)">
+                  আজীবন সদস্য
+                </option>
+                <option value="General Member (সাধারণ সদস্য)">
+                  সাধারণ সদস্য
+                </option>
+              </select>
+            </div>
+
+            <input
+              type="text"
+              placeholder="Designation (e.g. General Secretary / সাধারণ সম্পাদক)"
+              value={memDesignation}
+              onChange={(e) => setMemDesignation(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
+              Photo (optional, auto-compressed)
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) =>
+                  handleSelectMemberFile(e.target.files?.[0] || null)
+                }
+                className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
+              />
+              {memCompressInfo && (
+                <span className="text-[11px] text-[#135604] dark:text-[#91D87A]">
+                  {memCompressInfo}
+                </span>
+              )}
+            </label>
+
+            <button
+              type="submit"
+              disabled={memSubmitting}
+              className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
+            >
+              {memSubmitting ? "Saving..." : "Add to Club Directory"}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            {members.map((m) => (
+              <div
+                key={m._id}
+                className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex flex-col gap-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-[#22272A] shrink-0">
+                      <Image
+                        src={m.photoUrl || "/images/gallery/image_5.png"}
+                        alt={m.fullName}
+                        fill
+                        className="object-cover object-top"
+                        sizes="56px"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                            m.status === "pending"
+                              ? "bg-[#FFDAD6] text-[#93000A]"
+                              : "bg-[#ACF771] text-[#183800]"
+                          }`}
+                        >
+                          {m.status}
+                        </span>
+                        <span className="text-xs font-semibold text-[#387200] dark:text-[#91DA59]">
+                          {m.tier.toUpperCase()} • {m.serialNo}
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-base text-[var(--text-primary)]">
+                        {m.fullName}
+                      </h3>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        {m.designation} • {m.membershipType}
+                      </p>
+                    </div>
+                  </div>
+
+                  {m._id && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMember(m._id!)}
+                      aria-label="Delete member"
+                      className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6]"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Full Application Details visible ONLY in Admin */}
+                {(m.mobileNumber || m.nidNumber || m.fatherOrHusbandName) && (
+                  <div className="rounded-xl bg-[var(--bg-surface-low)] p-3 text-xs text-[var(--text-muted)] grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {m.fatherOrHusbandName && (
+                      <p>
+                        <strong>Father/Husband:</strong>{" "}
+                        {m.fatherOrHusbandName}
+                      </p>
+                    )}
+                    {m.motherName && (
+                      <p>
+                        <strong>Mother:</strong> {m.motherName}
+                      </p>
+                    )}
+                    {m.dateOfBirth && (
+                      <p>
+                        <strong>DOB:</strong> {m.dateOfBirth}
+                      </p>
+                    )}
+                    {m.nidNumber && (
+                      <p>
+                        <strong>NID:</strong> {m.nidNumber}
+                      </p>
+                    )}
+                    {m.mobileNumber && (
+                      <p>
+                        <strong>Mobile:</strong> {m.mobileNumber}
+                      </p>
+                    )}
+                    {m.feeAmount && (
+                      <p>
+                        <strong>Fee:</strong> {m.feeAmount}/-
+                      </p>
+                    )}
+                    {m.presentAddress && (
+                      <p className="sm:col-span-2">
+                        <strong>Present:</strong> {m.presentAddress}
+                      </p>
+                    )}
+                    {m.permanentAddress && (
+                      <p className="sm:col-span-2">
+                        <strong>Permanent:</strong> {m.permanentAddress}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {m._id && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {m.status === "pending" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateMember(m._id!, { status: "approved" })
+                        }
+                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#135604] text-white"
+                      >
+                        Approve Member
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateMember(m._id!, {
+                          status: "approved",
+                          tier: "president",
+                          designation: "President (সভাপতি)",
+                        })
+                      }
+                      className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]"
+                    >
+                      Set President
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateMember(m._id!, {
+                          status: "approved",
+                          tier: "committee",
+                          designation: "Committee Member",
+                        })
+                      }
+                      className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]"
+                    >
+                      Set Committee
+                    </button>
+                  </div>
                 )}
               </div>
             ))}

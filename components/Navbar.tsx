@@ -8,6 +8,7 @@ import { Menu, X, Sun, Moon, ShieldCheck } from "lucide-react";
 const NAV_LINKS = [
   { href: "/#matches", label: "Matches" },
   { href: "/#players", label: "Players" },
+  { href: "/#members", label: "Committee" },
   { href: "/#gallery", label: "Memories" },
   { href: "/#grounds", label: "Grounds" },
 ];

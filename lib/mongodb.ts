@@ -1,5 +1,5 @@
 import { MongoClient, Db } from "mongodb";
-import type { Player, Match, GalleryImage } from "./types";
+import type { Player, Match, GalleryImage, ClubMember } from "./types";
 
 const globalForMongo = globalThis as unknown as {
   _mongoClientPromise?: Promise<MongoClient>;
@@ -31,11 +31,13 @@ export async function ensureSeedData(): Promise<void> {
   const playersCol = db.collection<Player>("players");
   const matchesCol = db.collection<Match>("matches");
   const galleryCol = db.collection<GalleryImage>("gallery");
+  const membersCol = db.collection<ClubMember>("members");
 
-  const [playerCount, matchCount, galleryCount] = await Promise.all([
+  const [playerCount, matchCount, galleryCount, memberCount] = await Promise.all([
     playersCol.countDocuments(),
     matchesCol.countDocuments(),
     galleryCol.countDocuments(),
+    membersCol.countDocuments(),
   ]);
 
   const now = new Date();
@@ -256,6 +258,55 @@ export async function ensureSeedData(): Promise<void> {
         year: 2022,
         sport: "Hadudu",
         imageUrl: "/images/gallery/image_7.png",
+        createdAt: now.toISOString(),
+      },
+    ]);
+  }
+
+  if (memberCount === 0) {
+    await membersCol.insertMany([
+      {
+        serialNo: "PJG-001",
+        fullName: "Md. Nurul Alam",
+        membershipType: "Lifetime Member (আজীবন সদস্য)",
+        feeAmount: "500",
+        tier: "president",
+        designation: "President (সভাপতি)",
+        status: "approved",
+        photoUrl: "/images/gallery/image_5.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        serialNo: "PJG-002",
+        fullName: "Kamrul Hasan",
+        membershipType: "Lifetime Member (আজীবন সদস্য)",
+        feeAmount: "500",
+        tier: "committee",
+        designation: "General Secretary (সাধারণ সম্পাদক)",
+        status: "approved",
+        photoUrl: "/images/gallery/image_2.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        serialNo: "PJG-003",
+        fullName: "Saiful Islam",
+        membershipType: "Lifetime Member (আজীবন সদস্য)",
+        feeAmount: "500",
+        tier: "committee",
+        designation: "Sports Secretary (ক্রীড়া সম্পাদক)",
+        status: "approved",
+        photoUrl: "/images/gallery/image_3.png",
+        createdAt: now.toISOString(),
+      },
+      {
+        serialNo: "PJG-004",
+        fullName: "Ahsanun Nabi Robin",
+        membershipType: "Lifetime Member (আজীবন সদস্য)",
+        feeAmount: "500",
+        tier: "member",
+        designation: "Lifetime Member (আজীবন সদস্য)",
+        status: "approved",
+        photoUrl: "/images/gallery/image_4.png",
         createdAt: now.toISOString(),
       },
     ]);

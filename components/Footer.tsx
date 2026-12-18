@@ -26,8 +26,7 @@ export default function Footer() {
             </div>
           </div>
           <p className="text-sm text-[#C1C9B8] leading-relaxed">
-            Where every generation plays — Cricket, Football, Badminton,
-            Volleyball, Hadudu, and community athletics since 1993.
+            Youth Unity, Social Progress — Unity, Service, Progress since 1993.
           </p>
         </div>
 
@@ -56,13 +55,13 @@ export default function Footer() {
 
         <div className="flex flex-col gap-2">
           <h3 className="font-[family-name:var(--font-radio-canada)] font-semibold text-sm uppercase tracking-wider text-[#91DA59]">
-            Home Ground
+            Club Address
           </h3>
           <p className="text-sm text-[#C1C9B8]">
-            Pragati Central Turf Ground &amp; Covered Court B
+            Kuchiamora, Bauria, Sandwip, Chattagram
           </p>
           <p className="font-[family-name:var(--font-source-code-pro)] text-xs text-[#A8F08E]">
-            Open Daily: 06:00 AM – 10:00 PM
+            Est. 1993 • Open Daily: 06:00 AM – 10:00 PM
           </p>
         </div>
       </div>

@@ -1,14 +1,24 @@
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getGalleryImages, getMatches, getPlayers } from "@/lib/data";
+import {
+  getAllMembersAdmin,
+  getGalleryImages,
+  getMatches,
+  getPlayers,
+} from "@/lib/data";
 import AdminDashboardClient from "@/components/AdminDashboardClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const authed = await isAdminAuthenticated();
-  const [players, matches, gallery] = authed
-    ? await Promise.all([getPlayers(), getMatches(), getGalleryImages()])
-    : [[], [], []];
+  const [players, matches, gallery, members] = authed
+    ? await Promise.all([
+        getPlayers(),
+        getMatches(),
+        getGalleryImages(),
+        getAllMembersAdmin(),
+      ])
+    : [[], [], [], []];
 
   return (
     <AdminDashboardClient
@@ -16,6 +26,7 @@ export default async function AdminPage() {
       initialPlayers={players}
       initialMatches={matches}
       initialGallery={gallery}
+      initialMembers={members}
     />
   );
 }

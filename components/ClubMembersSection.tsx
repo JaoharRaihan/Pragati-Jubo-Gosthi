@@ -1,0 +1,476 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import {
+  CheckCircle2,
+  Crown,
+  Shield,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
+import type { ClubMember } from "@/lib/types";
+import { compressImageFile, formatBytes } from "@/lib/compressImage";
+
+export default function ClubMembersSection({
+  members,
+}: {
+  members: ClubMember[];
+}) {
+  const [joinOpen, setJoinOpen] = useState(false);
+
+  // Join form fields matching the official সদস্য ফরম
+  const [fullName, setFullName] = useState("");
+  const [fatherOrHusbandName, setFatherOrHusbandName] = useState("");
+  const [motherName, setMotherName] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [nidNumber, setNidNumber] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [permanentAddress, setPermanentAddress] = useState("");
+  const [presentAddress, setPresentAddress] = useState("");
+  const [membershipType, setMembershipType] = useState<
+    "Lifetime Member (আজীবন সদস্য)" | "General Member (সাধারণ সদস্য)"
+  >("Lifetime Member (আজীবন সদস্য)");
+  const [agreed, setAgreed] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [compressInfo, setCompressInfo] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMsg, setSubmitMsg] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
+
+  const presidents = members.filter((m) => m.tier === "president");
+  const committee = members.filter((m) => m.tier === "committee");
+  const clubMembers = members.filter((m) => m.tier === "member");
+
+  const handleSelectPhoto = async (file: File | null) => {
+    if (!file) {
+      setPhotoFile(null);
+      setCompressInfo("");
+      return;
+    }
+    const res = await compressImageFile(file, {
+      maxDimension: 800,
+      quality: 0.78,
+    });
+    setPhotoFile(res.file);
+    setCompressInfo(
+      `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!agreed) {
+      setSubmitMsg({
+        type: "err",
+        text: "Please accept the club declaration (অঙ্গীকার) before submitting.",
+      });
+      return;
+    }
+    setSubmitting(true);
+    setSubmitMsg(null);
+    try {
+      let photoUrl = "/images/gallery/image_5.png";
+      if (photoFile) {
+        const fd = new FormData();
+        fd.append("file", photoFile);
+        const upRes = await fetch("/api/upload/public", {
+          method: "POST",
+          body: fd,
+        });
+        if (!upRes.ok) {
+          const err = await upRes.json();
+          throw new Error(err.error || "Photo upload failed");
+        }
+        const uploaded = await upRes.json();
+        photoUrl = uploaded.url;
+      }
+
+      const res = await fetch("/api/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName,
+          fatherOrHusbandName,
+          motherName,
+          dateOfBirth,
+          nidNumber,
+          mobileNumber,
+          permanentAddress,
+          presentAddress,
+          membershipType,
+          feeAmount:
+            membershipType === "Lifetime Member (আজীবন সদস্য)" ? "500" : "200",
+          photoUrl,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Submission failed");
+
+      setSubmitMsg({
+        type: "ok",
+        text: "Application submitted! Once approved by our Admin, your profile will appear in the Club Members directory.",
+      });
+      setFullName("");
+      setFatherOrHusbandName("");
+      setMotherName("");
+      setDateOfBirth("");
+      setNidNumber("");
+      setMobileNumber("");
+      setPermanentAddress("");
+      setPresentAddress("");
+      setPhotoFile(null);
+      setCompressInfo("");
+      setAgreed(false);
+    } catch (err) {
+      setSubmitMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "Failed to submit form.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-10">
+      {/* Header + Join CTA */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+            Leadership &amp; Membership • Unity, Service, Progress
+          </span>
+          <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
+            President, Committee &amp; Club Members
+          </h2>
+          <p className="text-sm text-[var(--text-muted)] mt-1 max-w-2xl">
+            Official club leadership and approved members of Pragati Jubo
+            Gosthi (separate from match-day players).
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setJoinOpen(true);
+            setSubmitMsg(null);
+          }}
+          className="inline-flex items-center gap-2 self-start px-5 py-3 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] transition-colors cursor-pointer min-h-[44px] shadow-md"
+        >
+          <UserPlus className="w-4 h-4 text-[#ACF771]" />
+          Join Club (সদস্য ফরম)
+        </button>
+      </div>
+
+      {/* 1. Club President */}
+      {presidents.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
+            <Crown className="w-4 h-4 text-[#7AC143]" />
+            Club President (সভাপতি)
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {presidents.map((m) => (
+              <div
+                key={m._id || m.fullName}
+                className="rounded-3xl bg-[#22272A] text-white border-2 border-[#7AC143] p-5 flex items-center gap-4 shadow-lg"
+              >
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#7AC143] shrink-0 bg-black/40">
+                  <Image
+                    src={m.photoUrl}
+                    alt={m.fullName}
+                    fill
+                    className="object-cover object-top"
+                    sizes="96px"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#7AC143] text-[#183800]">
+                    <Crown className="w-3 h-3" />
+                    {m.designation}
+                  </span>
+                  <h4 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl mt-1 truncate">
+                    {m.fullName}
+                  </h4>
+                  <p className="text-xs text-[#C1C9B8]">
+                    {m.membershipType} • {m.serialNo}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 2. Executive Committee */}
+      {committee.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
+            <Shield className="w-4 h-4 text-[#7AC143]" />
+            Executive Committee (কার্যনির্বাহী কমিটি)
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {committee.map((m) => (
+              <div
+                key={m._id || m.fullName}
+                className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center gap-4"
+              >
+                <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#7AC143]/60 shrink-0 bg-[#22272A]">
+                  <Image
+                    src={m.photoUrl}
+                    alt={m.fullName}
+                    fill
+                    className="object-cover object-top"
+                    sizes="64px"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#135604] text-[#ACF771]">
+                    {m.designation}
+                  </span>
+                  <h4 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)] mt-1 truncate">
+                    {m.fullName}
+                  </h4>
+                  <p className="text-[11px] text-[var(--text-muted)] truncate">
+                    {m.serialNo}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 3. Approved Club Members */}
+      <div className="flex flex-col gap-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
+          <Users className="w-4 h-4 text-[#7AC143]" />
+          Club Members ({clubMembers.length})
+        </h3>
+        {clubMembers.length === 0 ? (
+          <p className="text-sm text-[var(--text-muted)]">
+            No general members listed yet. Use the Join Club form to apply!
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {clubMembers.map((m) => (
+              <div
+                key={m._id || m.fullName}
+                className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center gap-3.5"
+              >
+                <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-[var(--border-subtle)] shrink-0 bg-[#22272A]">
+                  <Image
+                    src={m.photoUrl}
+                    alt={m.fullName}
+                    fill
+                    className="object-cover object-top"
+                    sizes="56px"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-[family-name:var(--font-radio-canada)] font-bold text-sm text-[var(--text-primary)] truncate">
+                    {m.fullName}
+                  </h4>
+                  <p className="text-[11px] font-semibold text-[#387200] dark:text-[#91DA59] truncate">
+                    {m.designation}
+                  </p>
+                  <p className="font-[family-name:var(--font-source-code-pro)] text-[10px] text-[var(--text-muted)]">
+                    {m.serialNo}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Join Club Modal (সদস্য ফরম) */}
+      {joinOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setJoinOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-3xl bg-[var(--bg-surface)] border-2 border-[#7AC143]/50 p-6 sm:p-8 shadow-2xl my-8 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+                  Pragati Jubo Gosthi • Est. 1993
+                </span>
+                <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-2xl sm:text-3xl text-[var(--text-primary)]">
+                  Club Membership Form (সদস্য ফরম)
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Kuchiamora, Bauria, Sandwip, Chattagram
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setJoinOpen(false)}
+                aria-label="Close form"
+                className="p-2 rounded-full bg-[var(--bg-surface-low)] text-[var(--text-primary)] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
+              {submitMsg && (
+                <div
+                  className={`px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 ${
+                    submitMsg.type === "ok"
+                      ? "bg-[#ACF771] text-[#183800]"
+                      : "bg-[#FFDAD6] text-[#93000A]"
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  {submitMsg.text}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  placeholder="Full Name (পূর্ণ নাম) *"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Father's / Husband's Name (পিতা/স্বামীর নাম) *"
+                  value={fatherOrHusbandName}
+                  onChange={(e) => setFatherOrHusbandName(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Mother's Name (মাতার নাম) *"
+                  value={motherName}
+                  onChange={(e) => setMotherName(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Date of Birth (জন্ম তারিখ e.g. 18/11/2001) *"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="NID Number (জাতীয় পরিচয়পত্র নং) *"
+                  value={nidNumber}
+                  onChange={(e) => setNidNumber(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+                <input
+                  type="tel"
+                  required
+                  placeholder="Mobile Number (মোবাইল নম্বর) *"
+                  value={mobileNumber}
+                  onChange={(e) => setMobileNumber(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+              </div>
+
+              <input
+                type="text"
+                required
+                placeholder="Permanent Address (স্থায়ী ঠিকানা) *"
+                value={permanentAddress}
+                onChange={(e) => setPermanentAddress(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+
+              <input
+                type="text"
+                required
+                placeholder="Present Address (বর্তমান ঠিকানা) *"
+                value={presentAddress}
+                onChange={(e) => setPresentAddress(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select
+                  value={membershipType}
+                  onChange={(e) =>
+                    setMembershipType(
+                      e.target.value as
+                        | "Lifetime Member (আজীবন সদস্য)"
+                        | "General Member (সাধারণ সদস্য)"
+                    )
+                  }
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                >
+                  <option value="Lifetime Member (আজীবন সদস্য)">
+                    Lifetime Member (আজীবন সদস্য) — 500/-
+                  </option>
+                  <option value="General Member (সাধারণ সদস্য)">
+                    General Member (সাধারণ সদস্য)
+                  </option>
+                </select>
+
+                <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)]">
+                  Passport Photo (auto-compressed)
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) =>
+                      handleSelectPhoto(e.target.files?.[0] || null)
+                    }
+                    className="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
+                  />
+                  {compressInfo && (
+                    <span className="text-[11px] text-[#135604] dark:text-[#91D87A]">
+                      {compressInfo}
+                    </span>
+                  )}
+                </label>
+              </div>
+
+              <label className="flex items-start gap-2.5 text-xs text-[var(--text-muted)] bg-[var(--bg-surface-low)] p-3 rounded-xl">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  আমি সজ্ঞানে ঘোষণা করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও নির্ভুল। আমি প্রগতি যুব গোষ্ঠীর গঠনতন্ত্র, নিয়ম-শৃঙ্খলা ও সকল ক্রীড়া ও সামাজিক কার্যক্রম নিষ্ঠার সাথে মেনে চলার অঙ্গীকার করছি।
+                </span>
+              </label>
+
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Note: Your NID, mobile number, and address are kept private and
+                only visible to Club Admins.
+              </p>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 cursor-pointer"
+              >
+                {submitting
+                  ? "Submitting Application..."
+                  : "Submit Membership Form"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
