@@ -772,14 +772,20 @@ export default function AdminDashboardClient({
             <input
               type="text"
               required
-              placeholder="Photo Title (English)"
+              placeholder={t(
+                "Title (English) e.g. SPL 2025 Champion Trophy",
+                "ছবির শিরোনাম (ইংরেজি) যেমন: SPL 2025 Champion Trophy"
+              )}
               value={gTitle}
               onChange={(e) => setGTitle(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
             <input
               type="text"
-              placeholder="ছবির শিরোনাম (বাংলা — optional)"
+              placeholder={t(
+                "Title (Bangla - optional) যেমন: এসপিএল ২০২৫ চ্যাম্পিয়ন",
+                "ছবির শিরোনাম (বাংলা - ঐচ্ছিক) যেমন: এসপিএল ২০২৫ চ্যাম্পিয়ন"
+              )}
               value={gTitleBn}
               onChange={(e) => setGTitleBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -788,7 +794,10 @@ export default function AdminDashboardClient({
             <div className="grid grid-cols-2 gap-3">
               <input
                 type="text"
-                placeholder="Event Name"
+                placeholder={t(
+                  "Event e.g. Sandwip Premier League",
+                  "ইভেন্ট যেমন: সন্দ্বীপ প্রিমিয়ার লিগ"
+                )}
                 value={gEvent}
                 onChange={(e) => setGEvent(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -798,7 +807,7 @@ export default function AdminDashboardClient({
                 required
                 min={1993}
                 max={2030}
-                placeholder="Year"
+                placeholder={t("Year e.g. 2025", "সাল যেমন: ২০২৫")}
                 value={gYear}
                 onChange={(e) => setGYear(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -819,7 +828,10 @@ export default function AdminDashboardClient({
 
             <textarea
               rows={2}
-              placeholder={t("Short caption (optional)", "সংক্ষিপ্ত ক্যাপশন (ঐচ্ছিক)")}
+              placeholder={t(
+                "Short caption e.g. Winning moment at Bauria ground",
+                "ছবির বর্ণনা (ঐচ্ছিক) যেমন: বাউরিয়া মাঠে জয়ের মুহূর্ত"
+              )}
               value={gCaption}
               onChange={(e) => setGCaption(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -907,14 +919,20 @@ export default function AdminDashboardClient({
             <input
               type="text"
               required
-              placeholder="Match / Tournament Title (English)"
+              placeholder={t(
+                "Match Title (English) e.g. Bauria Gold Cup Final",
+                "খেলার শিরোনাম (ইংরেজি) যেমন: Bauria Gold Cup Final"
+              )}
               value={mTitle}
               onChange={(e) => setMTitle(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
             <input
               type="text"
-              placeholder="টুর্নামেন্টের নাম (বাংলা — optional)"
+              placeholder={t(
+                "Match Title (Bangla - optional) যেমন: বাউরিয়া গোল্ড কাপ ফাইনাল",
+                "খেলার শিরোনাম (বাংলা - ঐচ্ছিক) যেমন: বাউরিয়া গোল্ড কাপ ফাইনাল"
+              )}
               value={mTitleBn}
               onChange={(e) => setMTitleBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -936,7 +954,10 @@ export default function AdminDashboardClient({
               <input
                 type="text"
                 required
-                placeholder="Opponent Team (English)"
+                placeholder={t(
+                  "Opponent (English) e.g. Town Strikers",
+                  "প্রতিপক্ষ (ইংরেজি) যেমন: Town Strikers"
+                )}
                 value={mOpponent}
                 onChange={(e) => setMOpponent(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -945,7 +966,10 @@ export default function AdminDashboardClient({
 
             <input
               type="text"
-              placeholder="প্রতিপক্ষ দল (বাংলা — optional)"
+              placeholder={t(
+                "Opponent (Bangla - optional) যেমন: টাউন স্ট্রাইকার্স",
+                "প্রতিপক্ষ দল (বাংলা - ঐচ্ছিক) যেমন: টাউন স্ট্রাইকার্স"
+              )}
               value={mOpponentBn}
               onChange={(e) => setMOpponentBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -988,7 +1012,10 @@ export default function AdminDashboardClient({
 
             <textarea
               rows={2}
-              placeholder="Match notes or reporting instructions..."
+              placeholder={t(
+                "Notes e.g. Report 30 mins before kickoff with club jersey",
+                "নির্দেশনা যেমন: খেলার ৩০ মিনিট আগে জার্সি পরে মাঠে উপস্থিত থাকুন"
+              )}
               value={mNotes}
               onChange={(e) => setMNotes(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1094,7 +1121,10 @@ export default function AdminDashboardClient({
               <input
                 type="text"
                 required
-                placeholder="Full Name (English)"
+                placeholder={t(
+                  "Full Name (EN) e.g. Tariqul Islam",
+                  "খেলোয়াড়ের নাম (EN) যেমন: Tariqul Islam"
+                )}
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
                 className="col-span-2 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1102,7 +1132,7 @@ export default function AdminDashboardClient({
               <input
                 type="number"
                 required
-                placeholder="Jersey #"
+                placeholder={t("Jersey # e.g. 7", "জার্সি নং যেমন: ৭")}
                 value={pJersey}
                 onChange={(e) => setPJersey(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1112,14 +1142,20 @@ export default function AdminDashboardClient({
             <div className="grid grid-cols-2 gap-3">
               <input
                 type="text"
-                placeholder="নাম (বাংলা — optional)"
+                placeholder={t(
+                  "Name (Bangla) যেমন: তারিকুল ইসলাম",
+                  "নাম (বাংলা) যেমন: তারিকুল ইসলাম"
+                )}
                 value={pNameBn}
                 onChange={(e) => setPNameBn(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               />
               <input
                 type="text"
-                placeholder="ভূমিকা (বাংলা — optional)"
+                placeholder={t(
+                  "Role (Bangla) যেমন: অলরাউন্ডার",
+                  "ভূমিকা (বাংলা) যেমন: অলরাউন্ডার"
+                )}
                 value={pRoleBn}
                 onChange={(e) => setPRoleBn(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1156,14 +1192,17 @@ export default function AdminDashboardClient({
               <input
                 type="text"
                 required
-                placeholder="Role (e.g. Opening Batter)"
+                placeholder={t(
+                  "Role (EN) e.g. All-Rounder / Striker",
+                  "ভূমিকা (EN) যেমন: All-Rounder"
+                )}
                 value={pRole}
                 onChange={(e) => setPRole(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               />
               <input
                 type="number"
-                placeholder="Matches Played"
+                placeholder={t("Matches e.g. 25", "ম্যাচ সংখ্যা যেমন: ২৫")}
                 value={pMatches}
                 onChange={(e) => setPMatches(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1172,7 +1211,10 @@ export default function AdminDashboardClient({
 
             <input
               type="text"
-              placeholder="Highlights (e.g. 1,200 Runs • 45 Wickets)"
+              placeholder={t(
+                "Highlights e.g. 1,200 Runs • 45 Wickets",
+                "সাফল্য যেমন: ১,২০০ রান • ৪৫ উইকেট"
+              )}
               value={pHighlights}
               onChange={(e) => setPHighlights(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1180,7 +1222,10 @@ export default function AdminDashboardClient({
 
             <textarea
               rows={2}
-              placeholder="Short player bio..."
+              placeholder={t(
+                "Short player bio e.g. Plays for Pragati XI since 2021",
+                "খেলোয়াড়ের সংক্ষিপ্ত পরিচয় যেমন: ২০২১ সাল থেকে প্রগতি একাদশে খেলছেন"
+              )}
               value={pBio}
               onChange={(e) => setPBio(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1278,14 +1323,20 @@ export default function AdminDashboardClient({
             <input
               type="text"
               required
-              placeholder="Full Name (English)"
+              placeholder={t(
+                "Full Name (EN) e.g. Md. Nurul Alam",
+                "পূর্ণ নাম (EN) যেমন: Md. Nurul Alam"
+              )}
               value={memName}
               onChange={(e) => setMemName(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
             <input
               type="text"
-              placeholder="পূর্ণ নাম (বাংলা — optional)"
+              placeholder={t(
+                "Full Name (Bangla) যেমন: মোঃ নুরুল আলম",
+                "পূর্ণ নাম (বাংলা) যেমন: মোঃ নুরুল আলম"
+              )}
               value={memNameBn}
               onChange={(e) => setMemNameBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1324,14 +1375,20 @@ export default function AdminDashboardClient({
 
             <input
               type="text"
-              placeholder="Designation (English e.g. General Secretary)"
+              placeholder={t(
+                "Designation (EN) e.g. General Secretary",
+                "পদবি (EN) যেমন: General Secretary"
+              )}
               value={memDesignation}
               onChange={(e) => setMemDesignation(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
             <input
               type="text"
-              placeholder="পদবি (বাংলা e.g. সাধারণ সম্পাদক — optional)"
+              placeholder={t(
+                "Designation (Bangla) যেমন: সাধারণ সম্পাদক",
+                "পদবি (বাংলা) যেমন: সাধারণ সম্পাদক"
+              )}
               value={memDesignationBn}
               onChange={(e) => setMemDesignationBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -1536,7 +1593,10 @@ export default function AdminDashboardClient({
 
             <input
               type="text"
-              placeholder="Caption (e.g. Friday Morning Cricket Net Practice)"
+              placeholder={t(
+                "Caption e.g. Friday Morning Cricket Net Practice",
+                "ছবির বর্ণনা যেমন: শুক্রবার সকালের ক্রিকেট অনুশীলন"
+              )}
               value={fieldPhotoCaption}
               onChange={(e) => setFieldPhotoCaption(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
