@@ -177,9 +177,9 @@ export default function ClubMembersSection({
             {presidents.map((m) => (
               <div
                 key={m._id || m.fullName}
-                className="rounded-3xl bg-[#22272A] text-white border-2 border-[#7AC143] p-5 flex items-center gap-4 shadow-lg"
+                className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[#7AC143]/60 p-5 flex items-center gap-4 shadow-sm"
               >
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#7AC143] shrink-0 bg-black/40">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#7AC143]/70 shrink-0 bg-[#22272A]">
                   <Image
                     src={m.photoUrl}
                     alt={m.fullName}
@@ -189,14 +189,14 @@ export default function ClubMembersSection({
                   />
                 </div>
                 <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#7AC143] text-[#183800]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#135604] text-[#ACF771]">
                     <Crown className="w-3 h-3" />
                     {m.designation}
                   </span>
-                  <h4 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl mt-1 truncate">
+                  <h4 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] mt-1 truncate">
                     {m.fullName}
                   </h4>
-                  <p className="text-xs text-[#C1C9B8]">
+                  <p className="text-xs text-[var(--text-muted)]">
                     {m.membershipType} • {m.serialNo}
                   </p>
                 </div>

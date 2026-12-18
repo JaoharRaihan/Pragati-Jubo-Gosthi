@@ -4,6 +4,7 @@ import type { Player, Match, GalleryImage, ClubMember } from "./types";
 const globalForMongo = globalThis as unknown as {
   _mongoClientPromise?: Promise<MongoClient>;
   _pjgSeeded?: boolean;
+  _pjgSeedPromise?: Promise<void>;
 };
 
 function getClientPromise(): Promise<MongoClient> {
@@ -26,12 +27,34 @@ export async function getDb(): Promise<Db> {
 
 export async function ensureSeedData(): Promise<void> {
   if (globalForMongo._pjgSeeded) return;
+  if (!globalForMongo._pjgSeedPromise) {
+    globalForMongo._pjgSeedPromise = runSeedOnce().finally(() => {
+      globalForMongo._pjgSeedPromise = undefined;
+    });
+  }
+  return globalForMongo._pjgSeedPromise;
+}
+
+async function runSeedOnce(): Promise<void> {
+  if (globalForMongo._pjgSeeded) return;
 
   const db = await getDb();
   const playersCol = db.collection<Player>("players");
   const matchesCol = db.collection<Match>("matches");
   const galleryCol = db.collection<GalleryImage>("gallery");
   const membersCol = db.collection<ClubMember>("members");
+
+  // Clean up any accidental duplicate seeded members from concurrent cold-starts
+  for (const serial of ["PJG-001", "PJG-002", "PJG-003", "PJG-004"]) {
+    const dupes = await membersCol
+      .find({ serialNo: serial })
+      .sort({ createdAt: 1 })
+      .toArray();
+    if (dupes.length > 1) {
+      const idsToDelete = dupes.slice(1).map((d) => d._id);
+      await membersCol.deleteMany({ _id: { $in: idsToDelete } });
+    }
+  }
 
   const [playerCount, matchCount, galleryCount, memberCount] = await Promise.all([
     playersCol.countDocuments(),
