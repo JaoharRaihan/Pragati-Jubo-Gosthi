@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
+import { useLanguage } from "./LanguageProvider";
 import type {
   AgeTrack,
   ClubField,
@@ -60,6 +61,7 @@ export default function AdminDashboardClient({
   initialMembers,
   initialFields,
 }: AdminDashboardClientProps) {
+  const { t } = useLanguage();
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
@@ -108,7 +110,6 @@ export default function AdminDashboardClient({
   const [gYear, setGYear] = useState(String(new Date().getFullYear()));
   const [gSport, setGSport] = useState<SportCategory>("Cricket");
   const [gCaption, setGCaption] = useState("");
-  const [gCaptionBn, setGCaptionBn] = useState("");
   const [gFile, setGFile] = useState<File | null>(null);
   const [gCompressInfo, setGCompressInfo] = useState<string>("");
   const [gSubmitting, setGSubmitting] = useState(false);
@@ -120,7 +121,6 @@ export default function AdminDashboardClient({
   const [mOpponent, setMOpponent] = useState("");
   const [mOpponentBn, setMOpponentBn] = useState("");
   const [mVenue, setMVenue] = useState("Bauria Golam Khalek Academy Field");
-  const [mVenueBn, setMVenueBn] = useState("");
   const [mDate, setMDate] = useState("");
   const [mDeadline, setMDeadline] = useState("");
   const [mNotes, setMNotes] = useState("");
@@ -260,7 +260,6 @@ export default function AdminDashboardClient({
           year: Number(gYear) || new Date().getFullYear(),
           sport: gSport,
           caption: gCaption,
-          captionBn: gCaptionBn,
           imageUrl: uploaded.url,
           publicId: uploaded.publicId,
         }),
@@ -272,7 +271,6 @@ export default function AdminDashboardClient({
       setGTitleBn("");
       setGEvent("");
       setGCaption("");
-      setGCaptionBn("");
       setGFile(null);
       setGCompressInfo("");
       notify("ok", "Photo compressed, uploaded to Cloudinary & saved!");
@@ -307,7 +305,6 @@ export default function AdminDashboardClient({
           opponent: mOpponent,
           opponentBn: mOpponentBn,
           venue: mVenue,
-          venueBn: mVenueBn,
           matchDate: mDate,
           deadlineDate: mDeadline,
           notes: mNotes,
@@ -324,7 +321,6 @@ export default function AdminDashboardClient({
       setMTitleBn("");
       setMOpponent("");
       setMOpponentBn("");
-      setMVenueBn("");
       setMDate("");
       setMDeadline("");
       setMNotes("");
@@ -621,24 +617,24 @@ export default function AdminDashboardClient({
             </div>
             <div>
               <h1 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
-                Admin Control Login
+                {t("Admin Control Login", "অ্যাডমিন লগইন")}
               </h1>
               <p className="text-xs text-[var(--text-muted)]">
-                Pragati Jubo Gosthi • Est. 1993
+                {t("Pragati Jubo Gosthi • Est. 1993", "প্রগতি যুব গোষ্ঠী • প্রতিষ্ঠিত ১৯৯৩")}
               </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-[var(--text-muted)]">
-              Admin Password
+              {t("Admin Password", "অ্যাডমিন পাসওয়ার্ড")}
             </label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter admin password"
+              placeholder={t("Enter admin password", "অ্যাডমিন পাসওয়ার্ড লিখুন")}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#7AC143]"
             />
           </div>
@@ -652,9 +648,11 @@ export default function AdminDashboardClient({
           <button
             type="submit"
             disabled={authLoading}
-            className="w-full py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 transition-colors"
+            className="w-full py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {authLoading ? "Signing in..." : "Sign In to Admin Panel"}
+            {authLoading
+              ? t("Signing in...", "লগইন হচ্ছে...")
+              : t("Sign In to Admin Panel", "অ্যাডমিন প্যানেলে প্রবেশ করুন")}
           </button>
         </form>
       </div>
@@ -667,19 +665,19 @@ export default function AdminDashboardClient({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-            Club Management
+            {t("Club Management", "ক্লাব ব্যবস্থাপনা")}
           </span>
           <h1 className="font-[family-name:var(--font-radio-canada)] font-bold text-3xl text-[var(--text-primary)]">
-            Admin Control Panel
+            {t("Admin Control Panel", "অ্যাডমিন কন্ট্রোল প্যানেল")}
           </h1>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[#BA1A1A]"
+          className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[#BA1A1A] cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
-          Sign Out
+          {t("Sign Out", "লগআউট")}
         </button>
       </div>
 
@@ -708,55 +706,55 @@ export default function AdminDashboardClient({
           }`}
         >
           <ImagePlus className="w-4 h-4" />
-          Upload Old Images ({gallery.length})
+          {t(`Old Images (${gallery.length})`, `পুরোনো ছবি (${gallery.length})`)}
         </button>
         <button
           type="button"
           onClick={() => setTab("matches")}
-          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
             tab === "matches"
               ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
               : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
           }`}
         >
           <CalendarPlus className="w-4 h-4" />
-          Match Schedules &amp; Deadlines ({matches.length})
+          {t(`Matches (${matches.length})`, `খেলা ও সময়সীমা (${matches.length})`)}
         </button>
         <button
           type="button"
           onClick={() => setTab("players")}
-          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
             tab === "players"
               ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
               : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
           }`}
         >
           <UserPlus className="w-4 h-4" />
-          Club Players ({players.length})
+          {t(`Players (${players.length})`, `খেলোয়াড় (${players.length})`)}
         </button>
         <button
           type="button"
           onClick={() => setTab("members")}
-          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
             tab === "members"
               ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
               : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
           }`}
         >
           <Users className="w-4 h-4" />
-          Members &amp; Committee ({members.length})
+          {t(`Members & Committee (${members.length})`, `সদস্য ও কমিটি (${members.length})`)}
         </button>
         <button
           type="button"
           onClick={() => setTab("fields")}
-          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
             tab === "fields"
               ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
               : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
           }`}
         >
           <MapPin className="w-4 h-4" />
-          Fields &amp; Training ({fields.length})
+          {t(`Fields & Training (${fields.length})`, `মাঠ ও অনুশীলন (${fields.length})`)}
         </button>
       </div>
 
@@ -768,7 +766,7 @@ export default function AdminDashboardClient({
             className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
-              Upload Club Photo
+              {t("Upload Club Photo", "ক্লাবের ছবি আপলোড করুন")}
             </h2>
 
             <input
@@ -821,16 +819,9 @@ export default function AdminDashboardClient({
 
             <textarea
               rows={2}
-              placeholder="Caption (English)"
+              placeholder={t("Short caption (optional)", "সংক্ষিপ্ত ক্যাপশন (ঐচ্ছিক)")}
               value={gCaption}
               onChange={(e) => setGCaption(e.target.value)}
-              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
-            />
-            <textarea
-              rows={2}
-              placeholder="ক্যাপশন (বাংলা — optional)"
-              value={gCaptionBn}
-              onChange={(e) => setGCaptionBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
@@ -910,7 +901,7 @@ export default function AdminDashboardClient({
             className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
-              Post Upcoming Match &amp; Deadline
+              {t("Post Match & Deadline", "নতুন খেলা ও সময়সীমা পোস্ট করুন")}
             </h2>
 
             <input
@@ -952,31 +943,26 @@ export default function AdminDashboardClient({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                type="text"
-                placeholder="প্রতিপক্ষ দল (বাংলা — optional)"
-                value={mOpponentBn}
-                onChange={(e) => setMOpponentBn(e.target.value)}
-                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
-              />
-              <input
-                type="text"
-                placeholder="মাঠ (বাংলা — optional)"
-                value={mVenueBn}
-                onChange={(e) => setMVenueBn(e.target.value)}
-                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
-              />
-            </div>
-
             <input
               type="text"
-              required
-              placeholder="Venue"
+              placeholder="প্রতিপক্ষ দল (বাংলা — optional)"
+              value={mOpponentBn}
+              onChange={(e) => setMOpponentBn(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+
+            <select
               value={mVenue}
               onChange={(e) => setMVenue(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
-            />
+            >
+              <option value="Bauria Golam Khalek Academy Field">
+                Bauria Golam Khalek Academy Field
+              </option>
+              <option value="Mustafizur Rahman Degree College Field">
+                Mustafizur Rahman Degree College Field
+              </option>
+            </select>
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)]">
               Match Date &amp; Kickoff Time
@@ -1101,7 +1087,7 @@ export default function AdminDashboardClient({
             className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
-              Add Club Player
+              {t("Add Club Player", "ক্লাব খেলোয়াড় যোগ করুন")}
             </h2>
 
             <div className="grid grid-cols-3 gap-3">
@@ -1286,7 +1272,7 @@ export default function AdminDashboardClient({
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)] flex items-center gap-2">
               <Crown className="w-5 h-5 text-[#7AC143]" />
-              Add President / Committee / Member
+              {t("Add President / Committee / Member", "সভাপতি / কমিটি / সদস্য যোগ করুন")}
             </h2>
 
             <input
@@ -1533,7 +1519,7 @@ export default function AdminDashboardClient({
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)] flex items-center gap-2">
               <MapPin className="w-5 h-5 text-[#7AC143]" />
-              Upload Field / Training Image
+              {t("Upload Field / Training Image", "মাঠ ও অনুশীলনের ছবি আপলোড করুন")}
             </h2>
 
             <select
