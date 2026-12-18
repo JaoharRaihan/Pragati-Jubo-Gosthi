@@ -37,7 +37,7 @@ export default async function HomePage() {
             src="/images/hero-stadium-legends.jpg"
             alt="Pragati Jubo Gosthi Stadium Atmosphere"
             fill
-            className="object-cover object-center"
+            className="object-cover object-[50%_20%]"
             priority
           />
         </div>
