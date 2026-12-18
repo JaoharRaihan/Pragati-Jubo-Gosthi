@@ -69,7 +69,49 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pjg-marquee-track {
+  .pjg-marquee-track,
+  .pjg-blob-1,
+  .pjg-blob-2,
+  .pjg-blob-3 {
     animation: none;
   }
+}
+
+@keyframes pjg-float-a {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(36px, 28px, 0) scale(1.08);
+  }
+}
+
+@keyframes pjg-float-b {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-40px, -24px, 0) scale(1.1);
+  }
+}
+
+@keyframes pjg-float-c {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(28px, -32px, 0) scale(1.06);
+  }
+}
+
+.pjg-blob-1 {
+  animation: pjg-float-a 18s ease-in-out infinite alternate;
+}
+
+.pjg-blob-2 {
+  animation: pjg-float-b 22s ease-in-out infinite alternate;
+}
+
+.pjg-blob-3 {
+  animation: pjg-float-c 20s ease-in-out infinite alternate;
 }

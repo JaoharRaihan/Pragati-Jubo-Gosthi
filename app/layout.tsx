@@ -8,6 +8,7 @@ import {
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AmbientBackground from "@/components/AmbientBackground";
 
 const radioCanada = Radio_Canada({
   variable: "--font-radio-canada",
@@ -50,7 +51,8 @@ export default function RootLayout({
       className={`${radioCanada.variable} ${poppins.variable} ${sourceCodePro.variable} ${barlowCondensed.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col relative">
+        <AmbientBackground />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
