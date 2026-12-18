@@ -344,16 +344,51 @@ async function runSeedOnce(): Promise<void> {
     ]);
   }
 
-  // Update legacy Field 01 name if previously seeded, then deduplicate seeded fields
+  // Update legacy Field 01 & add Bangla translations to seeded fields
   await fieldsCol.updateMany(
-    { name: "Pragati Home Turf Ground" },
+    {
+      $or: [
+        { name: "Pragati Home Turf Ground" },
+        { name: "Bauria Golam Khalek Academy Field" },
+      ],
+    },
     {
       $set: {
         name: "Bauria Golam Khalek Academy Field",
+        nameBn: "বাউরিয়া গোলাম খালেক একাডেমি মাঠ",
         tag: "Field 01 • Academy Ground",
+        tagBn: "মাঠ ০১ • একাডেমি মাঠ",
         location: "Bauria, P.O. Moulovi Bazar, Sandwip-4300, Chattogram",
+        locationBn: "বাউরিয়া, ডাকঘর: মৌলভী বাজার, সন্দ্বীপ-৪৩০০, চট্টগ্রাম",
+        sports: "Cricket, Football, Badminton & Seniors Walk",
+        sportsBn: "ক্রিকেট, ফুটবল, ব্যাডমিন্টন ও প্রবীণদের হাঁটা",
+        schedule: "06:00 AM – 10:00 PM Daily",
+        scheduleBn: "প্রতিদিন সকাল ৬:০০ – রাত ১০:০০",
+        ageTracks:
+          "Kids (6–12) • Youth (13–19) • Adults (20–49) • Seniors (50+)",
+        ageTracksBn:
+          "শিশু (৬–১২) • যুব (১৩–১৯) • প্রাপ্তবয়স্ক (২০–৪৯) • প্রবীণ (৫০+)",
         highlights:
           "Our primary home ground at Bauria Golam Khalek Academy hosting weekend matches, evening training, and community tournaments.",
+        highlightsBn:
+          "বাউরিয়া গোলাম খালেক একাডেমিতে আমাদের প্রধান মাঠ — সাপ্তাহিক খেলা, সন্ধ্যার অনুশীলন এবং সামাজিক টুর্নামেন্টের কেন্দ্র।",
+      },
+    }
+  );
+
+  await fieldsCol.updateMany(
+    { name: "Mustafizur Rahman Degree College Field" },
+    {
+      $set: {
+        nameBn: "মুস্তাফিজুর রহমান ডিগ্রি কলেজ মাঠ",
+        tagBn: "মাঠ ০২ • কলেজ মাঠ",
+        locationBn:
+          "কুচিয়ামোড়া, বাউরিয়া ইউনিয়ন, সন্দ্বীপ-৪৩০০, চট্টগ্রাম (ডাকঘর: মৌলভী বাজার)",
+        sportsBn: "ফুটবল, ক্রিকেট ও আন্তঃসমাজ টুর্নামেন্ট",
+        scheduleBn: "বিকাল ৩:৩০ – সন্ধ্যা ৬:৩০ ও সাপ্তাহিক খেলা",
+        ageTracksBn: "যুব (১৩–১৯) • প্রাপ্তবয়স্ক (২০–৪৯)",
+        highlightsBn:
+          "মুস্তাফিজুর রহমান ডিগ্রি কলেজ (স্থাপিত ১৯৮৮, EIIN: 104982)-এর উন্মুক্ত মাঠ — পূর্ণ মাঠের ফুটবল, ক্রিকেট ও অ্যাথলেটিক অনুশীলনের জন্য।",
       },
     }
   );

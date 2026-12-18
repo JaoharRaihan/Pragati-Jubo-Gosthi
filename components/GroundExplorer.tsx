@@ -68,7 +68,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                         : "text-[#387200] dark:text-[#91DA59]"
                     }`}
                   >
-                    {field.tag}
+                    {t(field.tag, field.tagBn || field.tag)}
                   </span>
                   <MapPin
                     className={`w-4 h-4 shrink-0 ${
@@ -77,21 +77,21 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                   />
                 </div>
                 <p className="font-[family-name:var(--font-radio-canada)] font-bold text-lg mt-1">
-                  {field.name}
+                  {t(field.name, field.nameBn || field.name)}
                 </p>
                 <p
                   className={`text-xs mt-1 ${
                     isActive ? "text-[#DEE4DF]" : "text-[var(--text-muted)]"
                   }`}
                 >
-                  {field.location}
+                  {t(field.location, field.locationBn || field.location)}
                 </p>
                 <p
                   className={`text-xs mt-1.5 font-semibold ${
                     isActive ? "text-[#ACF771]" : "text-[#135604] dark:text-[#91D87A]"
                   }`}
                 >
-                  {field.sports}
+                  {t(field.sports, field.sportsBn || field.sports)}
                 </p>
               </button>
             );
@@ -103,7 +103,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800] font-[family-name:var(--font-source-code-pro)]">
-                {active.tag}
+                {t(active.tag, active.tagBn || active.tag)}
               </span>
               {active.mapUrl && (
                 <a
@@ -120,15 +120,15 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
 
             <div>
               <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl text-white">
-                {active.name}
+                {t(active.name, active.nameBn || active.name)}
               </h3>
               <p className="text-xs text-[#A8F08E] mt-1 flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                {active.location}
+                {t(active.location, active.locationBn || active.location)}
               </p>
               {active.highlights && (
                 <p className="text-sm text-[#DEE4DF] mt-2.5 leading-relaxed">
-                  {active.highlights}
+                  {t(active.highlights, active.highlightsBn || active.highlights)}
                 </p>
               )}
             </div>
@@ -140,7 +140,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                   {t("Training Timings", "অনুশীলনের সময়")}
                 </p>
                 <p className="font-[family-name:var(--font-source-code-pro)] text-xs sm:text-sm text-white mt-1.5">
-                  {active.schedule}
+                  {t(active.schedule, active.scheduleBn || active.schedule)}
                 </p>
               </div>
               <div className="rounded-2xl bg-black/30 border border-white/10 p-4">
@@ -149,7 +149,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                   {t("Age Tracks", "বয়সভিত্তিক বিভাগ")}
                 </p>
                 <p className="text-xs sm:text-sm text-white mt-1.5">
-                  {active.ageTracks}
+                  {t(active.ageTracks, active.ageTracksBn || active.ageTracks)}
                 </p>
               </div>
             </div>

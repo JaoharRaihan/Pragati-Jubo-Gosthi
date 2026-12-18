@@ -39,13 +39,20 @@ export interface FieldPhoto {
 export interface ClubField {
   _id?: string;
   name: string;
+  nameBn?: string;
   tag: string;
+  tagBn?: string;
   location: string;
+  locationBn?: string;
   mapUrl?: string;
   sports: string;
+  sportsBn?: string;
   schedule: string;
+  scheduleBn?: string;
   ageTracks: string;
+  ageTracksBn?: string;
   highlights: string;
+  highlightsBn?: string;
   photos: FieldPhoto[];
   createdAt: string;
 }
@@ -118,13 +125,20 @@ export interface FieldPhoto {
 export interface ClubField {
   _id?: string;
   name: string;
+  nameBn?: string;
   tag: string;
+  tagBn?: string;
   location: string;
+  locationBn?: string;
   mapUrl?: string;
   sports: string;
+  sportsBn?: string;
   schedule: string;
+  scheduleBn?: string;
   ageTracks: string;
+  ageTracksBn?: string;
   highlights: string;
+  highlightsBn?: string;
   photos: FieldPhoto[];
   createdAt: string;
 }
