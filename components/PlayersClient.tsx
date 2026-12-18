@@ -145,21 +145,22 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                     </span>
                   )}
                 </div>
-
-                <div className="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/75 border-2 border-[#7AC143] flex items-center justify-center font-[family-name:var(--font-source-code-pro)] font-bold text-xs text-[#ACF771] tabular-nums shadow-sm">
-                  #{player.jerseyNumber}
-                </div>
               </div>
 
-              {/* Clean Name & Stat Strip Below Image */}
+              {/* Clean Name, Jersey # & Stat Strip Below Image */}
               <div className="p-4 flex flex-col gap-3 flex-1 justify-between">
-                <div>
-                  <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] leading-tight">
-                    {player.name}
-                  </h3>
-                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                    {player.role}
-                  </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] leading-tight truncate">
+                      {player.name}
+                    </h3>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate">
+                      {player.role}
+                    </p>
+                  </div>
+                  <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold font-[family-name:var(--font-source-code-pro)] bg-[#135604] text-[#ACF771] tabular-nums">
+                    #{player.jerseyNumber}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
