@@ -15,6 +15,7 @@ import GalleryClient from "@/components/GalleryClient";
 import HeritageTimeline from "@/components/HeritageTimeline";
 import GroundExplorer from "@/components/GroundExplorer";
 import ClubMembersSection from "@/components/ClubMembersSection";
+import T from "@/components/T";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,12 @@ export default async function HomePage() {
                 <Star className="w-3 h-3 fill-[#7AC143]" />
                 <Star className="w-3 h-3 fill-[#7AC143]" />
               </span>
-              <span>EST. 1993 • SOCIETY SPORTS CLUB</span>
+              <span>
+                <T
+                  en="EST. 1993 • SOCIETY SPORTS CLUB"
+                  bn="প্রতিষ্ঠিত ১৯৯৩ • সামাজিক ক্রীড়া সংঘ"
+                />
+              </span>
               <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
                 <Star className="w-3 h-3 fill-[#7AC143]" />
                 <Star className="w-3 h-3 fill-[#7AC143]" />
@@ -62,12 +68,14 @@ export default async function HomePage() {
             </span>
 
             <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-4xl sm:text-6xl leading-[1.02] tracking-tight">
-              Pragati Jubo Gosthi
+              <T en="Pragati Jubo Gosthi" bn="প্রগতি যুব গোষ্ঠী" />
             </h1>
 
             <p className="text-base sm:text-lg text-[#E4EAE5] max-w-xl leading-relaxed">
-              Where every generation plays — check upcoming match deadlines,
-              our squad players, and old club memories all in one place.
+              <T
+                en="Where every generation plays — check upcoming match deadlines, our squad players, and old club memories all in one place."
+                bn="যেখানে প্রতিটি প্রজন্ম খেলে — আসন্ন খেলার সময়সীমা, আমাদের খেলোয়াড়দের তালিকা এবং ক্লাবের পুরোনো স্মৃতি একসাথে দেখুন।"
+              />
             </p>
 
             <div className="flex flex-wrap gap-3 pt-1">
@@ -76,14 +84,17 @@ export default async function HomePage() {
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors min-h-[44px]"
               >
                 <Calendar className="w-4 h-4" />
-                Match Deadlines
+                <T en="Match Deadlines" bn="খেলার সময়সীমা" />
               </a>
               <a
                 href="#players"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/25 hover:bg-white/20 transition-colors min-h-[44px]"
               >
                 <Users className="w-4 h-4" />
-                Squad ({players.length})
+                <T
+                  en={`Squad (${players.length})`}
+                  bn={`খেলোয়াড় (${players.length})`}
+                />
               </a>
               <a
                 href="https://www.facebook.com/profile.php?id=61597828701159"
@@ -92,7 +103,7 @@ export default async function HomePage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/25 hover:bg-[#1877F2] hover:border-[#1877F2] transition-colors min-h-[44px]"
               >
                 <ExternalLink className="w-4 h-4" />
-                Facebook Page
+                <T en="Facebook Page" bn="ফেসবুক পেজ" />
               </a>
             </div>
           </div>
@@ -146,10 +157,10 @@ export default async function HomePage() {
       >
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-            Schedule &amp; Deadlines
+            <T en="Schedule & Deadlines" bn="সময়সূচী ও শেষ তারিখ" />
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-            Matches &amp; Results
+            <T en="Matches & Results" bn="খেলা ও ফলাফল" />
           </h2>
         </div>
 
@@ -164,10 +175,10 @@ export default async function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-              Club Squad
+              <T en="Club Squad" bn="ক্লাব স্কোয়াড" />
             </span>
             <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-              Our Players
+              <T en="Our Players" bn="আমাদের খেলোয়াড়" />
             </h2>
           </div>
 
@@ -191,10 +202,10 @@ export default async function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-              Club Archive
+              <T en="Club Archive" bn="ক্লাব আর্কাইভ" />
             </span>
             <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-              Old Memories &amp; Trophies
+              <T en="Old Memories & Trophies" bn="পুরোনো স্মৃতি ও ট্রফি" />
             </h2>
           </div>
 

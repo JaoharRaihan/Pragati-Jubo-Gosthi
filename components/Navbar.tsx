@@ -3,19 +3,21 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Menu, X, Sun, Moon, ShieldCheck } from "lucide-react";
-
-const NAV_LINKS = [
-  { href: "/#matches", label: "Matches" },
-  { href: "/#players", label: "Players" },
-  { href: "/#members", label: "Committee" },
-  { href: "/#gallery", label: "Memories" },
-  { href: "/#grounds", label: "Grounds" },
-];
+import { Languages, Menu, X, Sun, Moon } from "lucide-react";
+import { useLanguage } from "./LanguageProvider";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const { lang, toggleLang, t } = useLanguage();
+
+  const navLinks = [
+    { href: "/#matches", label: t("Matches", "খেলা") },
+    { href: "/#players", label: t("Players", "খেলোয়াড়") },
+    { href: "/#members", label: t("Committee", "কমিটি") },
+    { href: "/#gallery", label: t("Memories", "স্মৃতি") },
+    { href: "/#grounds", label: t("Grounds", "মাঠ") },
+  ];
 
   useEffect(() => {
     const saved = localStorage.getItem("pjg-theme");
@@ -52,10 +54,10 @@ export default function Navbar() {
           </div>
           <div className="leading-tight truncate">
             <span className="font-[family-name:var(--font-radio-canada)] font-bold text-base tracking-tight block text-[var(--text-primary)] truncate">
-              Pragati Jubo Gosthi
+              {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
             </span>
             <span className="font-[family-name:var(--font-source-code-pro)] text-[10px] font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-              Est. 1993
+              {t("Est. 1993", "প্রতিষ্ঠিত ১৯৯৩")}
             </span>
           </div>
         </Link>
@@ -64,7 +66,7 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-1"
         >
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -76,6 +78,17 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
+          {/* Bangla / English Translator Toggle */}
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label="Switch language between English and Bangla"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--text-primary)] hover:border-[#7AC143] transition-colors cursor-pointer"
+          >
+            <Languages className="w-3.5 h-3.5 text-[#7AC143]" />
+            <span>{lang === "en" ? "বাংলা" : "EN"}</span>
+          </button>
+
           <button
             type="button"
             onClick={toggleTheme}
@@ -84,14 +97,6 @@ export default function Navbar() {
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
-
-          <Link
-            href="/admin"
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold bg-[#22272A] text-white hover:bg-[#135604] border border-[#7AC143]/40 transition-colors"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#7AC143]" />
-            Admin
-          </Link>
 
           <button
             type="button"
@@ -110,7 +115,7 @@ export default function Navbar() {
 
       {mobileOpen && (
         <div className="md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 flex flex-col gap-2">
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -120,14 +125,6 @@ export default function Navbar() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/admin"
-            onClick={() => setMobileOpen(false)}
-            className="px-4 py-3 rounded-xl text-sm font-semibold bg-[#22272A] text-white flex items-center gap-2"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#7AC143]" />
-            Admin Control Panel
-          </Link>
         </div>
       )}
     </header>
