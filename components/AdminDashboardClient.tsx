@@ -12,6 +12,7 @@ import {
   Trophy,
   UserPlus,
 } from "lucide-react";
+import { compressImageFile, formatBytes } from "@/lib/compressImage";
 import type {
   AgeTrack,
   GalleryImage,
@@ -71,6 +72,7 @@ export default function AdminDashboardClient({
   const [gSport, setGSport] = useState<SportCategory>("Cricket");
   const [gCaption, setGCaption] = useState("");
   const [gFile, setGFile] = useState<File | null>(null);
+  const [gCompressInfo, setGCompressInfo] = useState<string>("");
   const [gSubmitting, setGSubmitting] = useState(false);
 
   // Match form state
@@ -99,6 +101,7 @@ export default function AdminDashboardClient({
   const [pHighlights, setPHighlights] = useState("");
   const [pBio, setPBio] = useState("");
   const [pFile, setPFile] = useState<File | null>(null);
+  const [pCompressInfo, setPCompressInfo] = useState<string>("");
   const [pSubmitting, setPSubmitting] = useState(false);
 
   const notify = (type: "ok" | "err", text: string) => {
@@ -155,6 +158,38 @@ export default function AdminDashboardClient({
     return (await res.json()) as { url: string; publicId: string };
   };
 
+  const handleSelectGalleryFile = async (file: File | null) => {
+    if (!file) {
+      setGFile(null);
+      setGCompressInfo("");
+      return;
+    }
+    const res = await compressImageFile(file, {
+      maxDimension: 1280,
+      quality: 0.78,
+    });
+    setGFile(res.file);
+    setGCompressInfo(
+      `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+    );
+  };
+
+  const handleSelectPlayerFile = async (file: File | null) => {
+    if (!file) {
+      setPFile(null);
+      setPCompressInfo("");
+      return;
+    }
+    const res = await compressImageFile(file, {
+      maxDimension: 900,
+      quality: 0.8,
+    });
+    setPFile(res.file);
+    setPCompressInfo(
+      `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+    );
+  };
+
   const handleGallerySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!gFile) {
@@ -184,7 +219,8 @@ export default function AdminDashboardClient({
       setGEvent("");
       setGCaption("");
       setGFile(null);
-      notify("ok", "Photo uploaded to Cloudinary & saved to MongoDB!");
+      setGCompressInfo("");
+      notify("ok", "Photo compressed, uploaded to Cloudinary & saved!");
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Upload failed.");
     } finally {
@@ -314,6 +350,7 @@ export default function AdminDashboardClient({
       setPHighlights("");
       setPBio("");
       setPFile(null);
+      setPCompressInfo("");
       setPIsCaptain(false);
       notify("ok", "Player added to club squad!");
     } catch (err) {
@@ -522,14 +559,21 @@ export default function AdminDashboardClient({
             />
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-              Choose Image File (uploaded to Cloudinary)
+              Choose Image File (auto-compressed before upload)
               <input
                 type="file"
                 accept="image/*"
                 required
-                onChange={(e) => setGFile(e.target.files?.[0] || null)}
+                onChange={(e) =>
+                  handleSelectGalleryFile(e.target.files?.[0] || null)
+                }
                 className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
               />
+              {gCompressInfo && (
+                <span className="text-[11px] font-semibold text-[#135604] dark:text-[#91D87A]">
+                  {gCompressInfo}
+                </span>
+              )}
             </label>
 
             <button
@@ -850,13 +894,20 @@ export default function AdminDashboardClient({
             </label>
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-              Player Photo (optional, uploaded to Cloudinary)
+              Player Photo (optional, auto-compressed)
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => setPFile(e.target.files?.[0] || null)}
+                onChange={(e) =>
+                  handleSelectPlayerFile(e.target.files?.[0] || null)
+                }
                 className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
               />
+              {pCompressInfo && (
+                <span className="text-[11px] font-semibold text-[#135604] dark:text-[#91D87A]">
+                  {pCompressInfo}
+                </span>
+              )}
             </label>
 
             <button

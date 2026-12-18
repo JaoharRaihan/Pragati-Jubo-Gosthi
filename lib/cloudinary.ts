@@ -28,7 +28,10 @@ export async function uploadImageToCloudinary(
       {
         folder: `pragati-jubo-gosthi/${folder}`,
         resource_type: "image",
-        transformation: [{ quality: "auto", fetch_format: "auto" }],
+        transformation: [
+          { width: 1400, height: 1400, crop: "limit" },
+          { quality: "auto", fetch_format: "auto" },
+        ],
       },
       (error, result) => {
         if (error || !result) {

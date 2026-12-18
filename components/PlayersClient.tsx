@@ -114,50 +114,43 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               onClick={() => setSelected(player)}
               className="group text-left rounded-3xl overflow-hidden bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[#7AC143] transition-all hover:-translate-y-1 flex flex-col cursor-pointer shadow-sm hover:shadow-xl"
             >
-              <div className="relative h-64 w-full bg-[#22272A] overflow-hidden">
+              <div className="relative aspect-[4/3] w-full bg-[#22272A] overflow-hidden">
                 <Image
                   src={player.photoUrl || "/images/gallery/image_2.png"}
                   alt={player.name}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
-
-                {/* Oversized Jersey Watermark */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -bottom-3 right-3 font-[family-name:var(--font-barlow-condensed)] font-extrabold text-7xl text-white/15 select-none pointer-events-none tabular-nums"
-                >
-                  {player.jerseyNumber}
-                </div>
 
                 <div className="absolute top-3 left-3 flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#135604]/90 text-[#A8F08E] border border-[#7AC143]/40">
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#135604]/90 text-[#A8F08E] border border-[#7AC143]/40 shadow-sm">
                     {player.sport}
                   </span>
                   {player.isCaptain && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#ACF771] text-[#183800]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#ACF771] text-[#183800] shadow-sm">
                       <Award className="w-3.5 h-3.5" />
                       Captain
                     </span>
                   )}
                 </div>
 
-                <div className="absolute top-3 right-3 w-11 h-11 rounded-full bg-black/70 border-2 border-[#7AC143] flex items-center justify-center font-[family-name:var(--font-source-code-pro)] font-bold text-sm text-[#ACF771] tabular-nums">
+                <div className="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/75 border-2 border-[#7AC143] flex items-center justify-center font-[family-name:var(--font-source-code-pro)] font-bold text-xs text-[#ACF771] tabular-nums shadow-sm">
                   #{player.jerseyNumber}
-                </div>
-
-                <div className="relative z-10 h-full flex flex-col justify-end p-4">
-                  <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-white">
-                    {player.name}
-                  </h3>
-                  <p className="text-xs text-[#C1C9B8]">{player.role}</p>
                 </div>
               </div>
 
-              {/* Trading Card Stat Strip */}
+              {/* Clean Name & Stat Strip Below Image */}
               <div className="p-4 flex flex-col gap-3 flex-1 justify-between">
+                <div>
+                  <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] leading-tight">
+                    {player.name}
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    {player.role}
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-xl bg-[var(--bg-surface-low)] px-3 py-2">
                     <span className="block text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
@@ -204,7 +197,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                 src={selected.photoUrl || "/images/gallery/image_2.png"}
                 alt={selected.name}
                 fill
-                className="object-cover"
+                className="object-cover object-top"
                 sizes="512px"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
