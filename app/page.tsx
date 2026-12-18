@@ -31,7 +31,7 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
-      <section className="relative overflow-hidden bg-[#135604] text-white">
+      <section className="relative overflow-hidden bg-[#0B3502] text-white">
         <div className="absolute inset-0 opacity-35">
           <Image
             src="/images/crest.jpg"
@@ -41,7 +41,7 @@ export default async function HomePage() {
             priority
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B3502]/70 via-[#135604]/60 to-[#1F2621]/72" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/86 via-[#0F4803]/76 to-[#161F18]/86" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
