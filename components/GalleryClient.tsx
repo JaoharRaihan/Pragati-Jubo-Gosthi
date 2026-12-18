@@ -5,9 +5,10 @@ import Image from "next/image";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { GalleryImage } from "@/lib/types";
 import { useLanguage } from "./LanguageProvider";
+import { translateFilter } from "@/lib/translateLabel";
 
 export default function GalleryClient({ images }: { images: GalleryImage[] }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [yearFilter, setYearFilter] = useState<string>("All");
   const [sportFilter, setSportFilter] = useState<string>("All");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -62,7 +63,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
-            Year:
+            {t("Year:", "সাল:")}
           </span>
           {years.map((y) => (
             <button
@@ -79,14 +80,14 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
                   : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {y}
+              {y === "All" ? translateFilter("All", lang) : y}
             </button>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
-            Sport:
+            {t("Sport:", "খেলা:")}
           </span>
           {sports.map((s) => (
             <button
@@ -103,7 +104,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
                   : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {s}
+              {translateFilter(s, lang)}
             </button>
           ))}
         </div>

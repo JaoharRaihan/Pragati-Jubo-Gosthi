@@ -13,6 +13,7 @@ import {
 import type { Match } from "@/lib/types";
 import CountdownTimer from "./CountdownTimer";
 import { useLanguage } from "./LanguageProvider";
+import { translateFilter } from "@/lib/translateLabel";
 
 const SPORTS = [
   "All",
@@ -43,7 +44,7 @@ function buildShareText(m: Match): string {
 }
 
 export default function MatchesClient({ matches }: { matches: Match[] }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
   const [sportFilter, setSportFilter] = useState("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -124,7 +125,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
                   : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {sport}
+              {translateFilter(sport, lang)}
             </button>
           ))}
         </div>

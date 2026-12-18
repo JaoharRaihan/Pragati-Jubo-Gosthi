@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Award, Search, Shield, UserCheck, X } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { useLanguage } from "./LanguageProvider";
+import { translateFilter } from "@/lib/translateLabel";
 
 const SPORTS = [
   "All",
@@ -25,7 +26,7 @@ const AGE_TRACKS = [
 ];
 
 export default function PlayersClient({ players }: { players: Player[] }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [sportFilter, setSportFilter] = useState("All");
   const [ageFilter, setAgeFilter] = useState("All Ages");
   const [search, setSearch] = useState("");
@@ -70,7 +71,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                     : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                {sport}
+                {translateFilter(sport, lang)}
               </button>
             ))}
           </div>
@@ -89,7 +90,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
 
         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--border-subtle)]">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
-            Age Track:
+            {t("Age Track:", "বয়স বিভাগ:")}
           </span>
           {AGE_TRACKS.map((track) => (
             <button
@@ -105,7 +106,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                   : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {track}
+              {translateFilter(track, lang)}
             </button>
           ))}
         </div>
