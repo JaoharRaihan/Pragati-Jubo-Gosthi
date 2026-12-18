@@ -1,5 +1,6 @@
 import { getGalleryImages } from "@/lib/data";
 import GalleryClient from "@/components/GalleryClient";
+import HeritageTimeline from "@/components/HeritageTimeline";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,8 @@ export default async function GalleryPage() {
           moments from over three decades of Pragati Jubo Gosthi.
         </p>
       </div>
+
+      <HeritageTimeline />
 
       <GalleryClient images={images} />
     </div>

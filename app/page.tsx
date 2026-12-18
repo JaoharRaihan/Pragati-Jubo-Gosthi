@@ -14,6 +14,7 @@ import { getGalleryImages, getMatches, getPlayers } from "@/lib/data";
 import CountdownTimer from "@/components/CountdownTimer";
 import MatchdayTicker from "@/components/MatchdayTicker";
 import StaggerGrid from "@/components/StaggerGrid";
+import GroundExplorer from "@/components/GroundExplorer";
 
 export const dynamic = "force-dynamic";
 
@@ -388,6 +389,9 @@ export default async function HomePage() {
           </StaggerGrid>
         </div>
       </section>
+
+      {/* Interactive Ground Zone Explorer */}
+      <GroundExplorer />
 
       {/* Old Memories Gallery Preview */}
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-14 flex flex-col gap-6">
