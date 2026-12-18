@@ -19,6 +19,7 @@ export default function ClubMembersSection({
   members: ClubMember[];
 }) {
   const [joinOpen, setJoinOpen] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<ClubMember | null>(null);
   const [showAllCommittee, setShowAllCommittee] = useState(false);
   const [showAllMembers, setShowAllMembers] = useState(false);
   const INITIAL_COMMITTEE_LIMIT = 3;
@@ -185,9 +186,11 @@ export default function ClubMembersSection({
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {presidents.map((m) => (
-              <div
+              <button
                 key={m._id || m.fullName}
-                className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[#7AC143]/60 p-5 flex items-center gap-4 shadow-sm"
+                type="button"
+                onClick={() => setSelectedMember(m)}
+                className="text-left rounded-3xl bg-[var(--bg-surface)] border-2 border-[#7AC143]/60 hover:border-[#135604] p-5 flex items-center gap-4 shadow-sm transition-all cursor-pointer"
               >
                 <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#7AC143]/70 shrink-0 bg-[#22272A]">
                   <Image
@@ -210,7 +213,7 @@ export default function ClubMembersSection({
                     {m.membershipType} • {m.serialNo}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
 
@@ -239,9 +242,11 @@ export default function ClubMembersSection({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleCommittee.map((m) => (
-              <div
+              <button
                 key={m._id || m.fullName}
-                className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center gap-4"
+                type="button"
+                onClick={() => setSelectedMember(m)}
+                className="text-left rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex items-center gap-4 transition-all cursor-pointer"
               >
                 <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#7AC143]/60 shrink-0 bg-[#22272A]">
                   <Image
@@ -263,7 +268,7 @@ export default function ClubMembersSection({
                     {m.serialNo}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
 
@@ -296,9 +301,11 @@ export default function ClubMembersSection({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {visibleMembers.map((m) => (
-              <div
+              <button
                 key={m._id || m.fullName}
-                className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center gap-3.5"
+                type="button"
+                onClick={() => setSelectedMember(m)}
+                className="text-left rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex items-center gap-3.5 transition-all cursor-pointer"
               >
                 <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-[var(--border-subtle)] shrink-0 bg-[#22272A]">
                   <Image
@@ -320,7 +327,7 @@ export default function ClubMembersSection({
                     {m.serialNo}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -339,6 +346,48 @@ export default function ClubMembersSection({
           </div>
         )}
       </div>
+
+      {/* Member Photo Modal */}
+      {selectedMember && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedMember(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl overflow-hidden bg-[var(--bg-surface)] border-2 border-[#7AC143]/60 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative h-80 sm:h-96 w-full bg-[#111512]">
+              <Image
+                src={selectedMember.photoUrl}
+                alt={selectedMember.fullName}
+                fill
+                className="object-contain"
+                sizes="512px"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedMember(null)}
+                aria-label="Close member photo"
+                className="absolute top-3 right-3 p-2.5 rounded-full bg-black/60 text-white hover:bg-black cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 flex flex-col gap-1">
+              <span className="inline-block self-start px-3 py-0.5 rounded-full text-xs font-semibold bg-[#135604] text-[#ACF771]">
+                {selectedMember.designation}
+              </span>
+              <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-2xl text-[var(--text-primary)] mt-1">
+                {selectedMember.fullName}
+              </h3>
+              <p className="text-xs text-[var(--text-muted)]">
+                {selectedMember.membershipType} • {selectedMember.serialNo}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Join Club Modal (সদস্য ফরম) */}
       {joinOpen && (

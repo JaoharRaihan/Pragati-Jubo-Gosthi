@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Clock, ExternalLink, MapPin, Users } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Users, X, ZoomIn } from "lucide-react";
 import type { ClubField } from "@/lib/types";
 
 export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
   const [activeId, setActiveId] = useState<string>(
     fields[0]?._id || fields[0]?.name || ""
   );
+  const [zoomPhoto, setZoomPhoto] = useState<{
+    url: string;
+    caption?: string;
+  } | null>(null);
 
   if (!fields.length) return null;
 
@@ -151,23 +155,28 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {active.photos.map((photo, i) => (
-                    <div
+                    <button
                       key={`${photo.url}-${i}`}
-                      className="relative aspect-[4/3] rounded-xl overflow-hidden border border-white/15 bg-black/40"
+                      type="button"
+                      onClick={() => setZoomPhoto(photo)}
+                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/15 bg-black/40 cursor-pointer text-left"
                     >
                       <Image
                         src={photo.url}
                         alt={photo.caption || active.name}
                         fill
-                        className="object-cover"
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
                         sizes="240px"
                       />
+                      <span className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white opacity-80 group-hover:opacity-100">
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </span>
                       {photo.caption && (
                         <div className="absolute inset-x-0 bottom-0 bg-black/70 px-2 py-1 text-[10px] text-[#DEE4DF] truncate">
                           {photo.caption}
                         </div>
                       )}
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -175,6 +184,42 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
           </div>
         </div>
       </div>
+
+      {/* Field Photo Lightbox */}
+      {zoomPhoto && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setZoomPhoto(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl flex flex-col gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between text-white">
+              <p className="font-semibold text-sm sm:text-base">
+                {zoomPhoto.caption || active.name}
+              </p>
+              <button
+                type="button"
+                onClick={() => setZoomPhoto(null)}
+                aria-label="Close photo"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="relative w-full h-[70vh] rounded-2xl overflow-hidden bg-black border border-white/15">
+              <Image
+                src={zoomPhoto.url}
+                alt={zoomPhoto.caption || active.name}
+                fill
+                className="object-contain"
+                sizes="100vw"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
