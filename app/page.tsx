@@ -32,9 +32,9 @@ export default async function HomePage() {
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
       <section className="relative overflow-hidden bg-[#135604] text-white">
-        <div className="absolute inset-0 opacity-40">
+        <div className="absolute inset-0 opacity-35">
           <Image
-            src="/images/hero-logo-strip.png"
+            src="/images/crest.jpg"
             alt="Pragati Jubo Gosthi 6-Star Emblem"
             fill
             className="object-cover object-center"
