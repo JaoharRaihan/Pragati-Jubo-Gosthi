@@ -31,8 +31,19 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#082901] via-[#0F4803] to-[#0B3502] text-white">
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="relative overflow-hidden bg-[#0B3502] text-white">
+        <div className="absolute inset-0 opacity-22">
+          <Image
+            src="/images/hero-stadium-legends.jpg"
+            alt="Pragati Jubo Gosthi Stadium Atmosphere"
+            fill
+            className="object-cover object-[50%_20%]"
+            priority
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/88 via-[#0F4803]/78 to-[#161F18]/88" />
+
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
             <span className="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full bg-black/30 border border-[#7AC143]/50 text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
               <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
@@ -122,21 +133,6 @@ export default async function HomePage() {
                 </p>
               </div>
             )}
-          </div>
-        </div>
-
-        {/* Full-Width Legends Banner at Bottom of Hero (Unobstructed) */}
-        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 pt-2">
-          <div className="relative w-full aspect-[4/1] sm:aspect-[4.4/1] rounded-t-3xl overflow-hidden border-t border-x border-[#7AC143]/30 shadow-2xl">
-            <Image
-              src="/images/legends-banner.jpg"
-              alt="Football & Cricket Legends"
-              fill
-              className="object-cover object-top"
-              priority
-              sizes="(max-width: 1200px) 100vw, 1152px"
-            />
-            <div className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#0B3502]/70 to-transparent pointer-events-none" />
           </div>
         </div>
       </section>
