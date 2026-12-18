@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Calendar, ExternalLink, MapPin, Star, Users } from "lucide-react";
 import {
   getApprovedMembers,
+  getFields,
   getGalleryImages,
   getMatches,
   getPlayers,
@@ -18,11 +19,12 @@ import ClubMembersSection from "@/components/ClubMembersSection";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [players, matches, gallery, members] = await Promise.all([
+  const [players, matches, gallery, members, fields] = await Promise.all([
     getPlayers(),
     getMatches(),
     getGalleryImages(),
     getApprovedMembers(),
+    getFields(),
   ]);
 
   const upcomingMatches = matches.filter((m) => m.status === "upcoming");
@@ -206,7 +208,7 @@ export default async function HomePage() {
         id="grounds"
         className="border-t border-[var(--border-subtle)]/60"
       >
-        <GroundExplorer />
+        <GroundExplorer fields={fields} />
       </div>
 
       {/* Subtle Admin Link */}

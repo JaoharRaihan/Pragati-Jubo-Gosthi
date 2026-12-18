@@ -27,6 +27,26 @@ export interface Player {
   createdAt: string;
 }
 
+export interface FieldPhoto {
+  url: string;
+  caption?: string;
+  uploadedAt: string;
+}
+
+export interface ClubField {
+  _id?: string;
+  name: string;
+  tag: string;
+  location: string;
+  mapUrl?: string;
+  sports: string;
+  schedule: string;
+  ageTracks: string;
+  highlights: string;
+  photos: FieldPhoto[];
+  createdAt: string;
+}
+
 export type MatchStatus = "upcoming" | "completed";
 
 export interface Match {
@@ -76,5 +96,25 @@ export interface ClubMember {
   designation: string; // e.g., "President (সভাপতি)", "General Secretary (সাধারণ সম্পাদক)", "Lifetime Member"
   status: MemberStatus;
   photoUrl: string;
+  createdAt: string;
+}
+
+export interface FieldPhoto {
+  url: string;
+  caption?: string;
+  uploadedAt: string;
+}
+
+export interface ClubField {
+  _id?: string;
+  name: string;
+  tag: string;
+  location: string;
+  mapUrl?: string;
+  sports: string;
+  schedule: string;
+  ageTracks: string;
+  highlights: string;
+  photos: FieldPhoto[];
   createdAt: string;
 }

@@ -1,5 +1,11 @@
 import { MongoClient, Db } from "mongodb";
-import type { Player, Match, GalleryImage, ClubMember } from "./types";
+import type {
+  Player,
+  Match,
+  GalleryImage,
+  ClubMember,
+  ClubField,
+} from "./types";
 
 const globalForMongo = globalThis as unknown as {
   _mongoClientPromise?: Promise<MongoClient>;
@@ -43,6 +49,7 @@ async function runSeedOnce(): Promise<void> {
   const matchesCol = db.collection<Match>("matches");
   const galleryCol = db.collection<GalleryImage>("gallery");
   const membersCol = db.collection<ClubMember>("members");
+  const fieldsCol = db.collection<ClubField>("fields");
 
   // Clean up any accidental duplicate seeded members from concurrent cold-starts
   for (const serial of ["PJG-001", "PJG-002", "PJG-003", "PJG-004"]) {
@@ -56,12 +63,14 @@ async function runSeedOnce(): Promise<void> {
     }
   }
 
-  const [playerCount, matchCount, galleryCount, memberCount] = await Promise.all([
-    playersCol.countDocuments(),
-    matchesCol.countDocuments(),
-    galleryCol.countDocuments(),
-    membersCol.countDocuments(),
-  ]);
+  const [playerCount, matchCount, galleryCount, memberCount, fieldCount] =
+    await Promise.all([
+      playersCol.countDocuments(),
+      matchesCol.countDocuments(),
+      galleryCol.countDocuments(),
+      membersCol.countDocuments(),
+      fieldsCol.countDocuments(),
+    ]);
 
   const now = new Date();
   const addDays = (days: number, hours = 16) => {
@@ -330,6 +339,51 @@ async function runSeedOnce(): Promise<void> {
         designation: "Lifetime Member (আজীবন সদস্য)",
         status: "approved",
         photoUrl: "/images/gallery/image_4.png",
+        createdAt: now.toISOString(),
+      },
+    ]);
+  }
+
+  if (fieldCount === 0) {
+    await fieldsCol.insertMany([
+      {
+        name: "Pragati Home Turf Ground",
+        tag: "Field 01 • Main Club Ground",
+        location: "Kuchiamora, Bauria Union, Sandwip, Chattogram",
+        mapUrl: "https://share.google/46P8P0aVz0vy5kHEM",
+        sports: "Cricket, Football, Badminton & Seniors Walk",
+        schedule: "06:00 AM – 10:00 PM Daily",
+        ageTracks:
+          "Kids (6–12) • Youth (13–19) • Adults (20–49) • Seniors (50+)",
+        highlights:
+          "Our primary society ground in Kuchiamora hosting weekend matches, evening training, and community tournaments.",
+        photos: [
+          {
+            url: "/images/hero-club-squad.jpg",
+            caption: "Pragati Jubo Gosthi squad training on our home field",
+            uploadedAt: now.toISOString(),
+          },
+        ],
+        createdAt: now.toISOString(),
+      },
+      {
+        name: "Mustafizur Rahman Degree College Field",
+        tag: "Field 02 • College Ground",
+        location: "Kuchiamora, Bauria Union, Sandwip, Chattogram-4300",
+        mapUrl:
+          "https://maps.google.com/?q=Mustafizur+Rahman+Degree+College+Sandwip+Chattogram",
+        sports: "Football, Cricket & Inter-Society Tournaments",
+        schedule: "03:30 PM – 06:30 PM & Weekend Matches",
+        ageTracks: "Youth (13–19) • Adults (20–49)",
+        highlights:
+          "Open college ground at Mustafizur Rahman Degree College (Est. 1988, EIIN: 104982) for full-field football, cricket, and athletic training.",
+        photos: [
+          {
+            url: "/images/gallery/image_3.png",
+            caption: "Full-field football & training sessions",
+            uploadedAt: now.toISOString(),
+          },
+        ],
         createdAt: now.toISOString(),
       },
     ]);

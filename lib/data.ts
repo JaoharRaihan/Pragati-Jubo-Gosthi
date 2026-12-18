@@ -1,5 +1,5 @@
 import { ensureSeedData, getDb } from "./mongodb";
-import type { ClubMember, GalleryImage, Match, Player } from "./types";
+import type { ClubField, ClubMember, GalleryImage, Match, Player } from "./types";
 
 const FALLBACK_NOW = new Date();
 const fallbackAddDays = (days: number, hours = 16) => {
@@ -268,5 +268,67 @@ export async function getAllMembersAdmin(): Promise<ClubMember[]> {
   } catch (err) {
     console.error("getAllMembersAdmin fallback:", err);
     return FALLBACK_MEMBERS;
+  }
+}
+
+const FALLBACK_FIELDS: ClubField[] = [
+  {
+    _id: "seed-f1",
+    name: "Pragati Home Turf Ground",
+    tag: "Field 01 • Main Club Ground",
+    location: "Kuchiamora, Bauria Union, Sandwip, Chattogram",
+    mapUrl: "https://share.google/46P8P0aVz0vy5kHEM",
+    sports: "Cricket, Football, Badminton & Seniors Walk",
+    schedule: "06:00 AM – 10:00 PM Daily",
+    ageTracks: "Kids (6–12) • Youth (13–19) • Adults (20–49) • Seniors (50+)",
+    highlights:
+      "Our primary society ground in Kuchiamora hosting weekend matches, evening training, and community tournaments.",
+    photos: [
+      {
+        url: "/images/hero-club-squad.jpg",
+        caption: "Pragati Jubo Gosthi squad training on our home field",
+        uploadedAt: FALLBACK_NOW.toISOString(),
+      },
+    ],
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-f2",
+    name: "Mustafizur Rahman Degree College Field",
+    tag: "Field 02 • College Ground",
+    location: "Kuchiamora, Bauria Union, Sandwip, Chattogram-4300",
+    mapUrl: "https://maps.google.com/?q=Mustafizur+Rahman+Degree+College+Sandwip+Chattogram",
+    sports: "Football, Cricket & Inter-Society Tournaments",
+    schedule: "03:30 PM – 06:30 PM & Weekend Matches",
+    ageTracks: "Youth (13–19) • Adults (20–49)",
+    highlights:
+      "Open college ground at Mustafizur Rahman Degree College (Est. 1988, EIIN: 104982) for full-field football, cricket, and athletic training.",
+    photos: [
+      {
+        url: "/images/gallery/image_3.png",
+        caption: "Full-field football & training sessions",
+        uploadedAt: FALLBACK_NOW.toISOString(),
+      },
+    ],
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+];
+
+export async function getFields(): Promise<ClubField[]> {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("fields")
+      .find({})
+      .sort({ createdAt: 1 })
+      .toArray();
+    return docs.map((d) => ({
+      ...(d as unknown as ClubField),
+      _id: d._id.toString(),
+    }));
+  } catch (err) {
+    console.error("getFields fallback:", err);
+    return FALLBACK_FIELDS;
   }
 }

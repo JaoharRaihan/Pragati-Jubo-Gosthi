@@ -9,6 +9,7 @@ import {
   ImagePlus,
   Lock,
   LogOut,
+  MapPin,
   Trash2,
   Trophy,
   UserPlus,
@@ -17,6 +18,7 @@ import {
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
 import type {
   AgeTrack,
+  ClubField,
   ClubMember,
   GalleryImage,
   Match,
@@ -47,6 +49,7 @@ interface AdminDashboardClientProps {
   initialMatches: Match[];
   initialGallery: GalleryImage[];
   initialMembers: ClubMember[];
+  initialFields: ClubField[];
 }
 
 export default function AdminDashboardClient({
@@ -55,15 +58,16 @@ export default function AdminDashboardClient({
   initialMatches,
   initialGallery,
   initialMembers,
+  initialFields,
 }: AdminDashboardClientProps) {
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [tab, setTab] = useState<"gallery" | "matches" | "players" | "members">(
-    "gallery"
-  );
+  const [tab, setTab] = useState<
+    "gallery" | "matches" | "players" | "members" | "fields"
+  >("gallery");
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "err";
     text: string;
@@ -73,6 +77,16 @@ export default function AdminDashboardClient({
   const [matches, setMatches] = useState<Match[]>(initialMatches);
   const [gallery, setGallery] = useState<GalleryImage[]>(initialGallery);
   const [members, setMembers] = useState<ClubMember[]>(initialMembers);
+  const [fields, setFields] = useState<ClubField[]>(initialFields);
+
+  // Field photo upload state
+  const [selectedFieldId, setSelectedFieldId] = useState<string>(
+    initialFields[0]?._id || ""
+  );
+  const [fieldPhotoCaption, setFieldPhotoCaption] = useState("");
+  const [fieldPhotoFile, setFieldPhotoFile] = useState<File | null>(null);
+  const [fieldCompressInfo, setFieldCompressInfo] = useState("");
+  const [fieldUploading, setFieldUploading] = useState(false);
 
   // Member / Committee form state
   const [memName, setMemName] = useState("");
@@ -146,16 +160,22 @@ export default function AdminDashboardClient({
       }
       setAuthed(true);
       setPassword("");
-      const [pRes, mRes, gRes, memRes] = await Promise.all([
+      const [pRes, mRes, gRes, memRes, fRes] = await Promise.all([
         fetch("/api/players"),
         fetch("/api/matches"),
         fetch("/api/gallery"),
         fetch("/api/members"),
+        fetch("/api/fields"),
       ]);
       if (pRes.ok) setPlayers((await pRes.json()).players || []);
       if (mRes.ok) setMatches((await mRes.json()).matches || []);
       if (gRes.ok) setGallery((await gRes.json()).images || []);
       if (memRes.ok) setMembers((await memRes.json()).members || []);
+      if (fRes.ok) {
+        const loadedFields = (await fRes.json()).fields || [];
+        setFields(loadedFields);
+        if (loadedFields[0]?._id) setSelectedFieldId(loadedFields[0]._id);
+      }
     } catch {
       setAuthError("Network error while logging in.");
     } finally {
@@ -479,6 +499,88 @@ export default function AdminDashboardClient({
     }
   };
 
+  const handleSelectFieldPhoto = async (file: File | null) => {
+    if (!file) {
+      setFieldPhotoFile(null);
+      setFieldCompressInfo("");
+      return;
+    }
+    const res = await compressImageFile(file, {
+      maxDimension: 1280,
+      quality: 0.78,
+    });
+    setFieldPhotoFile(res.file);
+    setFieldCompressInfo(
+      `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+    );
+  };
+
+  const handleUploadFieldPhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetId = selectedFieldId || fields[0]?._id;
+    if (!targetId || !fieldPhotoFile) {
+      notify("err", "Select a field and an image file.");
+      return;
+    }
+    setFieldUploading(true);
+    try {
+      const uploaded = await uploadFile(fieldPhotoFile, "fields");
+      const res = await fetch(`/api/fields/${targetId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          addPhoto: { url: uploaded.url, caption: fieldPhotoCaption },
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to attach photo to field.");
+      setFields((prev) =>
+        prev.map((f) =>
+          f._id === targetId
+            ? {
+                ...f,
+                photos: [
+                  ...(f.photos || []),
+                  {
+                    url: uploaded.url,
+                    caption: fieldPhotoCaption,
+                    uploadedAt: new Date().toISOString(),
+                  },
+                ],
+              }
+            : f
+        )
+      );
+      setFieldPhotoCaption("");
+      setFieldPhotoFile(null);
+      setFieldCompressInfo("");
+      notify("ok", "Field / training photo uploaded!");
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setFieldUploading(false);
+    }
+  };
+
+  const handleRemoveFieldPhoto = async (fieldId: string, photoUrl: string) => {
+    const res = await fetch(`/api/fields/${fieldId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ removePhotoUrl: photoUrl }),
+    });
+    if (res.ok) {
+      setFields((prev) =>
+        prev.map((f) =>
+          f._id === fieldId
+            ? { ...f, photos: (f.photos || []).filter((p) => p.url !== photoUrl) }
+            : f
+        )
+      );
+      notify("ok", "Field photo removed.");
+    } else {
+      notify("err", "Failed to remove field photo.");
+    }
+  };
+
   if (!authed) {
     return (
       <div className="max-w-md mx-auto my-16 px-4">
@@ -616,6 +718,18 @@ export default function AdminDashboardClient({
         >
           <Users className="w-4 h-4" />
           Members &amp; Committee ({members.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("fields")}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+            tab === "fields"
+              ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
+              : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
+          }`}
+        >
+          <MapPin className="w-4 h-4" />
+          Fields &amp; Training ({fields.length})
         </button>
       </div>
 
@@ -1308,6 +1422,115 @@ export default function AdminDashboardClient({
                     </button>
                   </div>
                 )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: FIELDS & TRAINING IMAGES */}
+      {tab === "fields" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <form
+            onSubmit={handleUploadFieldPhoto}
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+          >
+            <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)] flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-[#7AC143]" />
+              Upload Field / Training Image
+            </h2>
+
+            <select
+              value={selectedFieldId || fields[0]?._id || ""}
+              onChange={(e) => setSelectedFieldId(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            >
+              {fields.map((f) => (
+                <option key={f._id} value={f._id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="text"
+              placeholder="Caption (e.g. Friday Morning Cricket Net Practice)"
+              value={fieldPhotoCaption}
+              onChange={(e) => setFieldPhotoCaption(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
+              Field / Training Photo (auto-compressed)
+              <input
+                type="file"
+                accept="image/*"
+                required
+                onChange={(e) =>
+                  handleSelectFieldPhoto(e.target.files?.[0] || null)
+                }
+                className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
+              />
+              {fieldCompressInfo && (
+                <span className="text-[11px] text-[#135604] dark:text-[#91D87A]">
+                  {fieldCompressInfo}
+                </span>
+              )}
+            </label>
+
+            <button
+              type="submit"
+              disabled={fieldUploading}
+              className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
+            >
+              {fieldUploading ? "Uploading..." : "Upload Field Photo"}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            {fields.map((f) => (
+              <div
+                key={f._id}
+                className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 flex flex-col gap-3"
+              >
+                <div>
+                  <span className="text-xs font-semibold text-[#387200] dark:text-[#91DA59]">
+                    {f.tag}
+                  </span>
+                  <h3 className="font-bold text-lg text-[var(--text-primary)]">
+                    {f.name}
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {f.location}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {(f.photos || []).map((p, idx) => (
+                    <div
+                      key={`${p.url}-${idx}`}
+                      className="relative aspect-[4/3] rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
+                    >
+                      <Image
+                        src={p.url}
+                        alt={p.caption || f.name}
+                        fill
+                        className="object-cover"
+                        sizes="200px"
+                      />
+                      {f._id && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFieldPhoto(f._id!, p.url)}
+                          aria-label="Remove field photo"
+                          className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-black/70 text-white hover:bg-[#BA1A1A]"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
