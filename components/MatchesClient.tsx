@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calendar, MapPin, Trophy, Swords } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  Copy,
+  MapPin,
+  Share2,
+  Swords,
+  Trophy,
+} from "lucide-react";
 import type { Match } from "@/lib/types";
 import CountdownTimer from "./CountdownTimer";
 
@@ -26,9 +34,17 @@ function formatDate(iso: string) {
   });
 }
 
+function buildShareText(m: Match): string {
+  if (m.status === "completed") {
+    return `🏆 Pragati Jubo Gosthi — Match Result\n${m.title} (${m.sport})\nPragati XI vs ${m.opponent}\nResult: ${m.resultBadge || "Completed"}\n${m.scoreSummary || ""}\nVenue: ${m.venue}`;
+  }
+  return `🏏 Pragati Jubo Gosthi — Match Alert!\n${m.title} (${m.sport})\nPragati XI vs ${m.opponent}\n📅 Match: ${formatDate(m.matchDate)}\n⏳ Squad Deadline: ${formatDate(m.deadlineDate)}\n📍 Venue: ${m.venue}`;
+}
+
 export default function MatchesClient({ matches }: { matches: Match[] }) {
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
   const [sportFilter, setSportFilter] = useState("All");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return matches
@@ -41,6 +57,17 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
       );
   }, [matches, tab, sportFilter]);
 
+  const handleCopy = async (m: Match) => {
+    const key = m._id || m.title;
+    try {
+      await navigator.clipboard.writeText(buildShareText(m));
+      setCopiedId(key);
+      setTimeout(() => setCopiedId(null), 2200);
+    } catch {
+      // Clipboard blocked in non-HTTPS contexts
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
@@ -48,7 +75,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
           <button
             type="button"
             onClick={() => setTab("upcoming")}
-            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all ${
+            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
               tab === "upcoming"
                 ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
                 : "text-[var(--text-muted)]"
@@ -59,7 +86,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
           <button
             type="button"
             onClick={() => setTab("completed")}
-            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all ${
+            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
               tab === "completed"
                 ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
                 : "text-[var(--text-muted)]"
@@ -75,7 +102,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
               key={sport}
               type="button"
               onClick={() => setSportFilter(sport)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 sportFilter === sport
                   ? "bg-[#7AC143] text-[#183800]"
                   : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -95,65 +122,105 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filtered.map((m) => (
-            <div
-              key={m._id || m.title}
-              className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 justify-between"
-            >
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#135604] text-white dark:bg-[#2E6F1E] dark:text-[#A8F08E]">
-                    {m.sport}
-                  </span>
-                  {m.status === "upcoming" ? (
-                    <CountdownTimer
-                      targetIso={m.deadlineDate}
-                      label="Squad Deadline"
-                      compact
-                    />
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#ACF771] text-[#183800]">
-                      <Trophy className="w-3.5 h-3.5" />
-                      {m.resultBadge || "Completed"}
+          {filtered.map((m) => {
+            const key = m._id || m.title;
+            const isCopied = copiedId === key;
+            const waHref = `https://wa.me/?text=${encodeURIComponent(
+              buildShareText(m)
+            )}`;
+
+            return (
+              <div
+                key={key}
+                className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[#7AC143] transition-colors p-6 flex flex-col gap-4 justify-between"
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#135604] text-white dark:bg-[#2E6F1E] dark:text-[#A8F08E]">
+                      {m.sport}
                     </span>
+                    {m.status === "upcoming" ? (
+                      <CountdownTimer
+                        targetIso={m.deadlineDate}
+                        label="Squad Deadline"
+                        compact
+                      />
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#ACF771] text-[#183800]">
+                        <Trophy className="w-3.5 h-3.5" />
+                        {m.resultBadge || "Completed"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {m.title}
+                    </p>
+                    <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] mt-0.5 flex items-center gap-2">
+                      <Swords className="w-5 h-5 text-[#7AC143] shrink-0" />
+                      Pragati Jubo Gosthi vs. {m.opponent}
+                    </h3>
+                  </div>
+
+                  {m.status === "completed" && m.scoreSummary && (
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] px-4 py-3 font-[family-name:var(--font-source-code-pro)] text-sm font-semibold text-[#135604] dark:text-[#91D87A]">
+                      {m.scoreSummary}
+                    </div>
+                  )}
+
+                  {m.notes && (
+                    <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                      {m.notes}
+                    </p>
                   )}
                 </div>
 
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                    {m.title}
-                  </p>
-                  <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)] mt-0.5 flex items-center gap-2">
-                    <Swords className="w-5 h-5 text-[#7AC143] shrink-0" />
-                    Pragati Jubo Gosthi vs. {m.opponent}
-                  </h3>
-                </div>
-
-                {m.status === "completed" && m.scoreSummary && (
-                  <div className="rounded-xl bg-[var(--bg-surface-low)] px-4 py-3 font-[family-name:var(--font-source-code-pro)] text-sm font-semibold text-[#135604] dark:text-[#91D87A]">
-                    {m.scoreSummary}
+                <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                    <span className="inline-flex items-center gap-1.5 font-[family-name:var(--font-source-code-pro)] tabular-nums">
+                      <Calendar className="w-3.5 h-3.5 text-[#7AC143]" />
+                      {formatDate(m.matchDate)}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#7AC143]" />
+                      {m.venue}
+                    </span>
                   </div>
-                )}
 
-                {m.notes && (
-                  <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                    {m.notes}
-                  </p>
-                )}
-              </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(m)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[var(--bg-surface-low)] hover:bg-[#7AC143] hover:text-[#183800] text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer min-h-[36px]"
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#135604]" />
+                          Copied!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          Copy Details
+                        </>
+                      )}
+                    </button>
 
-              <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                <span className="inline-flex items-center gap-1.5 font-[family-name:var(--font-source-code-pro)] tabular-nums">
-                  <Calendar className="w-3.5 h-3.5 text-[#7AC143]" />
-                  {formatDate(m.matchDate)}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#7AC143]" />
-                  {m.venue}
-                </span>
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] transition-colors min-h-[36px]"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-[#ACF771]" />
+                      Share on WhatsApp
+                    </a>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
