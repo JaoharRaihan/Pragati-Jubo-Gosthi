@@ -149,7 +149,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
             return (
               <div
                 key={key}
-                className="rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[#7AC143] transition-colors p-6 flex flex-col gap-4 justify-between"
+                className="pjg-card-glow rounded-3xl bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[#7AC143] transition-colors p-6 flex flex-col gap-4 justify-between"
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">

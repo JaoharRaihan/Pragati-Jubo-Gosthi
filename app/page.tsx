@@ -111,7 +111,7 @@ export default async function HomePage() {
           {/* Single Clean Next Match Card */}
           <div className="lg:col-span-5">
             {nextMatch ? (
-              <div className="rounded-3xl bg-[#22272A]/95 border border-[#7AC143]/40 p-6 shadow-2xl flex flex-col gap-4">
+              <div className="pjg-card-glow rounded-3xl bg-[#22272A]/95 border border-[#7AC143]/40 p-6 shadow-2xl flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800]">
                     Next Match

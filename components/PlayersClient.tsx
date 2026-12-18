@@ -126,7 +126,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               key={player._id || player.name}
               type="button"
               onClick={() => setSelected(player)}
-              className="group text-left rounded-3xl overflow-hidden bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[#7AC143] transition-all hover:-translate-y-1 flex flex-col cursor-pointer shadow-sm hover:shadow-xl"
+              className="pjg-card-glow group text-left rounded-3xl overflow-hidden bg-[var(--bg-surface)] border-2 border-[var(--border-subtle)] hover:border-[#7AC143] transition-all hover:-translate-y-1 flex flex-col cursor-pointer"
             >
               <div className="relative aspect-[4/3] w-full bg-[#22272A] overflow-hidden">
                 <Image

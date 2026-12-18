@@ -124,7 +124,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
               key={item._id || item.title}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className="group text-left rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] transition-all flex flex-col"
+              className="pjg-card-glow group text-left rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] transition-all flex flex-col"
             >
               <div className="relative h-60 w-full bg-[#22272A] overflow-hidden">
                 <Image

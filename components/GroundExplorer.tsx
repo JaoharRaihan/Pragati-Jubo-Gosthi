@@ -108,7 +108,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
         </div>
 
         {/* Active Field Detail Card */}
-        <div className="lg:col-span-7 rounded-3xl bg-[#22272A] text-white border border-[#7AC143]/40 p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="pjg-card-glow lg:col-span-7 rounded-3xl bg-[#22272A] text-white border border-[#7AC143]/40 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800] font-[family-name:var(--font-source-code-pro)]">

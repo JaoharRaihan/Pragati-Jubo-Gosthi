@@ -72,7 +72,8 @@ body {
   .pjg-marquee-track,
   .pjg-blob-1,
   .pjg-blob-2,
-  .pjg-blob-3 {
+  .pjg-blob-3,
+  .pjg-card-glow {
     animation: none;
   }
 }
@@ -114,4 +115,27 @@ body {
 
 .pjg-blob-3 {
   animation: pjg-float-c 20s ease-in-out infinite alternate;
+}
+
+@keyframes pjg-glow-shift {
+  0% {
+    box-shadow: -6px 8px 26px -6px rgba(122, 193, 67, 0.22),
+      6px -4px 24px -8px rgba(56, 189, 248, 0.16);
+  }
+  33% {
+    box-shadow: -6px 8px 26px -6px rgba(56, 189, 248, 0.22),
+      6px -4px 24px -8px rgba(251, 191, 36, 0.18);
+  }
+  66% {
+    box-shadow: -6px 8px 26px -6px rgba(251, 191, 36, 0.2),
+      6px -4px 24px -8px rgba(52, 211, 153, 0.2);
+  }
+  100% {
+    box-shadow: -6px 8px 26px -6px rgba(122, 193, 67, 0.22),
+      6px -4px 24px -8px rgba(56, 189, 248, 0.16);
+  }
+}
+
+.pjg-card-glow {
+  animation: pjg-glow-shift 9s ease-in-out infinite;
 }

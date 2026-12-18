@@ -200,7 +200,7 @@ export default function ClubMembersSection({
                 key={m._id || m.fullName}
                 type="button"
                 onClick={() => setSelectedMember(m)}
-                className="text-left rounded-3xl bg-[var(--bg-surface)] border-2 border-[#7AC143]/60 hover:border-[#135604] p-5 flex items-center gap-4 shadow-sm transition-all cursor-pointer"
+                className="pjg-card-glow text-left rounded-3xl bg-[var(--bg-surface)] border-2 border-[#7AC143]/60 hover:border-[#135604] p-5 flex items-center gap-4 transition-all cursor-pointer"
               >
                 <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#7AC143]/70 shrink-0 bg-[#22272A]">
                   <Image
@@ -259,7 +259,7 @@ export default function ClubMembersSection({
                 key={m._id || m.fullName}
                 type="button"
                 onClick={() => setSelectedMember(m)}
-                className="text-left rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex items-center gap-4 transition-all cursor-pointer"
+                className="pjg-card-glow text-left rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex items-center gap-4 transition-all cursor-pointer"
               >
                 <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#7AC143]/60 shrink-0 bg-[#22272A]">
                   <Image
@@ -324,7 +324,7 @@ export default function ClubMembersSection({
                 key={m._id || m.fullName}
                 type="button"
                 onClick={() => setSelectedMember(m)}
-                className="text-left rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex items-center gap-3.5 transition-all cursor-pointer"
+                className="pjg-card-glow text-left rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex items-center gap-3.5 transition-all cursor-pointer"
               >
                 <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-[var(--border-subtle)] shrink-0 bg-[#22272A]">
                   <Image
