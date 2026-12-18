@@ -154,18 +154,19 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#135604] text-white dark:bg-[#2E6F1E] dark:text-[#A8F08E]">
-                      {m.sport}
+                      {translateFilter(m.sport, lang)}
                     </span>
                     {m.status === "upcoming" ? (
                       <CountdownTimer
                         targetIso={m.deadlineDate}
                         label="Squad Deadline"
+                        labelBn="দল নির্ধারণের শেষ সময়"
                         compact
                       />
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#ACF771] text-[#183800]">
                         <Trophy className="w-3.5 h-3.5" />
-                        {m.resultBadge || "Completed"}
+                        {m.resultBadge || t("Completed", "সম্পন্ন")}
                       </span>
                     )}
                   </div>

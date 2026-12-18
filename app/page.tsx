@@ -115,7 +115,7 @@ export default async function HomePage() {
               <div className="pjg-card-glow rounded-3xl bg-[#22272A]/95 border border-[#7AC143]/40 p-6 shadow-2xl flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800]">
-                    Next Match
+                    <T en="Next Match" bn="পরবর্তী খেলা" />
                   </span>
                   <span className="font-[family-name:var(--font-source-code-pro)] text-xs text-[#A8F08E]">
                     {nextMatch.sport}
@@ -124,10 +124,17 @@ export default async function HomePage() {
 
                 <div>
                   <p className="text-xs uppercase tracking-wider text-[#C1C9B8]">
-                    {nextMatch.title}
+                    <T
+                      en={nextMatch.title}
+                      bn={nextMatch.titleBn || nextMatch.title}
+                    />
                   </p>
                   <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-2xl sm:text-3xl text-white mt-0.5">
-                    Pragati XI vs. {nextMatch.opponent}
+                    <T en="Pragati XI vs." bn="প্রগতি একাদশ বনাম" />{" "}
+                    <T
+                      en={nextMatch.opponent}
+                      bn={nextMatch.opponentBn || nextMatch.opponent}
+                    />
                   </h2>
                   <p className="text-xs text-[#C1C9B8] mt-1 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#7AC143]" />
@@ -138,6 +145,7 @@ export default async function HomePage() {
                 <CountdownTimer
                   targetIso={nextMatch.deadlineDate}
                   label="Squad / Entry Deadline"
+                  labelBn="দল নির্ধারণের শেষ সময়"
                 />
               </div>
             ) : (

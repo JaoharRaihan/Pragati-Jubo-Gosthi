@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Clock } from "lucide-react";
+import { useLanguage } from "./LanguageProvider";
 
 interface CountdownTimerProps {
   targetIso: string;
   label: string;
+  labelBn?: string;
   urgentHours?: number;
   compact?: boolean;
 }
@@ -49,9 +51,12 @@ function calcTimeLeft(targetIso: string): TimeLeft {
 export default function CountdownTimer({
   targetIso,
   label,
+  labelBn,
   urgentHours = 48,
   compact = false,
 }: CountdownTimerProps) {
+  const { t } = useLanguage();
+  const displayLabel = labelBn ? t(label, labelBn) : label;
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     calcTimeLeft(targetIso)
   );
@@ -68,7 +73,9 @@ export default function CountdownTimer({
     return (
       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FFDAD6] text-[#93000A]">
         <Clock className="w-3.5 h-3.5" />
-        <span>{label}: Closed</span>
+        <span>
+          {displayLabel}: {t("Closed", "সময় শেষ")}
+        </span>
       </div>
     );
   }
@@ -86,9 +93,11 @@ export default function CountdownTimer({
       >
         <Clock className="w-3.5 h-3.5 shrink-0" />
         <span>
-          {label}: {timeLeft.days}d {String(timeLeft.hours).padStart(2, "0")}h{" "}
-          {String(timeLeft.minutes).padStart(2, "0")}m{" "}
-          {String(timeLeft.seconds).padStart(2, "0")}s
+          {displayLabel}: {timeLeft.days}
+          {t("d", "দিন")} {String(timeLeft.hours).padStart(2, "0")}
+          {t("h", "ঘ")} {String(timeLeft.minutes).padStart(2, "0")}
+          {t("m", "মি")} {String(timeLeft.seconds).padStart(2, "0")}
+          {t("s", "সে")}
         </span>
       </div>
     );
@@ -98,14 +107,14 @@ export default function CountdownTimer({
     <div className="flex flex-col gap-2">
       <span className="text-xs font-semibold uppercase tracking-wider text-[#A8F08E] flex items-center gap-1.5">
         <Clock className="w-3.5 h-3.5" />
-        {label}
+        {displayLabel}
       </span>
       <div className="grid grid-cols-4 gap-2">
         {[
-          { val: timeLeft.days, unit: "Days" },
-          { val: timeLeft.hours, unit: "Hrs" },
-          { val: timeLeft.minutes, unit: "Min" },
-          { val: timeLeft.seconds, unit: "Sec" },
+          { val: timeLeft.days, unit: t("Days", "দিন") },
+          { val: timeLeft.hours, unit: t("Hrs", "ঘণ্টা") },
+          { val: timeLeft.minutes, unit: t("Min", "মিনিট") },
+          { val: timeLeft.seconds, unit: t("Sec", "সেকেন্ড") },
         ].map((item) => (
           <div
             key={item.unit}

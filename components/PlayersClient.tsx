@@ -82,7 +82,10 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search player, role, jersey..."
+              placeholder={t(
+                "Search player, role, jersey...",
+                "খেলোয়াড়, ভূমিকা বা জার্সি খুঁজুন..."
+              )}
               className="w-full pl-10 pr-4 py-2.5 rounded-full text-sm bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)] focus:outline-none focus:border-[#7AC143]"
             />
           </div>
@@ -116,7 +119,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
       {filtered.length === 0 ? (
         <div className="text-center py-16 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <p className="text-[var(--text-muted)]">
-            No players match your filter.
+            {t("No players match your filter.", "এই ফিল্টারে কোনো খেলোয়াড় নেই।")}
           </p>
         </div>
       ) : (
@@ -139,12 +142,12 @@ export default function PlayersClient({ players }: { players: Player[] }) {
 
                 <div className="absolute top-3 left-3 flex items-center gap-2">
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#135604]/90 text-[#A8F08E] border border-[#7AC143]/40 shadow-sm">
-                    {player.sport}
+                    {translateFilter(player.sport, lang)}
                   </span>
                   {player.isCaptain && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#ACF771] text-[#183800] shadow-sm">
                       <Award className="w-3.5 h-3.5" />
-                      Captain
+                      {t("Captain", "অধিনায়ক")}
                     </span>
                   )}
                 </div>
@@ -275,10 +278,11 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                 </div>
                 <div className="rounded-xl bg-[var(--bg-surface-low)] p-3">
                   <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                    Key Highlights
+                    {t("Key Highlights", "উল্লেখযোগ্য সাফল্য")}
                   </p>
                   <p className="text-sm font-semibold text-[#135604] dark:text-[#91D87A]">
-                    {selected.highlights || "Active Club Squad"}
+                    {selected.highlights ||
+                      t("Active Club Squad", "সক্রিয় ক্লাব স্কোয়াড")}
                   </p>
                 </div>
               </div>
@@ -287,7 +291,10 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1 flex items-center gap-1.5">
                     <Shield className="w-3.5 h-3.5 text-[#7AC143]" />
-                    Player Profile • Pragati Jubo Gosthi
+                    {t(
+                      "Player Profile • Pragati Jubo Gosthi",
+                      "খেলোয়াড় পরিচিতি • প্রগতি যুব গোষ্ঠী"
+                    )}
                   </h4>
                   <p className="text-sm text-[var(--text-primary)] leading-relaxed">
                     {selected.bio}

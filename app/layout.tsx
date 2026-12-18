@@ -9,6 +9,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
+import BackToTop from "@/components/BackToTop";
 import { LanguageProvider } from "@/components/LanguageProvider";
 
 const radioCanada = Radio_Canada({
@@ -38,10 +39,24 @@ const barlowCondensed = Barlow_Condensed({
 export const metadata: Metadata = {
   title: "Pragati Jubo Gosthi | Est. 1993 — Society Sports Club",
   description:
-    "Official hub of Pragati Jubo Gosthi (Est. 1993). Explore our squad roster, upcoming match deadlines, trophy gallery, and club heritage.",
+    "Official hub of Pragati Jubo Gosthi (Est. 1993), Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattagram. Squad roster, match deadlines, club committee, grounds, and memories.",
   icons: {
     icon: "/images/crest.jpg",
     apple: "/images/crest.jpg",
+  },
+  openGraph: {
+    title: "Pragati Jubo Gosthi | Est. 1993",
+    description:
+      "Youth Unity, Social Progress — Check upcoming match deadlines, squad players, club committee, grounds, and free coaching courses.",
+    images: ["/images/hero-club-squad.jpg", "/images/crest.jpg"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pragati Jubo Gosthi | Est. 1993",
+    description:
+      "Official sports club hub — Matches, Players, Committee, Memories, Grounds & Courses.",
+    images: ["/images/hero-club-squad.jpg"],
   },
 };
 
@@ -62,6 +77,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <BackToTop />
         </LanguageProvider>
       </body>
     </html>
