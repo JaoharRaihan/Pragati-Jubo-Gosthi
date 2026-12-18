@@ -39,6 +39,10 @@ export const metadata: Metadata = {
   title: "Pragati Jubo Gosthi | Est. 1993 — Society Sports Club",
   description:
     "Official hub of Pragati Jubo Gosthi (Est. 1993). Explore our squad roster, upcoming match deadlines, trophy gallery, and club heritage.",
+  icons: {
+    icon: "/images/crest.jpg",
+    apple: "/images/crest.jpg",
+  },
 };
 
 export default function RootLayout({
