@@ -12,12 +12,14 @@ import {
 } from "lucide-react";
 import type { ClubMember } from "@/lib/types";
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
+import { useLanguage } from "./LanguageProvider";
 
 export default function ClubMembersSection({
   members,
 }: {
   members: ClubMember[];
 }) {
+  const { t } = useLanguage();
   const [joinOpen, setJoinOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<ClubMember | null>(null);
   const [showAllCommittee, setShowAllCommittee] = useState(false);
@@ -153,14 +155,22 @@ export default function ClubMembersSection({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-            Leadership &amp; Membership • Unity, Service, Progress
+            {t(
+              "Leadership & Membership • Unity, Service, Progress",
+              "নেতৃত্ব ও সদস্যপদ • ঐক্য, সেবা, প্রগতি"
+            )}
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-            President, Committee &amp; Club Members
+            {t(
+              "President, Committee & Club Members",
+              "সভাপতি, কমিটি ও ক্লাব সদস্যবৃন্দ"
+            )}
           </h2>
           <p className="text-sm text-[var(--text-muted)] mt-1 max-w-2xl">
-            Official club leadership and approved members of Pragati Jubo
-            Gosthi (separate from match-day players).
+            {t(
+              "Official club leadership and approved members of Pragati Jubo Gosthi (separate from match-day players).",
+              "প্রগতি যুব গোষ্ঠীর অফিসিয়াল নেতৃত্ব ও অনুমোদিত সদস্যবৃন্দ (খেলোয়াড়দের তালিকা থেকে আলাদা)।"
+            )}
           </p>
         </div>
 
@@ -173,7 +183,7 @@ export default function ClubMembersSection({
           className="inline-flex items-center gap-2 self-start px-5 py-3 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] transition-colors cursor-pointer min-h-[44px] shadow-md"
         >
           <UserPlus className="w-4 h-4 text-[#ACF771]" />
-          Join Club (সদস্য ফরম)
+          {t("Join Club (সদস্য ফরম)", "ক্লাবে যোগ দিন (সদস্য ফরম)")}
         </button>
       </div>
 
@@ -182,7 +192,7 @@ export default function ClubMembersSection({
         <div className="flex flex-col gap-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
             <Crown className="w-4 h-4 text-[#7AC143]" />
-            Club President (সভাপতি)
+            {t("Club President (সভাপতি)", "ক্লাব সভাপতি")}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {presidents.map((m) => (
@@ -225,8 +235,11 @@ export default function ClubMembersSection({
                 className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 {showAllCommittee
-                  ? "Show Less"
-                  : `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`}
+                  ? t("Show Less", "কম দেখুন")
+                  : t(
+                      `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
+                      `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
+                    )}
               </button>
             </div>
           )}
@@ -238,7 +251,7 @@ export default function ClubMembersSection({
         <div className="flex flex-col gap-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
             <Shield className="w-4 h-4 text-[#7AC143]" />
-            Executive Committee (কার্যনির্বাহী কমিটি)
+            {t("Executive Committee (কার্যনির্বাহী কমিটি)", "কার্যনির্বাহী কমিটি")}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleCommittee.map((m) => (
@@ -280,8 +293,11 @@ export default function ClubMembersSection({
                 className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 {showAllCommittee
-                  ? "Show Less"
-                  : `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`}
+                  ? t("Show Less", "কম দেখুন")
+                  : t(
+                      `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
+                      `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
+                    )}
               </button>
             </div>
           )}
@@ -292,7 +308,10 @@ export default function ClubMembersSection({
       <div className="flex flex-col gap-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
           <Users className="w-4 h-4 text-[#7AC143]" />
-          Club Members ({clubMembers.length})
+          {t(
+            `Club Members (${clubMembers.length})`,
+            `ক্লাব সদস্যবৃন্দ (${clubMembers.length})`
+          )}
         </h3>
         {clubMembers.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)]">
@@ -340,8 +359,11 @@ export default function ClubMembersSection({
               className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               {showAllMembers
-                ? "Show Less"
-                : `See More Members (${clubMembers.length - INITIAL_MEMBER_LIMIT} more)`}
+                ? t("Show Less", "কম দেখুন")
+                : t(
+                    `See More Members (${clubMembers.length - INITIAL_MEMBER_LIMIT} more)`,
+                    `আরও সদস্য দেখুন (${clubMembers.length - INITIAL_MEMBER_LIMIT}জন)`
+                  )}
             </button>
           </div>
         )}

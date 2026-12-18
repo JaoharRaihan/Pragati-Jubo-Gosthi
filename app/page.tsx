@@ -224,12 +224,17 @@ export default async function HomePage() {
 
       {/* Subtle Admin Link */}
       <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 flex items-center justify-between gap-4 flex-wrap text-sm text-[var(--text-muted)]">
-        <p>Are you a club admin? Post matches, players, or old photos.</p>
+        <p>
+          <T
+            en="Are you a club admin? Post matches, players, or old photos."
+            bn="আপনি কি ক্লাব অ্যাডমিন? খেলা, খেলোয়াড় বা পুরোনো ছবি পোস্ট করুন।"
+          />
+        </p>
         <Link
           href="/admin"
           className="px-5 py-2.5 rounded-full font-semibold bg-[#22272A] text-white hover:bg-[#135604] transition-colors"
         >
-          Open Admin Control
+          <T en="Open Admin Control" bn="অ্যাডমিন প্যানেল খুলুন" />
         </Link>
       </div>
     </div>

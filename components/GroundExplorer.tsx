@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Clock, ExternalLink, MapPin, Users, X, ZoomIn } from "lucide-react";
+import { useLanguage } from "./LanguageProvider";
 import type { ClubField } from "@/lib/types";
 
 export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
+  const { t } = useLanguage();
   const [activeId, setActiveId] = useState<string>(
     fields[0]?._id || fields[0]?.name || ""
   );
@@ -24,15 +26,20 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-            Our Two Club Fields • Sandwip, Chattogram
+            {t(
+              "Our Two Club Fields • Sandwip, Chattogram",
+              "আমাদের দুটি মাঠ • সন্দ্বীপ, চট্টগ্রাম"
+            )}
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-            Club Grounds &amp; Training Fields
+            {t("Club Grounds & Training Fields", "ক্লাবের মাঠ ও অনুশীলন ক্ষেত্র")}
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-md">
-          Select a field to view location, map directions, daily training
-          hours, and ground photos.
+          {t(
+            "Select a field to view location, map directions, daily training hours, and ground photos.",
+            "অবস্থান, ম্যাপ নির্দেশনা, প্রতিদিনের অনুশীলনের সময় এবং মাঠের ছবি দেখতে একটি মাঠ নির্বাচন করুন।"
+          )}
         </p>
       </div>
 
@@ -106,7 +113,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#7AC143] hover:text-[#183800] transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  Open Google Map
+                  {t("Open Google Map", "গুগল ম্যাপ দেখুন")}
                 </a>
               )}
             </div>
@@ -130,7 +137,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
               <div className="rounded-2xl bg-black/30 border border-white/10 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A8F08E] flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
-                  Training Timings
+                  {t("Training Timings", "অনুশীলনের সময়")}
                 </p>
                 <p className="font-[family-name:var(--font-source-code-pro)] text-xs sm:text-sm text-white mt-1.5">
                   {active.schedule}
@@ -139,7 +146,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
               <div className="rounded-2xl bg-black/30 border border-white/10 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A8F08E] flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5" />
-                  Age Tracks
+                  {t("Age Tracks", "বয়সভিত্তিক বিভাগ")}
                 </p>
                 <p className="text-xs sm:text-sm text-white mt-1.5">
                   {active.ageTracks}
@@ -151,7 +158,10 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
             {active.photos && active.photos.length > 0 && (
               <div className="pt-2 flex flex-col gap-2.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A8F08E]">
-                  Field &amp; Training Photos ({active.photos.length})
+                  {t(
+                    `Field & Training Photos (${active.photos.length})`,
+                    `মাঠ ও অনুশীলনের ছবি (${active.photos.length})`
+                  )}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {active.photos.map((photo, i) => (

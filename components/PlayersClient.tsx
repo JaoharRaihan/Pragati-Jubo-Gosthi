@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Award, Search, Shield, UserCheck, X } from "lucide-react";
 import type { Player } from "@/lib/types";
+import { useLanguage } from "./LanguageProvider";
 
 const SPORTS = [
   "All",
@@ -24,6 +25,7 @@ const AGE_TRACKS = [
 ];
 
 export default function PlayersClient({ players }: { players: Player[] }) {
+  const { t } = useLanguage();
   const [sportFilter, setSportFilter] = useState("All");
   const [ageFilter, setAgeFilter] = useState("All Ages");
   const [search, setSearch] = useState("");
@@ -202,8 +204,11 @@ export default function PlayersClient({ players }: { players: Player[] }) {
             className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             {showAll
-              ? "Show Less"
-              : `See More Players (${filtered.length - INITIAL_LIMIT} more)`}
+              ? t("Show Less", "কম দেখুন")
+              : t(
+                  `See More Players (${filtered.length - INITIAL_LIMIT} more)`,
+                  `আরও খেলোয়াড় দেখুন (${filtered.length - INITIAL_LIMIT}জন)`
+                )}
           </button>
         </div>
       )}

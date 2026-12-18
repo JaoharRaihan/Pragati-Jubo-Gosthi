@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { Match } from "@/lib/types";
 import CountdownTimer from "./CountdownTimer";
+import { useLanguage } from "./LanguageProvider";
 
 const SPORTS = [
   "All",
@@ -42,6 +43,7 @@ function buildShareText(m: Match): string {
 }
 
 export default function MatchesClient({ matches }: { matches: Match[] }) {
+  const { t } = useLanguage();
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
   const [sportFilter, setSportFilter] = useState("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
                 : "text-[var(--text-muted)]"
             }`}
           >
-            Upcoming &amp; Deadlines
+            {t("Upcoming & Deadlines", "আসন্ন খেলা ও শেষ সময়")}
           </button>
           <button
             type="button"
@@ -103,7 +105,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
                 : "text-[var(--text-muted)]"
             }`}
           >
-            Past Results
+            {t("Past Results", "পূর্ববর্তী ফলাফল")}
           </button>
         </div>
 
@@ -211,12 +213,12 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
                       {isCopied ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-[#135604]" />
-                          Copied!
+                          {t("Copied!", "কপি হয়েছে!")}
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          Copy Details
+                          {t("Copy Details", "বিস্তারিত কপি")}
                         </>
                       )}
                     </button>
@@ -228,7 +230,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] transition-colors min-h-[36px]"
                     >
                       <Share2 className="w-3.5 h-3.5 text-[#ACF771]" />
-                      Share on WhatsApp
+                      {t("Share on WhatsApp", "হোয়াটসঅ্যাপে শেয়ার")}
                     </a>
                   </div>
                 </div>
@@ -246,8 +248,11 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
             className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             {showAll
-              ? "Show Less"
-              : `See More Matches (${filtered.length - INITIAL_LIMIT} more)`}
+              ? t("Show Less", "কম দেখুন")
+              : t(
+                  `See More Matches (${filtered.length - INITIAL_LIMIT} more)`,
+                  `আরও খেলা দেখুন (${filtered.length - INITIAL_LIMIT}টি)`
+                )}
           </button>
         </div>
       )}

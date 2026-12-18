@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { GalleryImage } from "@/lib/types";
+import { useLanguage } from "./LanguageProvider";
 
 export default function GalleryClient({ images }: { images: GalleryImage[] }) {
+  const { t } = useLanguage();
   const [yearFilter, setYearFilter] = useState<string>("All");
   const [sportFilter, setSportFilter] = useState<string>("All");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -167,8 +169,11 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
             className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             {showAll
-              ? "Show Less"
-              : `See More Memories (${filtered.length - INITIAL_LIMIT} more)`}
+              ? t("Show Less", "কম দেখুন")
+              : t(
+                  `See More Memories (${filtered.length - INITIAL_LIMIT} more)`,
+                  `আরও স্মৃতি দেখুন (${filtered.length - INITIAL_LIMIT}টি)`
+                )}
           </button>
         </div>
       )}
