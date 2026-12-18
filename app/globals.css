@@ -33,6 +33,11 @@
   --font-mono: var(--font-source-code-pro), monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
