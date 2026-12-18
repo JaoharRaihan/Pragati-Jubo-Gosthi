@@ -4,11 +4,11 @@ export default function AmbientBackground() {
       aria-hidden="true"
       className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none"
     >
-      {/* Ultra-subtle edge whispers */}
-      <div className="pjg-blob-1 absolute -top-24 -left-48 w-[240px] h-[240px] sm:w-[320px] sm:h-[320px] rounded-full bg-[#86EFAC]/8 dark:bg-[#7AC143]/6 blur-[120px]" />
-      <div className="pjg-blob-2 absolute top-[24%] -right-48 w-[240px] h-[240px] sm:w-[320px] sm:h-[320px] rounded-full bg-[#7DD3FC]/8 dark:bg-[#38BDF8]/5 blur-[120px]" />
-      <div className="pjg-blob-3 absolute top-[62%] -left-48 w-[220px] h-[220px] sm:w-[300px] sm:h-[300px] rounded-full bg-[#FDE68A]/9 dark:bg-[#FBBF24]/5 blur-[120px]" />
-      <div className="pjg-blob-1 absolute -bottom-24 -right-48 w-[220px] h-[220px] sm:w-[300px] sm:h-[300px] rounded-full bg-[#A7F3D0]/8 dark:bg-[#10B981]/6 blur-[120px]" />
+      {/* Balanced, gentle multi-color edge glows */}
+      <div className="pjg-blob-1 absolute -top-20 -left-36 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] rounded-full bg-[#4ADE80]/16 dark:bg-[#7AC143]/10 blur-[100px]" />
+      <div className="pjg-blob-2 absolute top-[20%] -right-36 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] rounded-full bg-[#38BDF8]/15 dark:bg-[#38BDF8]/9 blur-[100px]" />
+      <div className="pjg-blob-3 absolute top-[55%] -left-36 w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] rounded-full bg-[#FBBF24]/15 dark:bg-[#FBBF24]/8 blur-[100px]" />
+      <div className="pjg-blob-1 absolute -bottom-20 -right-36 w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] rounded-full bg-[#FB7185]/14 dark:bg-[#FB7185]/8 blur-[100px]" />
     </div>
   );
 }
