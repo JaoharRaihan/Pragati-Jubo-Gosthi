@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, ExternalLink } from "lucide-react";
+import { BookOpen, ExternalLink, PlayCircle } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 
 interface CourseItem {
   id: string;
+  kind: "course" | "video";
   sport: "football" | "cricket";
   title: string;
   titleBn: string;
@@ -21,6 +22,7 @@ const COURSES: CourseItem[] = [
   // 10 Free Football Courses
   {
     id: "fb-1",
+    kind: "course",
     sport: "football",
     title: "FIFA Training Centre",
     titleBn: "ফিফা ট্রেনিং সেন্টার",
@@ -33,6 +35,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-2",
+    kind: "course",
     sport: "football",
     title: "FA Playmaker",
     titleBn: "এফএ প্লে-মেকার",
@@ -45,6 +48,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-3",
+    kind: "course",
     sport: "football",
     title: "UEFA Grassroots Coaching",
     titleBn: "উয়েফা গ্রাসরুটস কোচিং",
@@ -57,6 +61,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-4",
+    kind: "course",
     sport: "football",
     title: "FIFA Football Analysis & Tactics",
     titleBn: "ফিফা ফুটবল বিশ্লেষণ ও কৌশল",
@@ -69,6 +74,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-5",
+    kind: "course",
     sport: "football",
     title: "The Business of Football",
     titleBn: "ফুটবল ব্যবস্থাপনা ও অর্থনীতি",
@@ -81,6 +87,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-6",
+    kind: "course",
     sport: "football",
     title: "Strength & Conditioning",
     titleBn: "শক্তি ও ফিটনেস ট্রেনিং",
@@ -93,6 +100,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-7",
+    kind: "course",
     sport: "football",
     title: "Sports Psychology",
     titleBn: "ক্রীড়া মনোবিজ্ঞান",
@@ -105,6 +113,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-8",
+    kind: "course",
     sport: "football",
     title: "Referee Education",
     titleBn: "রেফারি শিক্ষা (FIFA)",
@@ -117,6 +126,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-9",
+    kind: "course",
     sport: "football",
     title: "Sports Nutrition",
     titleBn: "খেলোয়াড়দের পুষ্টিবিজ্ঞান",
@@ -129,6 +139,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "fb-10",
+    kind: "course",
     sport: "football",
     title: "Football Coaching",
     titleBn: "ফুটবল কোচিং",
@@ -143,6 +154,7 @@ const COURSES: CourseItem[] = [
   // 10 Free Cricket Courses
   {
     id: "cr-1",
+    kind: "course",
     sport: "cricket",
     title: "ICC Coaching Foundation Certificate",
     titleBn: "আইসিসি কোচিং ফাউন্ডেশন সার্টিফিকেট",
@@ -155,6 +167,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-2",
+    kind: "course",
     sport: "cricket",
     title: "ICC Umpiring Foundation Certificate",
     titleBn: "আইসিসি আম্পায়ারিং ফাউন্ডেশন",
@@ -167,6 +180,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-3",
+    kind: "course",
     sport: "cricket",
     title: "Cricket Coaching Certificate – NPTEL",
     titleBn: "ক্রিকেট কোচিং কোর্স – NPTEL",
@@ -179,6 +193,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-4",
+    kind: "course",
     sport: "cricket",
     title: "Foundation Coaching – NZ Cricket",
     titleBn: "ফাউন্ডেশন কোচিং – নিউজিল্যান্ড ক্রিকেট",
@@ -191,6 +206,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-5",
+    kind: "course",
     sport: "cricket",
     title: "Cricketlab Beginners Coaching",
     titleBn: "ক্রিকেটল্যাব বিগিনার্স কোচিং",
@@ -203,6 +219,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-6",
+    kind: "course",
     sport: "cricket",
     title: "Introduction to Umpiring",
     titleBn: "আম্পায়ারিং পরিচিতি – আয়ারল্যান্ড",
@@ -215,6 +232,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-7",
+    kind: "course",
     sport: "cricket",
     title: "ECB Basics of Cricket Scoring",
     titleBn: "ইসিবি ক্রিকেট স্কোরিং বেসিকস",
@@ -227,6 +245,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-8",
+    kind: "course",
     sport: "cricket",
     title: "ICC Coaching Level 1 Modules",
     titleBn: "আইসিসি কোচিং লেভেল ১ মডিউল",
@@ -239,6 +258,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-9",
+    kind: "course",
     sport: "cricket",
     title: "Cricket Pitch & Ground Preparation",
     titleBn: "ক্রিকেট পিচ ও মাঠ প্রস্তুতি",
@@ -251,6 +271,7 @@ const COURSES: CourseItem[] = [
   },
   {
     id: "cr-10",
+    kind: "course",
     sport: "cricket",
     title: "ICC Development & Training",
     titleBn: "আইসিসি ক্রিকেট উন্নয়ন ও প্রশিক্ষণ",
@@ -261,31 +282,334 @@ const COURSES: CourseItem[] = [
     badge: "Free Resources",
     badgeBn: "ফ্রি রিসোর্স",
   },
+
+  // 10 Football Video Resources
+  {
+    id: "fbv-1",
+    kind: "video",
+    sport: "football",
+    title: "FIFA Training Centre Videos",
+    titleBn: "ফিফা ট্রেনিং সেন্টার ভিডিও",
+    provider: "FIFA",
+    desc: "Professional coaching, drills and tactical analysis.",
+    descBn: "পেশাদার কোচিং, অনুশীলন ও কৌশলগত বিশ্লেষণ।",
+    url: "https://www.youtube.com/channel/UCY05LkmhPbbfuRaTNsjOoHg",
+    badge: "Video Lessons",
+    badgeBn: "ভিডিও লেসন",
+  },
+  {
+    id: "fbv-2",
+    kind: "video",
+    sport: "football",
+    title: "FIFA 11+ Injury Prevention",
+    titleBn: "ফিফা ১১+ ওয়ার্ম-আপ ও ইনজুরি প্রতিরোধ",
+    provider: "FIFA 11+",
+    desc: "Injury prevention and warm-up exercises.",
+    descBn: "চোট প্রতিরোধ ও ওয়ার্ম-আপ অনুশীলন প্লেলিস্ট।",
+    url: "https://www.youtube.com/playlist?list=PLAPyvPaEZQXmX02V78z-je7e92iLfvD-G",
+    badge: "Playlist",
+    badgeBn: "প্লেলিস্ট",
+  },
+  {
+    id: "fbv-3",
+    kind: "video",
+    sport: "football",
+    title: "UEFA Football Training",
+    titleBn: "উয়েফা ফুটবল ট্রেনিং",
+    provider: "UEFA",
+    desc: "Coaching and grassroots football.",
+    descBn: "ফুটবল কোচিং ও গ্রাসরুটস অনুশীলন ভিডিও।",
+    url: "https://www.youtube.com/results?search_query=UEFA+Football+Training",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-4",
+    kind: "video",
+    sport: "football",
+    title: "England Football Coaching",
+    titleBn: "ইংল্যান্ড ফুটবল কোচিং",
+    provider: "England Football",
+    desc: "Grassroots coaching and drills.",
+    descBn: "গ্রাসরুটস কোচিং এবং অনুশীলন ড্রিলস।",
+    url: "https://www.youtube.com/results?search_query=England+Football+Coaching+drills",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-5",
+    kind: "video",
+    sport: "football",
+    title: "The Coaches' Voice",
+    titleBn: "দ্য কোচেস ভয়েস",
+    provider: "Coaches' Voice",
+    desc: "Professional tactical analysis and manager interviews.",
+    descBn: "পেশাদার ট্যাকটিক্যাল বিশ্লেষণ ও কোচদের সাক্ষাৎকার।",
+    url: "https://www.youtube.com/@CoachesVoice",
+    badge: "Channel",
+    badgeBn: "চ্যানেল",
+  },
+  {
+    id: "fbv-6",
+    kind: "video",
+    sport: "football",
+    title: "The FA Coaching",
+    titleBn: "দ্য এফএ কোচিং",
+    provider: "The FA",
+    desc: "Football coaching and development.",
+    descBn: "ফুটবল কোচিং ও খেলোয়াড় উন্নয়ন।",
+    url: "https://www.youtube.com/@TheFA",
+    badge: "Channel",
+    badgeBn: "চ্যানেল",
+  },
+  {
+    id: "fbv-7",
+    kind: "video",
+    sport: "football",
+    title: "FIFA World Cup Analysis",
+    titleBn: "ফিফা বিশ্বকাপ ম্যাচ বিশ্লেষণ",
+    provider: "FIFA",
+    desc: "Match tactics and technical analysis.",
+    descBn: "ম্যাচ কৌশল ও টেকনিক্যাল বিশ্লেষণ।",
+    url: "https://www.youtube.com/@fifa",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-8",
+    kind: "video",
+    sport: "football",
+    title: "Soccer Coach TV",
+    titleBn: "সকার কোচ টিভি",
+    provider: "Soccer Coach TV",
+    desc: "Practical football training drills.",
+    descBn: "মাঠের বাস্তব ফুটবল অনুশীলন ড্রিলস।",
+    url: "https://www.youtube.com/results?search_query=Soccer+Coach+TV+drills",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "fbv-9",
+    kind: "video",
+    sport: "football",
+    title: "Become Elite",
+    titleBn: "বিকাম এলিট (ফিটনেস)",
+    provider: "Become Elite",
+    desc: "Individual football development and fitness.",
+    descBn: "ব্যক্তিগত ফুটবল দক্ষতা ও ফিটনেস উন্নয়ন।",
+    url: "https://www.youtube.com/@BecomeElite",
+    badge: "Channel",
+    badgeBn: "চ্যানেল",
+  },
+  {
+    id: "fbv-10",
+    kind: "video",
+    sport: "football",
+    title: "Football Made Simple",
+    titleBn: "ফুটবল মেড সিম্পল",
+    provider: "Football Made Simple",
+    desc: "Football formations and tactical breakdowns.",
+    descBn: "ফুটবল ফর্মেশন ও সহজ কৌশল বিশ্লেষণ।",
+    url: "https://www.youtube.com/@FootballMadeSimple",
+    badge: "Channel",
+    badgeBn: "চ্যানেল",
+  },
+
+  // 10 Cricket Video Resources
+  {
+    id: "crv-1",
+    kind: "video",
+    sport: "cricket",
+    title: "NPTEL – Cricket Coaching (74 Lectures)",
+    titleBn: "NPTEL – ক্রিকেট কোচিং (৭৪টি লেকচার)",
+    provider: "NPTEL",
+    desc: "74 lectures covering batting, coaching, cricket laws and skills.",
+    descBn: "ব্যাটিং, কোচিং, ক্রিকেটের আইন ও দক্ষতা নিয়ে ৭৪টি লেকচার।",
+    url: "https://nptel.ac.in/courses/109105597",
+    badge: "74 Lectures",
+    badgeBn: "৭৪টি লেকচার",
+  },
+  {
+    id: "crv-2",
+    kind: "video",
+    sport: "cricket",
+    title: "ICC – Umpire Education",
+    titleBn: "আইসিসি আম্পায়ার এডুকেশন",
+    provider: "ICC",
+    desc: "Introduction to professional cricket umpiring.",
+    descBn: "পেশাদার ক্রিকেট আম্পায়ারিং পরিচিতি ভিডিও।",
+    url: "https://www.youtube.com/watch?v=amU6zq75NU4",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "crv-3",
+    kind: "video",
+    sport: "cricket",
+    title: "Sri Lanka Cricket – Coaching Videos",
+    titleBn: "শ্রীলঙ্কা ক্রিকেট – কোচিং ভিডিও",
+    provider: "Sri Lanka Cricket",
+    desc: "Coaching, wicketkeeping, bowling and player development.",
+    descBn: "কোচিং, উইকেটকিপিং, বোলিং ও খেলোয়াড় উন্নয়ন।",
+    url: "https://srilankacricket.lk/ceu-videos/",
+    badge: "Video Hub",
+    badgeBn: "ভিডিও হাব",
+  },
+  {
+    id: "crv-4",
+    kind: "video",
+    sport: "cricket",
+    title: "B3 Cricket Coaching Hub (100+ Videos)",
+    titleBn: "বি৩ ক্রিকেট কোচিং (১০০+ ভিডিও)",
+    provider: "B3 Cricket",
+    desc: "100+ free videos covering batting, bowling, fielding and fitness.",
+    descBn: "ব্যাটিং, বোলিং, ফিল্ডিং ও ফিটনেসের ১০০+ ফ্রি ভিডিও।",
+    url: "https://b3cricket.com/blogs/blog/practice-makes-perfect",
+    badge: "100+ Videos",
+    badgeBn: "১০০+ ভিডিও",
+  },
+  {
+    id: "crv-5",
+    kind: "video",
+    sport: "cricket",
+    title: "Australian Cricket – Umpire Training",
+    titleBn: "অস্ট্রেলিয়ান ক্রিকেট – আম্পায়ার ট্রেনিং",
+    provider: "Cricket Australia",
+    desc: "LBW, wides, run-outs and umpiring techniques.",
+    descBn: "এলবিডব্লিউ, ওয়াইড, রান-আউট ও আম্পায়ারিং কৌশল।",
+    url: "https://www.youtube.com/results?search_query=Cricket+Australia+Umpire+Training",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "crv-6",
+    kind: "video",
+    sport: "cricket",
+    title: "Queensland Cricket – Umpire Videos",
+    titleBn: "কুইন্সল্যান্ড ক্রিকেট – আম্পায়ার ভিডিও",
+    provider: "Queensland Cricket",
+    desc: "Match preparation and professional umpiring.",
+    descBn: "ম্যাচ প্রস্তুতি ও পেশাদার আম্পায়ারিং।",
+    url: "https://www.youtube.com/results?search_query=Queensland+Cricket+Umpire+Videos",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
+  {
+    id: "crv-7",
+    kind: "video",
+    sport: "cricket",
+    title: "NZ Cricket – Coaching",
+    titleBn: "নিউজিল্যান্ড ক্রিকেট – কোচিং",
+    provider: "NZ Cricket",
+    desc: "Foundation coaching and practical training.",
+    descBn: "ফাউন্ডেশন কোচিং এবং প্র্যাকটিক্যাল অনুশীলন।",
+    url: "https://www.youtube.com/@nzcricket",
+    badge: "Channel",
+    badgeBn: "চ্যানেল",
+  },
+  {
+    id: "crv-8",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Scotland Umpiring",
+    titleBn: "ক্রিকেট স্কটল্যান্ড আম্পায়ারিং",
+    provider: "Cricket Scotland",
+    desc: "Umpiring education and match officiating.",
+    descBn: "আম্পায়ারিং শিক্ষা ও ম্যাচ পরিচালনা।",
+    url: "https://www.youtube.com/@CricketScotland",
+    badge: "Channel",
+    badgeBn: "চ্যানেল",
+  },
+  {
+    id: "crv-9",
+    kind: "video",
+    sport: "cricket",
+    title: "ICC Cricket Education Videos",
+    titleBn: "আইসিসি ক্রিকেট এডুকেশন ভিডিও",
+    provider: "ICC",
+    desc: "International cricket education and development videos.",
+    descBn: "আন্তর্জাতিক ক্রিকেট শিক্ষা ও উন্নয়নমূলক ভিডিও।",
+    url: "https://www.youtube.com/@ICC",
+    badge: "Channel",
+    badgeBn: "চ্যানেল",
+  },
+  {
+    id: "crv-10",
+    kind: "video",
+    sport: "cricket",
+    title: "Cricket Coaching – CoachTube",
+    titleBn: "ক্রিকেট কোচিং – কোচটিউব",
+    provider: "CoachTube",
+    desc: "Batting, bowling and cricket fundamentals.",
+    descBn: "ব্যাটিং, বোলিং ও ক্রিকেটের মৌলিক কৌশল।",
+    url: "https://coachtube.com/cricket",
+    badge: "Video",
+    badgeBn: "ভিডিও",
+  },
 ];
 
 export default function CoursesSection() {
   const { t } = useLanguage();
+  const [kindTab, setKindTab] = useState<"course" | "video">("course");
   const [sportTab, setSportTab] = useState<"football" | "cricket">("football");
   const [showAll, setShowAll] = useState(false);
 
   const INITIAL_LIMIT = 3;
-  const filtered = COURSES.filter((c) => c.sport === sportTab);
+  const filtered = COURSES.filter(
+    (c) => c.kind === kindTab && c.sport === sportTab
+  );
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] inline-flex items-center gap-1.5">
-            <BookOpen className="w-3.5 h-3.5" />
-            {t("Free Player Learning", "খেলোয়াড়দের জন্য ফ্রি অনলাইন কোর্স")}
+            {kindTab === "course" ? (
+              <BookOpen className="w-3.5 h-3.5" />
+            ) : (
+              <PlayCircle className="w-3.5 h-3.5" />
+            )}
+            {t("Free Player Learning", "খেলোয়াড়দের জন্য ফ্রি শিক্ষা")}
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-            {t("Online Coaching & Courses", "অনলাইন কোচিং ও কোর্স")}
+            {t("Online Courses & Video Lessons", "অনলাইন কোর্স ও ভিডিও লেসন")}
           </h2>
         </div>
 
-        <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] self-start">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => {
+                setKindTab("course");
+                setShowAll(false);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                kindTab === "course"
+                  ? "bg-[#22272A] text-white"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              {t("Courses (20)", "কোর্স (২০)")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setKindTab("video");
+                setShowAll(false);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                kindTab === "video"
+                  ? "bg-[#22272A] text-white"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              {t("Videos (20)", "ভিডিও (২০)")}
+            </button>
+          </div>
+
+          <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
           <button
             type="button"
             onClick={() => {
@@ -314,6 +638,7 @@ export default function CoursesSection() {
           >
             {t("Cricket (10)", "ক্রিকেট (১০)")}
           </button>
+          </div>
         </div>
       </div>
 
