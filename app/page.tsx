@@ -15,6 +15,7 @@ import GalleryClient from "@/components/GalleryClient";
 import HeritageTimeline from "@/components/HeritageTimeline";
 import GroundExplorer from "@/components/GroundExplorer";
 import ClubMembersSection from "@/components/ClubMembersSection";
+import CoursesSection from "@/components/CoursesSection";
 import T from "@/components/T";
 
 export const dynamic = "force-dynamic";
@@ -221,6 +222,14 @@ export default async function HomePage() {
       >
         <GroundExplorer fields={fields} />
       </div>
+
+      {/* 5. Free Online Coaching & Courses */}
+      <section
+        id="courses"
+        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 border-t border-[var(--border-subtle)]/60"
+      >
+        <CoursesSection />
+      </section>
 
       {/* Subtle Admin Link */}
       <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 flex items-center justify-between gap-4 flex-wrap text-sm text-[var(--text-muted)]">

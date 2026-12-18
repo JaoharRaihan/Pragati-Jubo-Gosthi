@@ -17,6 +17,7 @@ export default function Navbar() {
     { href: "/#members", label: t("Committee", "কমিটি") },
     { href: "/#gallery", label: t("Memories", "স্মৃতি") },
     { href: "/#grounds", label: t("Grounds", "মাঠ") },
+    { href: "/#courses", label: t("Courses", "কোর্স") },
   ];
 
   useEffect(() => {
