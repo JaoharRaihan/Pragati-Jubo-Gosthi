@@ -4,14 +4,23 @@ export default function AmbientBackground() {
       aria-hidden="true"
       className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none"
     >
-      {/* Left-top Crest Lime glow */}
-      <div className="pjg-blob-1 absolute -top-24 -left-32 w-[360px] h-[360px] sm:w-[520px] sm:h-[520px] rounded-full bg-[#7AC143]/25 dark:bg-[#7AC143]/15 blur-3xl" />
+      {/* Top-Left: Crest Lime */}
+      <div className="pjg-blob-1 absolute -top-16 -left-36 w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] rounded-full bg-[#7AC143]/28 dark:bg-[#7AC143]/15 blur-[100px]" />
 
-      {/* Right-middle Cocktail Emerald-Teal glow */}
-      <div className="pjg-blob-2 absolute top-[32%] -right-32 w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] rounded-full bg-gradient-to-br from-[#34D399]/25 via-[#7AC143]/20 to-[#FBBF24]/15 dark:from-[#10B981]/18 dark:to-[#7AC143]/12 blur-3xl" />
+      {/* Top-Right: Jersey Sky Blue */}
+      <div className="pjg-blob-2 absolute top-[8%] -right-36 w-[320px] h-[320px] sm:w-[480px] sm:h-[480px] rounded-full bg-[#38BDF8]/25 dark:bg-[#38BDF8]/12 blur-[110px]" />
 
-      {/* Left-bottom Warm Turf & Gold glow */}
-      <div className="pjg-blob-3 absolute -bottom-28 -left-24 w-[340px] h-[340px] sm:w-[500px] sm:h-[500px] rounded-full bg-gradient-to-tr from-[#135604]/20 via-[#ACF771]/25 to-[#38BDF8]/15 dark:from-[#2E6F1E]/20 dark:to-[#7AC143]/10 blur-3xl" />
+      {/* Mid-Left: Turf Emerald Mint */}
+      <div className="pjg-blob-3 absolute top-[42%] -left-40 w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] rounded-full bg-[#34D399]/24 dark:bg-[#10B981]/14 blur-[110px]" />
+
+      {/* Mid-Right: Championship Gold */}
+      <div className="pjg-blob-1 absolute top-[55%] -right-36 w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] rounded-full bg-[#FBBF24]/22 dark:bg-[#FBBF24]/10 blur-[110px]" />
+
+      {/* Bottom-Left: Soft Coral / Sunset */}
+      <div className="pjg-blob-2 absolute -bottom-24 -left-32 w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] rounded-full bg-[#FB7185]/18 dark:bg-[#FB7185]/10 blur-[110px]" />
+
+      {/* Bottom-Right: Crest Lime & Teal */}
+      <div className="pjg-blob-3 absolute -bottom-24 -right-32 w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] rounded-full bg-[#7AC143]/24 dark:bg-[#7AC143]/12 blur-[110px]" />
     </div>
   );
 }

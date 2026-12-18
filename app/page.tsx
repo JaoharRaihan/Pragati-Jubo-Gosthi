@@ -147,7 +147,7 @@ export default async function HomePage() {
       {/* 2. Club Players */}
       <section
         id="players"
-        className="bg-[var(--bg-surface-low)]/75 backdrop-blur-[2px] border-y border-[var(--border-subtle)] py-12 sm:py-16"
+        className="border-t border-[var(--border-subtle)]/60 py-12 sm:py-16"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
           <div>
@@ -174,7 +174,7 @@ export default async function HomePage() {
       {/* 4. Old Memories & Heritage */}
       <section
         id="gallery"
-        className="bg-[var(--bg-surface-low)]/75 backdrop-blur-[2px] border-t border-[var(--border-subtle)] py-12 sm:py-16"
+        className="border-t border-[var(--border-subtle)]/60 py-12 sm:py-16"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
           <div>
@@ -194,7 +194,7 @@ export default async function HomePage() {
       {/* 4. Ground Zones & Timings */}
       <div
         id="grounds"
-        className="bg-[var(--bg-surface-low)]/75 backdrop-blur-[2px] border-t border-[var(--border-subtle)]"
+        className="border-t border-[var(--border-subtle)]/60"
       >
         <GroundExplorer />
       </div>
