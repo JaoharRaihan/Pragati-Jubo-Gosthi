@@ -274,15 +274,15 @@ export async function getAllMembersAdmin(): Promise<ClubMember[]> {
 const FALLBACK_FIELDS: ClubField[] = [
   {
     _id: "seed-f1",
-    name: "Pragati Home Turf Ground",
-    tag: "Field 01 • Main Club Ground",
-    location: "Kuchiamora, Bauria Union, Sandwip, Chattogram",
+    name: "Bauria Golam Khalek Academy Field",
+    tag: "Field 01 • Academy Ground",
+    location: "Bauria, P.O. Moulovi Bazar, Sandwip-4300, Chattogram",
     mapUrl: "https://share.google/46P8P0aVz0vy5kHEM",
     sports: "Cricket, Football, Badminton & Seniors Walk",
     schedule: "06:00 AM – 10:00 PM Daily",
     ageTracks: "Kids (6–12) • Youth (13–19) • Adults (20–49) • Seniors (50+)",
     highlights:
-      "Our primary society ground in Kuchiamora hosting weekend matches, evening training, and community tournaments.",
+      "Our primary home ground at Bauria Golam Khalek Academy hosting weekend matches, evening training, and community tournaments.",
     photos: [
       {
         url: "/images/hero-club-squad.jpg",
@@ -296,7 +296,8 @@ const FALLBACK_FIELDS: ClubField[] = [
     _id: "seed-f2",
     name: "Mustafizur Rahman Degree College Field",
     tag: "Field 02 • College Ground",
-    location: "Kuchiamora, Bauria Union, Sandwip, Chattogram-4300",
+    location:
+      "Kuchiamora, Bauria Union, Sandwip-4300, Chattogram (P.O. Moulvi Bazar)",
     mapUrl: "https://maps.google.com/?q=Mustafizur+Rahman+Degree+College+Sandwip+Chattogram",
     sports: "Football, Cricket & Inter-Society Tournaments",
     schedule: "03:30 PM – 06:30 PM & Weekend Matches",
