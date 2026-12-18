@@ -19,6 +19,8 @@ export default function ClubMembersSection({
   members: ClubMember[];
 }) {
   const [joinOpen, setJoinOpen] = useState(false);
+  const [showAllMembers, setShowAllMembers] = useState(false);
+  const INITIAL_MEMBER_LIMIT = 4;
 
   // Join form fields matching the official সদস্য ফরম
   const [fullName, setFullName] = useState("");
@@ -44,6 +46,9 @@ export default function ClubMembersSection({
   const presidents = members.filter((m) => m.tier === "president");
   const committee = members.filter((m) => m.tier === "committee");
   const clubMembers = members.filter((m) => m.tier === "member");
+  const visibleMembers = showAllMembers
+    ? clubMembers
+    : clubMembers.slice(0, INITIAL_MEMBER_LIMIT);
 
   const handleSelectPhoto = async (file: File | null) => {
     if (!file) {
@@ -257,7 +262,7 @@ export default function ClubMembersSection({
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {clubMembers.map((m) => (
+            {visibleMembers.map((m) => (
               <div
                 key={m._id || m.fullName}
                 className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center gap-3.5"
@@ -284,6 +289,20 @@ export default function ClubMembersSection({
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {clubMembers.length > INITIAL_MEMBER_LIMIT && (
+          <div className="flex justify-center pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAllMembers((v) => !v)}
+              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {showAllMembers
+                ? "Show Less"
+                : `See More Members (${clubMembers.length - INITIAL_MEMBER_LIMIT} more)`}
+            </button>
           </div>
         )}
       </div>

@@ -9,6 +9,9 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
   const [yearFilter, setYearFilter] = useState<string>("All");
   const [sportFilter, setSportFilter] = useState<string>("All");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  const INITIAL_LIMIT = 4;
 
   const years = useMemo(() => {
     const set = Array.from(new Set(images.map((i) => String(i.year)))).sort(
@@ -29,6 +32,8 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
       return matchYear && matchSport;
     });
   }, [images, yearFilter, sportFilter]);
+
+  const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -64,6 +69,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
               onClick={() => {
                 setYearFilter(y);
                 setActiveIndex(null);
+                setShowAll(false);
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold font-[family-name:var(--font-source-code-pro)] transition-all ${
                 yearFilter === y
@@ -87,6 +93,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
               onClick={() => {
                 setSportFilter(s);
                 setActiveIndex(null);
+                setShowAll(false);
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                 sportFilter === s
@@ -109,7 +116,7 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((item, idx) => (
+          {visible.map((item, idx) => (
             <button
               key={item._id || item.title}
               type="button"
@@ -149,6 +156,20 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
               </div>
             </button>
           ))}
+        </div>
+      )}
+
+      {filtered.length > INITIAL_LIMIT && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            {showAll
+              ? "Show Less"
+              : `See More Memories (${filtered.length - INITIAL_LIMIT} more)`}
+          </button>
         </div>
       )}
 

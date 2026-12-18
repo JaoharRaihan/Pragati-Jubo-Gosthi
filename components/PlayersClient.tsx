@@ -28,6 +28,9 @@ export default function PlayersClient({ players }: { players: Player[] }) {
   const [ageFilter, setAgeFilter] = useState("All Ages");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Player | null>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  const INITIAL_LIMIT = 3;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -43,6 +46,8 @@ export default function PlayersClient({ players }: { players: Player[] }) {
     });
   }, [players, sportFilter, ageFilter, search]);
 
+  const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
+
   return (
     <div className="flex flex-col gap-8">
       {/* Filter Bar */}
@@ -53,7 +58,10 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               <button
                 key={sport}
                 type="button"
-                onClick={() => setSportFilter(sport)}
+                onClick={() => {
+                  setSportFilter(sport);
+                  setShowAll(false);
+                }}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
                   sportFilter === sport
                     ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
@@ -85,7 +93,10 @@ export default function PlayersClient({ players }: { players: Player[] }) {
             <button
               key={track}
               type="button"
-              onClick={() => setAgeFilter(track)}
+              onClick={() => {
+                setAgeFilter(track);
+                setShowAll(false);
+              }}
               className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 ageFilter === track
                   ? "bg-[#7AC143] text-[#183800]"
@@ -107,7 +118,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((player) => (
+          {visible.map((player) => (
             <button
               key={player._id || player.name}
               type="button"
@@ -179,6 +190,20 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               </div>
             </button>
           ))}
+        </div>
+      )}
+
+      {filtered.length > INITIAL_LIMIT && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            {showAll
+              ? "Show Less"
+              : `See More Players (${filtered.length - INITIAL_LIMIT} more)`}
+          </button>
         </div>
       )}
 

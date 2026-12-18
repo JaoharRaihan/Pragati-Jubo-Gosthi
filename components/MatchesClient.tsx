@@ -45,6 +45,9 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
   const [sportFilter, setSportFilter] = useState("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  const INITIAL_LIMIT = 2;
 
   const filtered = useMemo(() => {
     return matches
@@ -56,6 +59,8 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
           : new Date(b.matchDate).getTime() - new Date(a.matchDate).getTime()
       );
   }, [matches, tab, sportFilter]);
+
+  const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
 
   const handleCopy = async (m: Match) => {
     const key = m._id || m.title;
@@ -74,7 +79,10 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
         <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] self-start">
           <button
             type="button"
-            onClick={() => setTab("upcoming")}
+            onClick={() => {
+              setTab("upcoming");
+              setShowAll(false);
+            }}
             className={`px-5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
               tab === "upcoming"
                 ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
@@ -85,7 +93,10 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
           </button>
           <button
             type="button"
-            onClick={() => setTab("completed")}
+            onClick={() => {
+              setTab("completed");
+              setShowAll(false);
+            }}
             className={`px-5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
               tab === "completed"
                 ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
@@ -101,7 +112,10 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
             <button
               key={sport}
               type="button"
-              onClick={() => setSportFilter(sport)}
+              onClick={() => {
+                setSportFilter(sport);
+                setShowAll(false);
+              }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 sportFilter === sport
                   ? "bg-[#7AC143] text-[#183800]"
@@ -122,7 +136,7 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filtered.map((m) => {
+          {visible.map((m) => {
             const key = m._id || m.title;
             const isCopied = copiedId === key;
             const waHref = `https://wa.me/?text=${encodeURIComponent(
@@ -221,6 +235,20 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {filtered.length > INITIAL_LIMIT && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            {showAll
+              ? "Show Less"
+              : `See More Matches (${filtered.length - INITIAL_LIMIT} more)`}
+          </button>
         </div>
       )}
     </div>
