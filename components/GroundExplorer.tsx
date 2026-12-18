@@ -190,9 +190,13 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                       <span className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white opacity-80 group-hover:opacity-100">
                         <ZoomIn className="w-3.5 h-3.5" />
                       </span>
-                      {photo.caption && (
-                        <div className="absolute inset-x-0 bottom-0 bg-black/70 px-2 py-1 text-[10px] text-[#DEE4DF] truncate">
-                          {photo.caption}
+                      {(photo.caption || photo.uploadedAt) && (
+                        <div className="absolute inset-x-0 bottom-0 bg-black/75 px-2 py-1 text-[10px] text-[#DEE4DF] truncate">
+                          {photo.caption ? `${photo.caption} • ` : ""}
+                          {new Date(photo.uploadedAt).toLocaleDateString(
+                            "en-US",
+                            { month: "short", day: "numeric", year: "numeric" }
+                          )}
                         </div>
                       )}
                     </button>

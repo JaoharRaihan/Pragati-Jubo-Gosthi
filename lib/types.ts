@@ -26,6 +26,7 @@ export interface Player {
   highlights: string;
   highlightsBn?: string;
   bio: string;
+  joinedYear?: number;
   photoUrl: string;
   createdAt: string;
 }
@@ -112,6 +113,7 @@ export interface ClubMember {
   designation: string; // e.g., "President (সভাপতি)", "General Secretary (সাধারণ সম্পাদক)", "Lifetime Member"
   designationBn?: string;
   status: MemberStatus;
+  joinedYear?: number;
   photoUrl: string;
   createdAt: string;
 }

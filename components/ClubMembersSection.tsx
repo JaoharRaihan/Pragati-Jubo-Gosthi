@@ -220,7 +220,8 @@ export default function ClubMembersSection({
                     {t(m.fullName, m.fullNameBn || m.fullName)}
                   </h4>
                   <p className="text-xs text-[var(--text-muted)]">
-                    {m.membershipType} • {m.serialNo}
+                    {m.membershipType} • {m.serialNo} •{" "}
+                    {m.joinedYear || new Date(m.createdAt).getFullYear()}
                   </p>
                 </div>
               </button>
@@ -278,7 +279,8 @@ export default function ClubMembersSection({
                     {t(m.fullName, m.fullNameBn || m.fullName)}
                   </h4>
                   <p className="text-[11px] text-[var(--text-muted)] truncate">
-                    {m.serialNo}
+                    {m.serialNo} •{" "}
+                    {m.joinedYear || new Date(m.createdAt).getFullYear()}
                   </p>
                 </div>
               </button>
@@ -343,7 +345,8 @@ export default function ClubMembersSection({
                     {t(m.designation, m.designationBn || m.designation)}
                   </p>
                   <p className="font-[family-name:var(--font-source-code-pro)] text-[10px] text-[var(--text-muted)]">
-                    {m.serialNo}
+                    {m.serialNo} •{" "}
+                    {m.joinedYear || new Date(m.createdAt).getFullYear()}
                   </p>
                 </div>
               </button>
@@ -404,7 +407,9 @@ export default function ClubMembersSection({
                 {selectedMember.fullName}
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
-                {selectedMember.membershipType} • {selectedMember.serialNo}
+                {selectedMember.membershipType} • {selectedMember.serialNo} •{" "}
+                {selectedMember.joinedYear ||
+                  new Date(selectedMember.createdAt).getFullYear()}
               </p>
             </div>
           </div>

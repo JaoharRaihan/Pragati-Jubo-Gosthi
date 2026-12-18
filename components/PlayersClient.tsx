@@ -169,19 +169,21 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-xl bg-[var(--bg-surface-low)] px-3 py-2">
                     <span className="block text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Age Track
+                      {t("Age Track", "বিভাগ")}
                     </span>
                     <span className="font-semibold text-[var(--text-primary)] inline-flex items-center gap-1 mt-0.5">
                       <UserCheck className="w-3 h-3 text-[#7AC143]" />
-                      {player.ageTrack}
+                      {translateFilter(player.ageTrack, lang)}
                     </span>
                   </div>
                   <div className="rounded-xl bg-[var(--bg-surface-low)] px-3 py-2">
                     <span className="block text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Appearances
+                      {t("Matches • Since", "ম্যাচ • সাল")}
                     </span>
                     <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-[var(--text-primary)] tabular-nums mt-0.5 block">
-                      {player.matchesPlayed} Matches
+                      {player.matchesPlayed} •{" "}
+                      {player.joinedYear ||
+                        new Date(player.createdAt).getFullYear()}
                     </span>
                   </div>
                 </div>
@@ -263,10 +265,12 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-[var(--bg-surface-low)] p-3">
                   <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                    Appearances
+                    {t("Appearances • Since", "ম্যাচ • যোগদান")}
                   </p>
                   <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-lg text-[var(--text-primary)] tabular-nums">
-                    {selected.matchesPlayed} Matches
+                    {selected.matchesPlayed} •{" "}
+                    {selected.joinedYear ||
+                      new Date(selected.createdAt).getFullYear()}
                   </p>
                 </div>
                 <div className="rounded-xl bg-[var(--bg-surface-low)] p-3">
