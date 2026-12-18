@@ -19,7 +19,9 @@ export default function ClubMembersSection({
   members: ClubMember[];
 }) {
   const [joinOpen, setJoinOpen] = useState(false);
+  const [showAllCommittee, setShowAllCommittee] = useState(false);
   const [showAllMembers, setShowAllMembers] = useState(false);
+  const INITIAL_COMMITTEE_LIMIT = 3;
   const INITIAL_MEMBER_LIMIT = 4;
 
   // Join form fields matching the official সদস্য ফরম
@@ -46,6 +48,9 @@ export default function ClubMembersSection({
   const presidents = members.filter((m) => m.tier === "president");
   const committee = members.filter((m) => m.tier === "committee");
   const clubMembers = members.filter((m) => m.tier === "member");
+  const visibleCommittee = showAllCommittee
+    ? committee
+    : committee.slice(0, INITIAL_COMMITTEE_LIMIT);
   const visibleMembers = showAllMembers
     ? clubMembers
     : clubMembers.slice(0, INITIAL_MEMBER_LIMIT);
@@ -208,6 +213,20 @@ export default function ClubMembersSection({
               </div>
             ))}
           </div>
+
+          {committee.length > INITIAL_COMMITTEE_LIMIT && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAllCommittee((v) => !v)}
+                className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                {showAllCommittee
+                  ? "Show Less"
+                  : `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -219,7 +238,7 @@ export default function ClubMembersSection({
             Executive Committee (কার্যনির্বাহী কমিটি)
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {committee.map((m) => (
+            {visibleCommittee.map((m) => (
               <div
                 key={m._id || m.fullName}
                 className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center gap-4"
@@ -247,6 +266,20 @@ export default function ClubMembersSection({
               </div>
             ))}
           </div>
+
+          {committee.length > INITIAL_COMMITTEE_LIMIT && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAllCommittee((v) => !v)}
+                className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                {showAllCommittee
+                  ? "Show Less"
+                  : `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
