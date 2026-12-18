@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, ExternalLink, MapPin, Users } from "lucide-react";
+import { Calendar, ExternalLink, MapPin, Star, Users } from "lucide-react";
 import {
   getApprovedMembers,
   getGalleryImages,
@@ -32,21 +32,31 @@ export default async function HomePage() {
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
       <section className="relative overflow-hidden bg-[#0B3502] text-white">
-        <div className="absolute inset-0 opacity-35">
+        <div className="absolute inset-0 opacity-20">
           <Image
-            src="/images/crest.jpg"
-            alt="Pragati Jubo Gosthi 6-Star Emblem"
+            src="/images/spl-2025-champion.jpg"
+            alt="Pragati Jubo Gosthi — Sandwip Premier League 2025 Champions"
             fill
-            className="object-cover object-center"
+            className="object-cover object-top"
             priority
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/86 via-[#0F4803]/76 to-[#161F18]/86" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/90 via-[#0F4803]/82 to-[#161F18]/92" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
-            <span className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-black/25 border border-[#7AC143]/50 text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
-              EST. 1993 • SOCIETY SPORTS CLUB
+            <span className="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full bg-black/30 border border-[#7AC143]/50 text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
+              <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
+                <Star className="w-3 h-3 fill-[#7AC143]" />
+                <Star className="w-3 h-3 fill-[#7AC143]" />
+                <Star className="w-3 h-3 fill-[#7AC143]" />
+              </span>
+              <span>EST. 1993 • SOCIETY SPORTS CLUB</span>
+              <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
+                <Star className="w-3 h-3 fill-[#7AC143]" />
+                <Star className="w-3 h-3 fill-[#7AC143]" />
+                <Star className="w-3 h-3 fill-[#7AC143]" />
+              </span>
             </span>
 
             <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-4xl sm:text-6xl leading-[1.02] tracking-tight">
