@@ -32,12 +32,12 @@ export default async function HomePage() {
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
       <section className="relative overflow-hidden bg-[#0B3502] text-white">
-        <div className="absolute inset-0 opacity-22">
+        <div className="absolute inset-0 opacity-28">
           <Image
-            src="/images/hero-legends-illustrated.jpg"
-            alt="Pragati Jubo Gosthi Football & Cricket Legends"
+            src="/images/hero-club-squad.jpg"
+            alt="Pragati Jubo Gosthi Players on Home Ground"
             fill
-            className="object-cover object-center"
+            className="object-cover object-[50%_45%]"
             priority
           />
         </div>
