@@ -5,13 +5,17 @@ import Link from "next/link";
 import {
   Calendar,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   MapPin,
   Share2,
   Swords,
   Trophy,
+  Users,
 } from "lucide-react";
 import type { Match } from "@/lib/types";
+import { getPlayerSlug } from "@/lib/playerSlug";
 import CountdownTimer from "./CountdownTimer";
 import { useLanguage } from "./LanguageProvider";
 import { translateFilter } from "@/lib/translateLabel";
@@ -57,6 +61,7 @@ export default function MatchesClient({
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
   const [sportFilter, setSportFilter] = useState("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [expandedSquadId, setExpandedSquadId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(showAllDefault);
 
   const INITIAL_LIMIT = 2;
@@ -201,6 +206,64 @@ export default function MatchesClient({
                     <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                       {m.notes}
                     </p>
+                  )}
+
+                  {m.playingSquad && m.playingSquad.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedSquadId((cur) =>
+                            cur === (m._id || m.title)
+                              ? null
+                              : m._id || m.title
+                          )
+                        }
+                        className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#7AC143]/15 text-[#135604] dark:text-[#91DA59] border border-[#7AC143]/35 hover:bg-[#7AC143]/25 transition-colors cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        {m.status === "completed"
+                          ? t(
+                              `Scorecard & Squad (${m.playingSquad.length})`,
+                              `স্কোরকার্ড ও একাদশ (${m.playingSquad.length}জন)`
+                            )
+                          : t(
+                              `Playing Squad (${m.playingSquad.length})`,
+                              `ঘোষিত একাদশ (${m.playingSquad.length}জন)`
+                            )}
+                        {expandedSquadId === (m._id || m.title) ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+
+                      {expandedSquadId === (m._id || m.title) && (
+                        <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-1.5">
+                          {m.playingSquad.map((s) => (
+                            <div
+                              key={s.playerId}
+                              className="flex items-center justify-between gap-2 text-xs py-1 border-b border-[var(--border-subtle)]/50 last:border-b-0"
+                            >
+                              <Link
+                                href={`/players/${getPlayerSlug(s.playerName, s.playerId)}`}
+                                className="font-semibold text-[var(--text-primary)] hover:text-[#387200] dark:hover:text-[#91DA59] truncate"
+                              >
+                                #{s.jerseyNumber} {s.playerName}{" "}
+                                {s.isMotm ? "🏆" : ""}
+                              </Link>
+                              {m.status === "completed" && (
+                                <span className="font-[family-name:var(--font-source-code-pro)] text-[11px] font-semibold text-[#387200] dark:text-[#ACF771] shrink-0">
+                                  {m.sport === "Football"
+                                    ? `${s.goals || 0}G • ${s.assists || 0}A`
+                                    : `${s.runs || 0}R • ${s.wickets || 0}W • ${s.catches || 0}C`}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
 

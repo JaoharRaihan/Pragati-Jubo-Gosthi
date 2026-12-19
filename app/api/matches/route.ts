@@ -1,7 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ensureSeedData, getDb } from "@/lib/mongodb";
-import type { Match } from "@/lib/types";
+import type { Match, MatchPlayerStat } from "@/lib/types";
+
+function sanitizePlayingSquad(raw: unknown): MatchPlayerStat[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map((item) => ({
+      playerId: String(item.playerId || "").trim(),
+      playerName: String(item.playerName || "").trim(),
+      jerseyNumber: Number(item.jerseyNumber) || 0,
+      runs: Math.max(0, Number(item.runs) || 0),
+      wickets: Math.max(0, Number(item.wickets) || 0),
+      catches: Math.max(0, Number(item.catches) || 0),
+      goals: Math.max(0, Number(item.goals) || 0),
+      assists: Math.max(0, Number(item.assists) || 0),
+      isMotm: Boolean(item.isMotm),
+    }))
+    .filter((item) => item.playerId && item.playerName);
+}
 
 export async function GET() {
   try {
@@ -53,6 +71,7 @@ export async function POST(req: NextRequest) {
       scoreSummary: body.scoreSummary ? String(body.scoreSummary).trim() : "",
       resultBadge: body.resultBadge ? String(body.resultBadge).trim() : "",
       notes: body.notes ? String(body.notes).trim() : "",
+      playingSquad: sanitizePlayingSquad(body.playingSquad),
       createdAt: new Date().toISOString(),
     };
 

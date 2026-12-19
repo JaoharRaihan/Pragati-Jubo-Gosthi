@@ -27,6 +27,7 @@ import type {
   FacebookPostType,
   GalleryImage,
   Match,
+  MatchPlayerStat,
   MemberTier,
   Player,
   SportCategory,
@@ -222,13 +223,15 @@ export default function AdminDashboardClient({
   const [mDate, setMDate] = useState("");
   const [mDeadline, setMDeadline] = useState("");
   const [mNotes, setMNotes] = useState("");
+  const [mPlayingSquad, setMPlayingSquad] = useState<MatchPlayerStat[]>([]);
   const [mSubmitting, setMSubmitting] = useState(false);
   const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
 
-  // Complete match inline state
+  // Complete match / Scorecard inline state
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [scoreSummary, setScoreSummary] = useState("");
   const [resultBadge, setResultBadge] = useState("");
+  const [completingSquad, setCompletingSquad] = useState<MatchPlayerStat[]>([]);
 
   // Player form state
   const [pName, setPName] = useState("");
@@ -486,6 +489,7 @@ export default function AdminDashboardClient({
     setMDate(toLocalDateTimeInput(m.matchDate));
     setMDeadline(toLocalDateTimeInput(m.deadlineDate));
     setMNotes(m.notes || "");
+    setMPlayingSquad(m.playingSquad || []);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -498,6 +502,31 @@ export default function AdminDashboardClient({
     setMDate("");
     setMDeadline("");
     setMNotes("");
+    setMPlayingSquad([]);
+  };
+
+  const togglePlayerInMatchSquad = (p: Player) => {
+    if (!p._id) return;
+    setMPlayingSquad((prev) => {
+      const exists = prev.some((item) => item.playerId === p._id);
+      if (exists) {
+        return prev.filter((item) => item.playerId !== p._id);
+      }
+      return [
+        ...prev,
+        {
+          playerId: p._id!,
+          playerName: p.name,
+          jerseyNumber: p.jerseyNumber,
+          runs: 0,
+          wickets: 0,
+          catches: 0,
+          goals: 0,
+          assists: 0,
+          isMotm: false,
+        },
+      ];
+    });
   };
 
   const handleMatchSubmit = async (e: React.FormEvent) => {
@@ -518,6 +547,7 @@ export default function AdminDashboardClient({
             matchDate: mDate,
             deadlineDate: mDeadline,
             notes: mNotes,
+            playingSquad: mPlayingSquad,
           }),
         });
         if (!res.ok) {
@@ -546,6 +576,7 @@ export default function AdminDashboardClient({
           matchDate: mDate,
           deadlineDate: mDeadline,
           notes: mNotes,
+          playingSquad: mPlayingSquad,
           status: "upcoming",
         }),
       });
@@ -562,12 +593,20 @@ export default function AdminDashboardClient({
       setMDate("");
       setMDeadline("");
       setMNotes("");
+      setMPlayingSquad([]);
       notify("ok", "Upcoming match & deadline posted!");
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Failed to post match.");
     } finally {
       setMSubmitting(false);
     }
+  };
+
+  const openScorecardEditor = (m: Match) => {
+    setCompletingId(m._id || null);
+    setScoreSummary(m.scoreSummary || "");
+    setResultBadge(m.resultBadge || "");
+    setCompletingSquad(m.playingSquad || []);
   };
 
   const handleCompleteMatch = async (id: string) => {
@@ -578,20 +617,35 @@ export default function AdminDashboardClient({
         status: "completed",
         scoreSummary,
         resultBadge,
+        playingSquad: completingSquad,
       }),
     });
     if (res.ok) {
+      const data = await res.json();
       setMatches((prev) =>
         prev.map((m) =>
           m._id === id
-            ? { ...m, status: "completed", scoreSummary, resultBadge }
+            ? data.match || {
+                ...m,
+                status: "completed",
+                scoreSummary,
+                resultBadge,
+                playingSquad: completingSquad,
+              }
             : m
         )
       );
       setCompletingId(null);
       setScoreSummary("");
       setResultBadge("");
-      notify("ok", "Match marked as completed with score!");
+      setCompletingSquad([]);
+      notify(
+        "ok",
+        t(
+          "Match scorecard saved! Player career stats updated.",
+          "ম্যাচের স্কোরকার্ড সংরক্ষিত হয়েছে! খেলোয়াড়দের পরিসংখ্যান আপডেট হয়েছে।"
+        )
+      );
     } else {
       notify("err", "Failed to update match.");
     }
@@ -617,7 +671,7 @@ export default function AdminDashboardClient({
     setPRoleBn(p.roleBn || "");
     setPAgeTrack(p.ageTrack || "Adults (20–49)");
     setPIsCaptain(Boolean(p.isCaptain));
-    setPMatches(String(p.matchesPlayed ?? 0));
+    setPMatches(String(p.baseMatchesPlayed ?? p.matchesPlayed ?? 0));
     setPJoinedYear(
       String(p.joinedYear || new Date(p.createdAt).getFullYear())
     );
@@ -1452,6 +1506,50 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
+            {/* Playing 11 / Squad Selector */}
+            {players.length > 0 && (
+              <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[var(--text-primary)]">
+                    {t(
+                      `Select Playing 11 / Squad (${mPlayingSquad.length} selected)`,
+                      `একাদশ / স্কোয়াড নির্বাচন করুন (${mPlayingSquad.length}জন)`
+                    )}
+                  </span>
+                  {mPlayingSquad.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setMPlayingSquad([])}
+                      className="text-[11px] font-semibold text-[#BA1A1A] hover:underline cursor-pointer"
+                    >
+                      {t("Clear", "মুছুন")}
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+                  {players.map((p) => {
+                    const selected = mPlayingSquad.some(
+                      (item) => item.playerId === p._id
+                    );
+                    return (
+                      <button
+                        key={p._id}
+                        type="button"
+                        onClick={() => togglePlayerInMatchSquad(p)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                          selected
+                            ? "bg-[#135604] text-white border-[#7AC143]"
+                            : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[#7AC143]"
+                        }`}
+                      >
+                        #{p.jerseyNumber} {p.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center gap-2">
               <button
                 type="submit"
@@ -1498,12 +1596,15 @@ export default function AdminDashboardClient({
                   </div>
 
                   <div className="flex items-center gap-1">
-                    {m.status === "upcoming" && m._id && (
+                    {m._id && (
                       <button
                         type="button"
-                        onClick={() => setCompletingId(m._id!)}
-                        title="Mark completed"
-                        className="p-2 rounded-lg text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)]"
+                        onClick={() => openScorecardEditor(m)}
+                        title={t(
+                          "Update Score & Player Stats",
+                          "স্কোর ও খেলোয়াড়ের অবদান যোগ করুন"
+                        )}
+                        className="p-2 rounded-lg text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] cursor-pointer"
                       >
                         <Trophy className="w-4 h-4" />
                       </button>
@@ -1532,28 +1633,239 @@ export default function AdminDashboardClient({
                 </div>
 
                 {completingId === m._id && (
-                  <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      placeholder="Score summary (e.g. Pragati 165/5 - Opp 150/8)"
-                      value={scoreSummary}
-                      onChange={(e) => setScoreSummary(e.target.value)}
-                      className="flex-1 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Badge (e.g. Won by 15 runs)"
-                      value={resultBadge}
-                      onChange={(e) => setResultBadge(e.target.value)}
-                      className="sm:w-44 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleCompleteMatch(m._id!)}
-                      className="px-4 py-2 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800]"
-                    >
-                      Save Score
-                    </button>
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        placeholder="Score summary (e.g. Pragati 165/5 - Opp 150/8)"
+                        value={scoreSummary}
+                        onChange={(e) => setScoreSummary(e.target.value)}
+                        className="flex-1 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Badge (e.g. Won by 15 runs)"
+                        value={resultBadge}
+                        onChange={(e) => setResultBadge(e.target.value)}
+                        className="sm:w-44 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
+                      />
+                    </div>
+
+                    {/* Player Contributions Scorecard */}
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-2.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-bold text-[var(--text-primary)]">
+                          {t(
+                            `Player Contributions (${completingSquad.length} in squad)`,
+                            `খেলোয়াড়দের অবদান (${completingSquad.length}জন)`
+                          )}
+                        </span>
+                        <select
+                          value=""
+                          onChange={(e) => {
+                            const pid = e.target.value;
+                            const found = players.find((pl) => pl._id === pid);
+                            if (
+                              found &&
+                              !completingSquad.some((s) => s.playerId === pid)
+                            ) {
+                              setCompletingSquad((prev) => [
+                                ...prev,
+                                {
+                                  playerId: found._id!,
+                                  playerName: found.name,
+                                  jerseyNumber: found.jerseyNumber,
+                                  runs: 0,
+                                  wickets: 0,
+                                  catches: 0,
+                                  goals: 0,
+                                  assists: 0,
+                                  isMotm: false,
+                                },
+                              ]);
+                            }
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        >
+                          <option value="">
+                            {t("+ Add Player to Scorecard", "+ খেলোয়াড় যোগ করুন")}
+                          </option>
+                          {players
+                            .filter(
+                              (pl) =>
+                                pl._id &&
+                                !completingSquad.some(
+                                  (s) => s.playerId === pl._id
+                                )
+                            )
+                            .map((pl) => (
+                              <option key={pl._id} value={pl._id}>
+                                #{pl.jerseyNumber} {pl.name}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+
+                      {completingSquad.length === 0 ? (
+                        <p className="text-[11px] text-[var(--text-muted)]">
+                          {t(
+                            "No players in Playing 11 yet. Select players above to record runs, wickets, catches, or goals.",
+                            "এখনো কোনো খেলোয়াড় যোগ করা হয়নি। রান, উইকেট, ক্যাচ বা গোল যোগ করতে উপরে থেকে খেলোয়াড় নির্বাচন করুন।"
+                          )}
+                        </p>
+                      ) : (
+                        <div className="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1">
+                          {completingSquad.map((entry, idx) => (
+                            <div
+                              key={entry.playerId}
+                              className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 flex flex-wrap items-center gap-2 text-xs"
+                            >
+                              <span className="font-bold text-[var(--text-primary)] min-w-[120px] flex-1">
+                                #{entry.jerseyNumber} {entry.playerName}
+                              </span>
+
+                              {m.sport === "Football" ? (
+                                <>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    Goals
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.goals ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx ? { ...s, goals: v } : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-14 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    Assists
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.assists ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx ? { ...s, assists: v } : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-14 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                </>
+                              ) : (
+                                <>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    Runs
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.runs ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx ? { ...s, runs: v } : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-14 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    Wkts
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.wickets ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx ? { ...s, wickets: v } : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-12 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    Catch
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.catches ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx ? { ...s, catches: v } : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-12 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                </>
+                              )}
+
+                              <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(entry.isMotm)}
+                                  onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setCompletingSquad((prev) =>
+                                      prev.map((s, i) =>
+                                        i === idx ? { ...s, isMotm: checked } : s
+                                      )
+                                    );
+                                  }}
+                                />
+                                MOTM 🏆
+                              </label>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCompletingSquad((prev) =>
+                                    prev.filter((_, i) => i !== idx)
+                                  )
+                                }
+                                className="text-[#BA1A1A] hover:underline text-[11px] cursor-pointer"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCompleteMatch(m._id!)}
+                        className="px-4 py-2 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800] cursor-pointer"
+                      >
+                        {t("Save Score & Update Players", "স্কোর সংরক্ষণ ও পরিসংখ্যান আপডেট")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCompletingId(null)}
+                        className="px-3 py-2 rounded-full text-xs font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-secondary)] cursor-pointer"
+                      >
+                        {t("Cancel", "বাতিল")}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

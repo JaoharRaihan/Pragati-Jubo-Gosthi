@@ -8,6 +8,7 @@ import type {
   GalleryImage,
   Match,
   Player,
+  PlayerMatchStats,
   SquadBanner,
 } from "./types";
 
@@ -166,15 +167,98 @@ function sortPlayersList(list: Player[]): Player[] {
   });
 }
 
+function aggregatePlayerMatchStats(
+  matches: Match[]
+): Map<string, PlayerMatchStats> {
+  const map = new Map<string, PlayerMatchStats>();
+
+  const completedWithSquad = matches
+    .filter((m) => m.status === "completed" && Array.isArray(m.playingSquad) && m.playingSquad.length > 0)
+    .sort((a, b) => new Date(b.matchDate).getTime() - new Date(a.matchDate).getTime());
+
+  for (const m of completedWithSquad) {
+    for (const entry of m.playingSquad || []) {
+      if (!entry.playerId) continue;
+      let stats = map.get(entry.playerId);
+      if (!stats) {
+        stats = {
+          matches: 0,
+          runs: 0,
+          wickets: 0,
+          catches: 0,
+          goals: 0,
+          assists: 0,
+          motm: 0,
+          recentMatches: [],
+        };
+        map.set(entry.playerId, stats);
+      }
+      stats.matches += 1;
+      stats.runs += entry.runs || 0;
+      stats.wickets += entry.wickets || 0;
+      stats.catches += entry.catches || 0;
+      stats.goals += entry.goals || 0;
+      stats.assists += entry.assists || 0;
+      if (entry.isMotm) stats.motm += 1;
+      stats.recentMatches.push({
+        matchId: m._id || "",
+        title: m.title,
+        opponent: m.opponent,
+        matchDate: m.matchDate,
+        sport: m.sport,
+        runs: entry.runs || 0,
+        wickets: entry.wickets || 0,
+        catches: entry.catches || 0,
+        goals: entry.goals || 0,
+        assists: entry.assists || 0,
+        isMotm: Boolean(entry.isMotm),
+      });
+    }
+  }
+
+  return map;
+}
+
+function attachStatsToPlayer(
+  player: Player,
+  statsMap: Map<string, PlayerMatchStats>
+): Player {
+  const baseMatches = player.matchesPlayed || 0;
+  const stats = player._id ? statsMap.get(player._id) : undefined;
+  if (!stats) {
+    return {
+      ...player,
+      baseMatchesPlayed: baseMatches,
+    };
+  }
+  return {
+    ...player,
+    baseMatchesPlayed: baseMatches,
+    matchesPlayed: baseMatches + stats.matches,
+    matchStats: stats,
+  };
+}
+
 export async function getPlayers(): Promise<Player[]> {
   try {
     await ensureSeedData();
     const db = await getDb();
-    const docs = await db.collection("players").find({}).toArray();
-    const mapped = docs.map((d) => ({
-      ...(d as unknown as Player),
-      _id: d._id.toString(),
-    }));
+    const [playerDocs, matchDocs] = await Promise.all([
+      db.collection("players").find({}).toArray(),
+      db
+        .collection("matches")
+        .find({ status: "completed", playingSquad: { $exists: true, $ne: [] } })
+        .toArray(),
+    ]);
+    const statsMap = aggregatePlayerMatchStats(
+      matchDocs.map((m) => ({ ...(m as unknown as Match), _id: m._id.toString() }))
+    );
+    const mapped = playerDocs.map((d) =>
+      attachStatsToPlayer(
+        { ...(d as unknown as Player), _id: d._id.toString() },
+        statsMap
+      )
+    );
     return sortPlayersList(mapped);
   } catch (err) {
     console.error("getPlayers fallback:", err);
@@ -195,29 +279,44 @@ export async function getPlayerById(idOrSlug: string): Promise<Player | null> {
     await ensureSeedData();
     const db = await getDb();
 
+    let foundPlayer: Player | null = null;
     if (ObjectId.isValid(idOrSlug)) {
       const doc = await db
         .collection("players")
         .findOne({ _id: new ObjectId(idOrSlug) });
       if (doc) {
-        return {
+        foundPlayer = {
           ...(doc as unknown as Player),
           _id: doc._id.toString(),
         };
       }
     }
 
-    const allDocs = await db.collection("players").find({}).toArray();
-    const slugMatch = allDocs.find((d) => {
-      const p = d as unknown as Player;
-      return getPlayerSlug(p.name, d._id.toString()) === normalized;
-    });
+    if (!foundPlayer) {
+      const allDocs = await db.collection("players").find({}).toArray();
+      const slugMatch = allDocs.find((d) => {
+        const p = d as unknown as Player;
+        return getPlayerSlug(p.name, d._id.toString()) === normalized;
+      });
+      if (slugMatch) {
+        foundPlayer = {
+          ...(slugMatch as unknown as Player),
+          _id: slugMatch._id.toString(),
+        };
+      }
+    }
 
-    if (!slugMatch) return null;
-    return {
-      ...(slugMatch as unknown as Player),
-      _id: slugMatch._id.toString(),
-    };
+    if (!foundPlayer) return null;
+
+    const matchDocs = await db
+      .collection("matches")
+      .find({ status: "completed", playingSquad: { $exists: true, $ne: [] } })
+      .toArray();
+    const statsMap = aggregatePlayerMatchStats(
+      matchDocs.map((m) => ({ ...(m as unknown as Match), _id: m._id.toString() }))
+    );
+
+    return attachStatsToPlayer(foundPlayer, statsMap);
   } catch (err) {
     console.error("getPlayerById fallback:", err);
     return null;

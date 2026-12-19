@@ -369,6 +369,117 @@ export default async function PlayerProfilePage({
             </div>
           </div>
 
+          {/* Live Match Contributions (Auto-Updated from Match Scorecards) */}
+          {player.matchStats && player.matchStats.matches > 0 && (
+            <div className="flex flex-col gap-4 pb-6 border-b border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h3 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wider text-2xl text-[var(--text-primary)]">
+                  <T
+                    en="Live Match Contributions"
+                    bn="ম্যাচ থেকে সংযুক্ত পরিসংখ্যান"
+                  />
+                </h3>
+                <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[#7AC143]/15 text-[#387200] dark:text-[#91DA59] border border-[#7AC143]/30">
+                  <T
+                    en={`${player.matchStats.matches} Recorded Match(es)`}
+                    bn={`${player.matchStats.matches}টি রেকর্ডকৃত ম্যাচ`}
+                  />
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {player.sport === "Football" ? (
+                  <>
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 text-center">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        <T en="Goals" bn="গোল" />
+                      </span>
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-3xl text-[#135604] dark:text-[#ACF771] tabular-nums">
+                        {player.matchStats.goals}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 text-center">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        <T en="Assists" bn="অ্যাসিস্ট" />
+                      </span>
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-3xl text-[#135604] dark:text-[#ACF771] tabular-nums">
+                        {player.matchStats.assists}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 text-center">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        <T en="Runs" bn="রান" />
+                      </span>
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-3xl text-[#135604] dark:text-[#ACF771] tabular-nums">
+                        {player.matchStats.runs}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 text-center">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        <T en="Wickets" bn="উইকেট" />
+                      </span>
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-3xl text-[#135604] dark:text-[#ACF771] tabular-nums">
+                        {player.matchStats.wickets}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 text-center">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        <T en="Catches" bn="ক্যাচ" />
+                      </span>
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-3xl text-[#135604] dark:text-[#ACF771] tabular-nums">
+                        {player.matchStats.catches}
+                      </span>
+                    </div>
+                  </>
+                )}
+                <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 text-center">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    <T en="MOTM 🏆" bn="ম্যাচ সেরা 🏆" />
+                  </span>
+                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-3xl text-amber-500 tabular-nums">
+                    {player.matchStats.motm}
+                  </span>
+                </div>
+              </div>
+
+              {player.matchStats.recentMatches.length > 0 && (
+                <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 flex flex-col gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    <T en="Recent Match Log" bn="সাম্প্রতিক ম্যাচের রেকর্ড" />
+                  </p>
+                  {player.matchStats.recentMatches.slice(0, 5).map((rm) => (
+                    <div
+                      key={rm.matchId}
+                      className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-[var(--border-subtle)]/50 last:border-b-0"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-semibold text-[var(--text-primary)] truncate block">
+                          vs {rm.opponent} {rm.isMotm ? "🏆" : ""}
+                        </span>
+                        <span className="text-[10px] text-[var(--text-muted)]">
+                          {rm.title} •{" "}
+                          {new Date(rm.matchDate).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                      <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-[#387200] dark:text-[#ACF771] shrink-0">
+                        {rm.sport === "Football"
+                          ? `${rm.goals || 0}G • ${rm.assists || 0}A`
+                          : `${rm.runs || 0}R • ${rm.wickets || 0}W • ${rm.catches || 0}C`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* HONOURS & HIGHLIGHTS Strip (FCB-Style Dark Cards) */}
           <div className="flex flex-col gap-4">
             <h3 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wider text-2xl text-center text-[var(--text-primary)]">

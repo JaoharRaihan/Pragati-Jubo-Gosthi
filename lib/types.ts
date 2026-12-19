@@ -12,6 +12,31 @@ export type AgeTrack =
   | "Adults (20–49)"
   | "Seniors (50+)";
 
+export interface PlayerMatchLogEntry {
+  matchId: string;
+  title: string;
+  opponent: string;
+  matchDate: string;
+  sport: SportCategory;
+  runs?: number;
+  wickets?: number;
+  catches?: number;
+  goals?: number;
+  assists?: number;
+  isMotm?: boolean;
+}
+
+export interface PlayerMatchStats {
+  matches: number;
+  runs: number;
+  wickets: number;
+  catches: number;
+  goals: number;
+  assists: number;
+  motm: number;
+  recentMatches: PlayerMatchLogEntry[];
+}
+
 export interface Player {
   _id?: string;
   name: string;
@@ -23,6 +48,8 @@ export interface Player {
   ageTrack: AgeTrack;
   isCaptain?: boolean;
   matchesPlayed: number;
+  baseMatchesPlayed?: number;
+  matchStats?: PlayerMatchStats;
   highlights: string;
   highlightsBn?: string;
   bio: string;
@@ -62,6 +89,18 @@ export interface ClubField {
 
 export type MatchStatus = "upcoming" | "completed";
 
+export interface MatchPlayerStat {
+  playerId: string;
+  playerName: string;
+  jerseyNumber: number;
+  runs?: number;
+  wickets?: number;
+  catches?: number;
+  goals?: number;
+  assists?: number;
+  isMotm?: boolean;
+}
+
 export interface Match {
   _id?: string;
   title: string;
@@ -77,6 +116,7 @@ export interface Match {
   scoreSummary?: string;
   resultBadge?: string;
   notes?: string;
+  playingSquad?: MatchPlayerStat[];
   createdAt: string;
 }
 
