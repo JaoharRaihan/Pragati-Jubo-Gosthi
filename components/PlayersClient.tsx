@@ -80,21 +80,21 @@ export default function PlayersClient({
         <button
           type="button"
           onClick={() => setZoomSquad(true)}
-          className="pjg-card-glow group relative w-full rounded-3xl overflow-hidden bg-[#0B1E08] border border-[#7AC143]/40 shadow-xl text-left cursor-pointer flex flex-col"
+          className="pjg-card-glow group relative w-fit max-w-4xl mx-auto rounded-3xl overflow-hidden bg-[var(--bg-surface)] border border-[#7AC143]/40 shadow-xl text-left cursor-pointer flex flex-col"
         >
-          <div className="relative w-full bg-[#081506] overflow-hidden">
+          <div className="relative overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={squadBanner.imageUrl}
               alt={squadBanner.caption || "Pragati Jubo Gosthi Full Squad"}
-              className="w-full h-auto max-h-[520px] object-contain mx-auto block group-hover:scale-[1.01] transition-transform duration-500"
+              className="w-auto max-w-full max-h-[540px] h-auto block group-hover:scale-[1.01] transition-transform duration-500"
             />
             <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/70 text-white border border-white/15">
               <ZoomIn className="w-3.5 h-3.5 text-[#ACF771]" />
               {t("View Full Photo", "বড় করে দেখুন")}
             </span>
           </div>
-          <div className="px-5 py-3.5 bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#111913] border-t border-white/10 flex items-center justify-between gap-3 flex-wrap">
+          <div className="w-full px-5 py-3.5 bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#111913] border-t border-white/10 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7AC143] text-[#183800]">
                 {t("Full Club Squad", "পূর্ণ ক্লাব স্কোয়াড")}
