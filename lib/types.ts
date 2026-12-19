@@ -27,6 +27,8 @@ export interface Player {
   highlightsBn?: string;
   bio: string;
   joinedYear?: number;
+  facebookUrl?: string;
+  whatsappUrl?: string;
   photoUrl: string;
   createdAt: string;
 }

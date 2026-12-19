@@ -323,16 +323,14 @@ export default async function PlayerProfilePage({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-[#7AC143]" />
                   <T
-                    en="Share Player Profile on Facebook & WhatsApp"
-                    bn="ফেসবুক ও হোয়াটসঅ্যাপে প্রোফাইল শেয়ার করুন"
+                    en="Profile Link & Player Contact"
+                    bn="প্রোফাইল লিংক ও খেলোয়াড়ের যোগাযোগ"
                   />
                 </span>
                 <PlayerShareButtons
                   playerSlug={playerSlug}
-                  playerName={player.name}
-                  sport={player.sport}
-                  jerseyNumber={player.jerseyNumber}
-                  role={player.role}
+                  facebookUrl={player.facebookUrl}
+                  whatsappUrl={player.whatsappUrl}
                 />
               </div>
             </div>

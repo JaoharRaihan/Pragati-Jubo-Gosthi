@@ -178,6 +178,8 @@ export default function AdminDashboardClient({
   const [pMatches, setPMatches] = useState("0");
   const [pHighlights, setPHighlights] = useState("");
   const [pBio, setPBio] = useState("");
+  const [pFacebookUrl, setPFacebookUrl] = useState("");
+  const [pWhatsappUrl, setPWhatsappUrl] = useState("");
   const [pFile, setPFile] = useState<File | null>(null);
   const [pCompressInfo, setPCompressInfo] = useState<string>("");
   const [pSubmitting, setPSubmitting] = useState(false);
@@ -551,6 +553,8 @@ export default function AdminDashboardClient({
     setPMatches(String(p.matchesPlayed ?? 0));
     setPHighlights(p.highlights || "");
     setPBio(p.bio || "");
+    setPFacebookUrl(p.facebookUrl || "");
+    setPWhatsappUrl(p.whatsappUrl || "");
     setPFile(null);
     setPCompressInfo("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -566,6 +570,8 @@ export default function AdminDashboardClient({
     setPMatches("0");
     setPHighlights("");
     setPBio("");
+    setPFacebookUrl("");
+    setPWhatsappUrl("");
     setPFile(null);
     setPCompressInfo("");
     setPIsCaptain(false);
@@ -597,6 +603,8 @@ export default function AdminDashboardClient({
             matchesPlayed: Number(pMatches) || 0,
             highlights: pHighlights,
             bio: pBio,
+            facebookUrl: pFacebookUrl,
+            whatsappUrl: pWhatsappUrl,
             ...(uploadedUrl ? { photoUrl: uploadedUrl } : {}),
           }),
         });
@@ -630,6 +638,8 @@ export default function AdminDashboardClient({
           matchesPlayed: Number(pMatches) || 0,
           highlights: pHighlights,
           bio: pBio,
+          facebookUrl: pFacebookUrl,
+          whatsappUrl: pWhatsappUrl,
           photoUrl,
         }),
       });
@@ -646,6 +656,8 @@ export default function AdminDashboardClient({
       setPRoleBn("");
       setPHighlights("");
       setPBio("");
+      setPFacebookUrl("");
+      setPWhatsappUrl("");
       setPFile(null);
       setPCompressInfo("");
       setPIsCaptain(false);
@@ -1600,6 +1612,29 @@ export default function AdminDashboardClient({
               onChange={(e) => setPBio(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="url"
+                placeholder={t(
+                  "Facebook Profile URL (optional)",
+                  "ফেসবুক প্রোফাইল লিংক (ঐচ্ছিক)"
+                )}
+                value={pFacebookUrl}
+                onChange={(e) => setPFacebookUrl(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+              <input
+                type="text"
+                placeholder={t(
+                  "WhatsApp Number or Link (optional)",
+                  "হোয়াটসঅ্যাপ নম্বর বা লিংক (ঐচ্ছিক)"
+                )}
+                value={pWhatsappUrl}
+                onChange={(e) => setPWhatsappUrl(e.target.value)}
+                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+            </div>
 
             <label className="inline-flex items-center gap-2 text-sm text-[var(--text-primary)]">
               <input

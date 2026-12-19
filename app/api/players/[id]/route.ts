@@ -34,6 +34,8 @@ export async function PATCH(
       "highlights",
       "highlightsBn",
       "bio",
+      "facebookUrl",
+      "whatsappUrl",
       "photoUrl",
     ];
     for (const key of allowed) {

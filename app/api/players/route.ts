@@ -52,6 +52,8 @@ export async function POST(req: NextRequest) {
       highlights: String(body.highlights || "").trim(),
       highlightsBn: body.highlightsBn ? String(body.highlightsBn).trim() : "",
       bio: String(body.bio || "").trim(),
+      facebookUrl: body.facebookUrl ? String(body.facebookUrl).trim() : "",
+      whatsappUrl: body.whatsappUrl ? String(body.whatsappUrl).trim() : "",
       photoUrl: String(body.photoUrl || "/images/gallery/image_2.png").trim(),
       createdAt: new Date().toISOString(),
     };
