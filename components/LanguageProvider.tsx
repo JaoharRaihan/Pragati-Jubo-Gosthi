@@ -11,13 +11,13 @@ interface LanguageContextValue {
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
-  lang: "en",
+  lang: "bn",
   toggleLang: () => {},
-  t: (en) => en,
+  t: (_en, bn) => bn,
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useState<Lang>("bn");
 
   useEffect(() => {
     const saved = localStorage.getItem("pjg-lang");
