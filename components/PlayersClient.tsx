@@ -80,26 +80,26 @@ export default function PlayersClient({
         <button
           type="button"
           onClick={() => setZoomSquad(true)}
-          className="pjg-card-glow group relative w-full h-56 sm:h-80 rounded-3xl overflow-hidden bg-[#0B3502] border border-[#7AC143]/40 shadow-xl text-left cursor-pointer"
+          className="pjg-card-glow group relative w-full rounded-3xl overflow-hidden bg-[#0B1E08] border border-[#7AC143]/40 shadow-xl text-left cursor-pointer flex flex-col"
         >
-          <Image
-            src={squadBanner.imageUrl}
-            alt={squadBanner.caption || "Pragati Jubo Gosthi Full Squad"}
-            fill
-            className="object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
-            sizes="(max-width: 768px) 100vw, 1152px"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-          <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/65 text-white border border-white/15">
-            <ZoomIn className="w-3.5 h-3.5 text-[#ACF771]" />
-            {t("View Full Photo", "বড় করে দেখুন")}
-          </span>
-          <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3 flex-wrap">
-            <div>
-              <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7AC143] text-[#183800] mb-1">
+          <div className="relative w-full bg-[#081506] overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={squadBanner.imageUrl}
+              alt={squadBanner.caption || "Pragati Jubo Gosthi Full Squad"}
+              className="w-full h-auto max-h-[520px] object-contain mx-auto block group-hover:scale-[1.01] transition-transform duration-500"
+            />
+            <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/70 text-white border border-white/15">
+              <ZoomIn className="w-3.5 h-3.5 text-[#ACF771]" />
+              {t("View Full Photo", "বড় করে দেখুন")}
+            </span>
+          </div>
+          <div className="px-5 py-3.5 bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#111913] border-t border-white/10 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7AC143] text-[#183800]">
                 {t("Full Club Squad", "পূর্ণ ক্লাব স্কোয়াড")}
               </span>
-              <p className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-xl sm:text-3xl text-white">
+              <p className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg sm:text-2xl text-white">
                 {t(
                   squadBanner.caption || "Pragati Jubo Gosthi • Official Club Squad",
                   squadBanner.captionBn ||
