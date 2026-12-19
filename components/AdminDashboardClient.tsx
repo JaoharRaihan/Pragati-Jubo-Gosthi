@@ -219,6 +219,9 @@ export default function AdminDashboardClient({
   const [pAgeTrack, setPAgeTrack] = useState<AgeTrack>("Adults (20–49)");
   const [pIsCaptain, setPIsCaptain] = useState(false);
   const [pMatches, setPMatches] = useState("0");
+  const [pJoinedYear, setPJoinedYear] = useState(
+    String(new Date().getFullYear())
+  );
   const [pHighlights, setPHighlights] = useState("");
   const [pBio, setPBio] = useState("");
   const [pFacebookUrl, setPFacebookUrl] = useState("");
@@ -594,6 +597,9 @@ export default function AdminDashboardClient({
     setPAgeTrack(p.ageTrack || "Adults (20–49)");
     setPIsCaptain(Boolean(p.isCaptain));
     setPMatches(String(p.matchesPlayed ?? 0));
+    setPJoinedYear(
+      String(p.joinedYear || new Date(p.createdAt).getFullYear())
+    );
     setPHighlights(p.highlights || "");
     setPBio(p.bio || "");
     setPFacebookUrl(p.facebookUrl || "");
@@ -611,6 +617,7 @@ export default function AdminDashboardClient({
     setPRole("");
     setPRoleBn("");
     setPMatches("0");
+    setPJoinedYear(String(new Date().getFullYear()));
     setPHighlights("");
     setPBio("");
     setPFacebookUrl("");
@@ -644,6 +651,7 @@ export default function AdminDashboardClient({
             ageTrack: pAgeTrack,
             isCaptain: pIsCaptain,
             matchesPlayed: Number(pMatches) || 0,
+            joinedYear: Number(pJoinedYear) || new Date().getFullYear(),
             highlights: pHighlights,
             bio: pBio,
             facebookUrl: pFacebookUrl,
@@ -679,6 +687,7 @@ export default function AdminDashboardClient({
           ageTrack: pAgeTrack,
           isCaptain: pIsCaptain,
           matchesPlayed: Number(pMatches) || 0,
+          joinedYear: Number(pJoinedYear) || new Date().getFullYear(),
           highlights: pHighlights,
           bio: pBio,
           facebookUrl: pFacebookUrl,
@@ -701,6 +710,7 @@ export default function AdminDashboardClient({
       setPBio("");
       setPFacebookUrl("");
       setPWhatsappUrl("");
+      setPJoinedYear(String(new Date().getFullYear()));
       setPFile(null);
       setPCompressInfo("");
       setPIsCaptain(false);
@@ -1645,25 +1655,42 @@ export default function AdminDashboardClient({
               </div>
             </div>
 
+            <input
+              type="text"
+              required
+              placeholder={t(
+                "Role (EN) e.g. All-Rounder / Striker",
+                "ভূমিকা (EN) যেমন: All-Rounder"
+              )}
+              value={pRole}
+              onChange={(e) => setPRole(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+
             <div className="grid grid-cols-2 gap-3">
-              <input
-                type="text"
-                required
-                placeholder={t(
-                  "Role (EN) e.g. All-Rounder / Striker",
-                  "ভূমিকা (EN) যেমন: All-Rounder"
-                )}
-                value={pRole}
-                onChange={(e) => setPRole(e.target.value)}
-                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
-              />
-              <input
-                type="number"
-                placeholder={t("Matches e.g. 25", "ম্যাচ সংখ্যা যেমন: ২৫")}
-                value={pMatches}
-                onChange={(e) => setPMatches(e.target.value)}
-                className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
-              />
+              <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                {t("Matches Played", "ম্যাচ সংখ্যা")}
+                <input
+                  type="number"
+                  min={0}
+                  placeholder={t("e.g. 25", "যেমন: ২৫")}
+                  value={pMatches}
+                  onChange={(e) => setPMatches(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                {t("Joined / Debut Year", "যোগদানের সাল")}
+                <input
+                  type="number"
+                  min={1993}
+                  max={new Date().getFullYear()}
+                  placeholder={t("e.g. 2018", "যেমন: ২০১৮")}
+                  value={pJoinedYear}
+                  onChange={(e) => setPJoinedYear(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                />
+              </label>
             </div>
 
             <input

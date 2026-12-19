@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
       ageTrack: body.ageTrack || "Adults (20–49)",
       isCaptain: Boolean(body.isCaptain),
       matchesPlayed: Number(body.matchesPlayed) || 0,
+      joinedYear: Number(body.joinedYear) || new Date().getFullYear(),
       highlights: String(body.highlights || "").trim(),
       highlightsBn: body.highlightsBn ? String(body.highlightsBn).trim() : "",
       bio: String(body.bio || "").trim(),
