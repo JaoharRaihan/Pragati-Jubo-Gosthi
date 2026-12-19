@@ -37,6 +37,7 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://pragatijubogosthi.vercel.app"),
   title: "Pragati Jubo Gosthi | Est. 1993 — Society Sports Club",
   description:
     "Official hub of Pragati Jubo Gosthi (Est. 1993), Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattagram. Squad roster, match deadlines, club committee, grounds, and memories.",

@@ -1416,15 +1416,15 @@ export default function CoursesSection({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2 w-full md:w-auto">
+          <div className="inline-flex flex-wrap p-1 rounded-2xl sm:rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] max-w-full">
             <button
               type="button"
               onClick={() => {
                 setKindTab("olympics");
                 setShowAll(showAllDefault);
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
                 kindTab === "olympics"
                   ? "bg-[#135604] text-white"
                   : "text-[var(--text-muted)]"
@@ -1438,7 +1438,7 @@ export default function CoursesSection({
                 setKindTab("video");
                 setShowAll(showAllDefault);
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
                 kindTab === "video"
                   ? "bg-[#22272A] text-white"
                   : "text-[var(--text-muted)]"
@@ -1452,7 +1452,7 @@ export default function CoursesSection({
                 setKindTab("course");
                 setShowAll(showAllDefault);
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
                 kindTab === "course"
                   ? "bg-[#22272A] text-white"
                   : "text-[var(--text-muted)]"
@@ -1537,7 +1537,7 @@ export default function CoursesSection({
                     {t(o.equipment, o.equipmentBn)}
                   </span>
                   <span className="text-[11px] font-semibold text-[#387200] dark:text-[#91DA59]">
-                    Olympic Sport
+                    {t("Olympic Sport", "অলিম্পিক ক্রীড়া")}
                   </span>
                 </div>
                 <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)]">

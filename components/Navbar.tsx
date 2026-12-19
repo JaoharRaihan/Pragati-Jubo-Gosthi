@@ -21,22 +21,30 @@ export default function Navbar() {
   ];
 
   useEffect(() => {
-    const saved = localStorage.getItem("pjg-theme");
-    if (saved === "dark") {
-      document.documentElement.classList.add("dark");
-      setIsDark(true);
+    try {
+      const saved = localStorage.getItem("pjg-theme");
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+        setIsDark(true);
+      }
+    } catch {
+      // Ignore storage access errors in restricted mobile webviews
     }
   }, []);
 
   const toggleTheme = () => {
     const next = !isDark;
     setIsDark(next);
-    if (next) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("pjg-theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("pjg-theme", "light");
+    try {
+      if (next) {
+        document.documentElement.classList.add("dark");
+        localStorage.setItem("pjg-theme", "dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+        localStorage.setItem("pjg-theme", "light");
+      }
+    } catch {
+      // Ignore storage errors
     }
   };
 
@@ -54,7 +62,7 @@ export default function Navbar() {
             />
           </div>
           <div className="leading-tight truncate">
-            <span className="font-[family-name:var(--font-radio-canada)] font-bold text-base tracking-tight block text-[var(--text-primary)] truncate">
+            <span className="font-[family-name:var(--font-radio-canada)] font-bold text-sm sm:text-base tracking-tight block text-[var(--text-primary)] truncate">
               {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
             </span>
             <span className="font-[family-name:var(--font-source-code-pro)] text-[10px] font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
@@ -94,7 +102,7 @@ export default function Navbar() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="p-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--text-primary)] hover:border-[#7AC143] transition-colors cursor-pointer"
+            className="p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--text-primary)] hover:border-[#7AC143] transition-colors cursor-pointer"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -103,7 +111,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
-            className="md:hidden p-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--text-primary)] cursor-pointer"
+            className="md:hidden p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--text-primary)] cursor-pointer"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" />

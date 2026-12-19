@@ -20,16 +20,24 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>("bn");
 
   useEffect(() => {
-    const saved = localStorage.getItem("pjg-lang");
-    if (saved === "bn" || saved === "en") {
-      setLang(saved);
+    try {
+      const saved = localStorage.getItem("pjg-lang");
+      if (saved === "bn" || saved === "en") {
+        setLang(saved);
+      }
+    } catch {
+      // Ignore storage access errors in restricted mobile webviews
     }
   }, []);
 
   const toggleLang = () => {
     setLang((prev) => {
       const next: Lang = prev === "en" ? "bn" : "en";
-      localStorage.setItem("pjg-lang", next);
+      try {
+        localStorage.setItem("pjg-lang", next);
+      } catch {
+        // Ignore storage errors
+      }
       return next;
     });
   };

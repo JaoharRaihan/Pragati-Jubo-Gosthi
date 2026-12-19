@@ -65,9 +65,10 @@ export default function PlayersClient({
           : !p.isLegend;
       const matchSearch =
         !q ||
-        p.name.toLowerCase().includes(q) ||
-        p.role.toLowerCase().includes(q) ||
-        String(p.jerseyNumber).includes(q);
+        (p.name || "").toLowerCase().includes(q) ||
+        (p.nameBn || "").toLowerCase().includes(q) ||
+        (p.role || "").toLowerCase().includes(q) ||
+        String(p.jerseyNumber ?? "").includes(q);
       return matchSport && matchAge && matchStatus && matchSearch;
     });
   }, [players, sportFilter, ageFilter, statusFilter, search]);
@@ -94,6 +95,8 @@ export default function PlayersClient({
           <img
             src={squadBanner.imageUrl}
             alt={squadBanner.caption || "Pragati Jubo Gosthi Full Squad"}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-[50%_35%] group-hover:scale-[1.02] transition-transform duration-500"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
@@ -196,7 +199,7 @@ export default function PlayersClient({
           </div>
 
           {/* Active vs Club Legends Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+          <div className="self-start sm:self-auto flex items-center gap-1 p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
             {(
               [
                 { id: "all", en: "All", bn: "সবাই" },
