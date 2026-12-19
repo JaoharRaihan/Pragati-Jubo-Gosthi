@@ -1206,6 +1206,11 @@ export default function AdminDashboardClient({
                     className="object-cover"
                     sizes="300px"
                   />
+                  {item.imageUrls && item.imageUrls.length > 1 && (
+                    <span className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/75 text-[#ACF771] border border-[#7AC143]/50">
+                      {item.imageUrls.length} {t("Photos", "টি ছবি")}
+                    </span>
+                  )}
                 </div>
                 <div className="p-4 flex items-start justify-between gap-2">
                   <div>
