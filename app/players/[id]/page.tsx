@@ -108,9 +108,9 @@ export default async function PlayerProfilePage({
     player.name.trim().split(/\s+/)[0] || player.name
   ).toUpperCase();
 
-  // Split highlights on bullet/pipe or comma-followed-by-letter (preserve numbers like "2,140")
+  // Split highlights on bullet/pipe or comma+space+letter (never split English "2,140" or Bangla "১০,০০০" numbers)
   const highlightItems = (player.highlights || "")
-    .split(/[•|]|,(?=\s*[A-Za-z\u0980-\u09FF])/)
+    .split(/[•|]|,(?=\s+[A-Za-z\u0985-\u09B9\u09DC-\u09DF])/)
     .map((s) => s.trim())
     .filter(Boolean);
 
@@ -280,23 +280,14 @@ export default async function PlayerProfilePage({
       {/* 2. FCB-Style Overlapping Bio Sheet + Personal Details + Honours */}
       <div className="relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 -mt-8">
         <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl p-5 sm:p-10 flex flex-col gap-8">
-          {/* Two-Tone Framed Photo + Bio */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
-            <div className="md:col-span-5">
-              <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden p-3 bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#266E0A]">
-                <div className="relative w-full h-full rounded-xl overflow-hidden bg-[#111913]">
-                  <Image
-                    src={player.photoUrl || "/images/gallery/image_2.png"}
-                    alt={player.name}
-                    fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 768px) 100vw, 400px"
-                  />
-                </div>
+          {/* Clean Full-Width Bio + Contact Card (Single Hero Image Above) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+            <div className="lg:col-span-8 flex flex-col gap-3">
+              <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#7AC143]/15 border border-[#7AC143]/35 text-[11px] font-bold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+                <Shield className="w-3.5 h-3.5" />
+                <T en="Player Biography" bn="খেলোয়াড় পরিচিতি" />
               </div>
-            </div>
 
-            <div className="md:col-span-7 flex flex-col gap-4">
               <h2 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wide text-2xl sm:text-3xl text-[var(--text-primary)] leading-tight">
                 <T
                   en={`${player.role} • #${player.jerseyNumber} ${player.name}`}
@@ -314,25 +305,31 @@ export default async function PlayerProfilePage({
                   />
                 )}
               </p>
+            </div>
 
-              {/* Share Buttons */}
-              <div
-                id="share-profile"
-                className="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2"
-              >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-[#7AC143]" />
-                  <T
-                    en="Profile Link & Player Contact"
-                    bn="প্রোফাইল লিংক ও খেলোয়াড়ের যোগাযোগ"
-                  />
-                </span>
-                <PlayerShareButtons
-                  playerSlug={playerSlug}
-                  facebookUrl={player.facebookUrl}
-                  whatsappUrl={player.whatsappUrl}
+            {/* Profile Link & Player Contact Box */}
+            <div
+              id="share-profile"
+              className="lg:col-span-4 rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-5 flex flex-col gap-3"
+            >
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                <Share2 className="w-3.5 h-3.5 text-[#7AC143]" />
+                <T
+                  en="Profile Link & Contact"
+                  bn="প্রোফাইল লিংক ও যোগাযোগ"
                 />
-              </div>
+              </span>
+              <p className="text-xs text-[var(--text-muted)]">
+                <T
+                  en="Copy this player's official link or connect directly."
+                  bn="অফিসিয়াল প্রোফাইল লিংক কপি করুন অথবা সরাসরি যোগাযোগ করুন।"
+                />
+              </p>
+              <PlayerShareButtons
+                playerSlug={playerSlug}
+                facebookUrl={player.facebookUrl}
+                whatsappUrl={player.whatsappUrl}
+              />
             </div>
           </div>
 
