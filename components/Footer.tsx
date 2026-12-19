@@ -91,59 +91,35 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Minimal Creative Hometown Tribute */}
-      <div className="border-t border-[#343B37] bg-[#1A1F1C] px-4 sm:px-6 py-4">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <div className="flex items-center gap-3">
-            <a
-              href="https://binary-poets.github.io/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative w-8 h-8 rounded-lg overflow-hidden bg-white border border-[#7AC143]/40 shrink-0 hover:scale-105 transition-transform"
-              title="Binary Club"
-            >
-              <Image
-                src="/images/gallery/preload1.png"
-                alt="Binary Club"
-                fill
-                className="object-contain p-0.5"
-                sizes="32px"
-              />
-            </a>
-            <p className="text-xs text-[#D6E2CB]">
-              {t(
-                "A heartfelt gift to Bauria, Sandwip & Pragati Jubo Gosthi — ",
-                "প্রিয় বাউরিয়া, সন্দ্বীপ ও প্রগতি যুব গোষ্ঠীর প্রবীণ-নবীন সবার প্রতি ভালোবাসার উপহার — "
-              )}
-              <span className="font-semibold text-[#ACF771]">
-                {t("Riza", "রিজা")}
-              </span>
-            </p>
-          </div>
-
-          <a
-            href="https://binary-poets.github.io/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/5 border border-[#7AC143]/35 text-[#ACF771] hover:bg-[#7AC143] hover:text-[#183800] transition-colors shrink-0"
-          >
-            Binary Club ↗
-          </a>
-        </div>
-      </div>
-
       <div className="border-t border-[#343B37] py-4 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8B9384]">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8B9384]">
           <p>
             © {new Date().getFullYear()}{" "}
             {t("Pragati Jubo Gosthi. Est. 1993.", "প্রগতি যুব গোষ্ঠী। প্রতিষ্ঠিত ১৯৯৩।")}
           </p>
-          <p>
-            {t(
-              "Built by Riza (Binary Club) for our hometown players & supporters.",
-              "নিজ জন্মভূমির খেলোয়াড় ও সমর্থকদের জন্য রিজা (Binary Club) কর্তৃক নির্মিত।"
-            )}
-          </p>
+          <div className="flex items-center gap-2.5 text-center sm:text-right">
+            <p className="text-[#D6E2CB]">
+              {t(
+                "A heartfelt gift to Bauria, Moulovi Bazar & Pragati Jubo Gosthi — Riza ❤️",
+                "প্রিয় বাউরিয়া, মৌলভীবাজার ও প্রগতি যুব গোষ্ঠীর প্রবীণ-নবীন সবার প্রতি ভালোবাসার উপহার — রিযা ❤️"
+              )}
+            </p>
+            <a
+              href="https://binary-poets.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative w-7 h-7 rounded-lg overflow-hidden bg-white border border-[#7AC143]/50 shrink-0 hover:scale-105 transition-transform"
+              title="Binary Poets"
+            >
+              <Image
+                src="/images/gallery/preload1.png"
+                alt="Binary Poets"
+                fill
+                className="object-contain p-0.5"
+                sizes="28px"
+              />
+            </a>
+          </div>
         </div>
       </div>
     </footer>
