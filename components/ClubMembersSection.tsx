@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   CheckCircle2,
   Crown,
@@ -16,14 +17,18 @@ import { useLanguage } from "./LanguageProvider";
 
 export default function ClubMembersSection({
   members,
+  seeMoreHref,
+  showAllDefault = false,
 }: {
   members: ClubMember[];
+  seeMoreHref?: string;
+  showAllDefault?: boolean;
 }) {
   const { t } = useLanguage();
   const [joinOpen, setJoinOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<ClubMember | null>(null);
-  const [showAllCommittee, setShowAllCommittee] = useState(false);
-  const [showAllMembers, setShowAllMembers] = useState(false);
+  const [showAllCommittee, setShowAllCommittee] = useState(showAllDefault);
+  const [showAllMembers, setShowAllMembers] = useState(showAllDefault);
   const INITIAL_COMMITTEE_LIMIT = 3;
   const INITIAL_MEMBER_LIMIT = 4;
 
@@ -265,18 +270,30 @@ export default function ClubMembersSection({
 
           {committee.length > INITIAL_COMMITTEE_LIMIT && (
             <div className="flex justify-center pt-1">
-              <button
-                type="button"
-                onClick={() => setShowAllCommittee((v) => !v)}
-                className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
-              >
-                {showAllCommittee
-                  ? t("Show Less", "কম দেখুন")
-                  : t(
-                      `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
-                      `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
-                    )}
-              </button>
+              {seeMoreHref ? (
+                <Link
+                  href={seeMoreHref}
+                  className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
+                >
+                  {t(
+                    `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more) →`,
+                    `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন) →`
+                  )}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowAllCommittee((v) => !v)}
+                  className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  {showAllCommittee
+                    ? t("Show Less", "কম দেখুন")
+                    : t(
+                        `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
+                        `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
+                      )}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -324,18 +341,30 @@ export default function ClubMembersSection({
 
           {committee.length > INITIAL_COMMITTEE_LIMIT && (
             <div className="flex justify-center pt-1">
-              <button
-                type="button"
-                onClick={() => setShowAllCommittee((v) => !v)}
-                className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
-              >
-                {showAllCommittee
-                  ? t("Show Less", "কম দেখুন")
-                  : t(
-                      `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
-                      `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
-                    )}
-              </button>
+              {seeMoreHref ? (
+                <Link
+                  href={seeMoreHref}
+                  className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
+                >
+                  {t(
+                    `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more) →`,
+                    `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন) →`
+                  )}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowAllCommittee((v) => !v)}
+                  className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  {showAllCommittee
+                    ? t("Show Less", "কম দেখুন")
+                    : t(
+                        `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
+                        `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
+                      )}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -391,18 +420,30 @@ export default function ClubMembersSection({
 
         {clubMembers.length > INITIAL_MEMBER_LIMIT && (
           <div className="flex justify-center pt-2">
-            <button
-              type="button"
-              onClick={() => setShowAllMembers((v) => !v)}
-              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
-            >
-              {showAllMembers
-                ? t("Show Less", "কম দেখুন")
-                : t(
-                    `See More Members (${clubMembers.length - INITIAL_MEMBER_LIMIT} more)`,
-                    `আরও সদস্য দেখুন (${clubMembers.length - INITIAL_MEMBER_LIMIT}জন)`
-                  )}
-            </button>
+            {seeMoreHref ? (
+              <Link
+                href={seeMoreHref}
+                className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
+              >
+                {t(
+                  `See More Members (${clubMembers.length - INITIAL_MEMBER_LIMIT} more) →`,
+                  `আরও সদস্য দেখুন (${clubMembers.length - INITIAL_MEMBER_LIMIT}জন) →`
+                )}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowAllMembers((v) => !v)}
+                className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                {showAllMembers
+                  ? t("Show Less", "কম দেখুন")
+                  : t(
+                      `See More Members (${clubMembers.length - INITIAL_MEMBER_LIMIT} more)`,
+                      `আরও সদস্য দেখুন (${clubMembers.length - INITIAL_MEMBER_LIMIT}জন)`
+                    )}
+              </button>
+            )}
           </div>
         )}
       </div>

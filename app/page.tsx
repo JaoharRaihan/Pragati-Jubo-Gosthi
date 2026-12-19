@@ -177,7 +177,7 @@ export default async function HomePage() {
           </h2>
         </div>
 
-        <MatchesClient matches={matches} />
+        <MatchesClient matches={matches} seeMoreHref="/matches" />
       </section>
 
       {/* 2. Club Players */}
@@ -195,7 +195,7 @@ export default async function HomePage() {
             </h2>
           </div>
 
-          <PlayersClient players={players} />
+          <PlayersClient players={players} seeMoreHref="/players" />
         </div>
       </section>
 
@@ -204,7 +204,7 @@ export default async function HomePage() {
         id="members"
         className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16"
       >
-        <ClubMembersSection members={members} />
+        <ClubMembersSection members={members} seeMoreHref="/members" />
       </section>
 
       {/* 4. Old Memories & Heritage */}
@@ -223,7 +223,7 @@ export default async function HomePage() {
           </div>
 
           <HeritageTimeline />
-          <GalleryClient images={gallery} />
+          <GalleryClient images={gallery} seeMoreHref="/gallery" />
         </div>
       </section>
 
@@ -232,7 +232,7 @@ export default async function HomePage() {
         id="grounds"
         className="border-t border-[var(--border-subtle)]/60"
       >
-        <GroundExplorer fields={fields} />
+        <GroundExplorer fields={fields} seeMoreHref="/grounds" />
       </div>
 
       {/* 5. Free Online Coaching & Courses */}

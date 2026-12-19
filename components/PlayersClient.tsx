@@ -32,7 +32,13 @@ const AGE_TRACKS = [
   "Seniors (50+)",
 ];
 
-export default function PlayersClient({ players }: { players: Player[] }) {
+export default function PlayersClient({
+  players,
+  seeMoreHref,
+}: {
+  players: Player[];
+  seeMoreHref?: string;
+}) {
   const { lang, t } = useLanguage();
   const [sportFilter, setSportFilter] = useState("All");
   const [ageFilter, setAgeFilter] = useState("All Ages");
@@ -282,6 +288,20 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               </button>
             </div>
           </div>
+
+          {seeMoreHref && (
+            <div className="flex justify-center pt-2">
+              <Link
+                href={seeMoreHref}
+                className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
+              >
+                {t(
+                  `See All Players (${filtered.length}) →`,
+                  `সকল খেলোয়াড় দেখুন (${filtered.length}জন) →`
+                )}
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -24,7 +24,7 @@ export default async function GalleryPage() {
 
       <HeritageTimeline />
 
-      <GalleryClient images={images} />
+      <GalleryClient images={images} showAllDefault />
     </div>
   );
 }

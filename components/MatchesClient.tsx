@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Calendar,
   Check,
@@ -43,12 +44,20 @@ function buildShareText(m: Match): string {
   return `🏏 Pragati Jubo Gosthi — Match Alert!\n${m.title} (${m.sport})\nPragati XI vs ${m.opponent}\n📅 Match: ${formatDate(m.matchDate)}\n⏳ Squad Deadline: ${formatDate(m.deadlineDate)}\n📍 Venue: ${m.venue}`;
 }
 
-export default function MatchesClient({ matches }: { matches: Match[] }) {
+export default function MatchesClient({
+  matches,
+  seeMoreHref,
+  showAllDefault = false,
+}: {
+  matches: Match[];
+  seeMoreHref?: string;
+  showAllDefault?: boolean;
+}) {
   const { lang, t } = useLanguage();
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
   const [sportFilter, setSportFilter] = useState("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(showAllDefault);
 
   const INITIAL_LIMIT = 2;
 
@@ -245,18 +254,30 @@ export default function MatchesClient({ matches }: { matches: Match[] }) {
 
       {filtered.length > INITIAL_LIMIT && (
         <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAll((v) => !v)}
-            className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            {showAll
-              ? t("Show Less", "কম দেখুন")
-              : t(
-                  `See More Matches (${filtered.length - INITIAL_LIMIT} more)`,
-                  `আরও খেলা দেখুন (${filtered.length - INITIAL_LIMIT}টি)`
-                )}
-          </button>
+          {seeMoreHref ? (
+            <Link
+              href={seeMoreHref}
+              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
+            >
+              {t(
+                `See More Matches (${filtered.length - INITIAL_LIMIT} more) →`,
+                `আরও খেলা দেখুন (${filtered.length - INITIAL_LIMIT}টি) →`
+              )}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {showAll
+                ? t("Show Less", "কম দেখুন")
+                : t(
+                    `See More Matches (${filtered.length - INITIAL_LIMIT} more)`,
+                    `আরও খেলা দেখুন (${filtered.length - INITIAL_LIMIT}টি)`
+                  )}
+            </button>
+          )}
         </div>
       )}
     </div>

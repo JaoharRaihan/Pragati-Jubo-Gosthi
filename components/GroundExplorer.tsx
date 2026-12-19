@@ -7,7 +7,15 @@ import { Clock, ExternalLink, ImagePlus, MapPin, Users, X, ZoomIn } from "lucide
 import { useLanguage } from "./LanguageProvider";
 import type { ClubField } from "@/lib/types";
 
-export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
+export default function GroundExplorer({
+  fields,
+  seeMoreHref,
+  showAllDefault = false,
+}: {
+  fields: ClubField[];
+  seeMoreHref?: string;
+  showAllDefault?: boolean;
+}) {
   const { t } = useLanguage();
   const [activeId, setActiveId] = useState<string>(
     fields[0]?._id || fields[0]?.name || ""
@@ -16,7 +24,7 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
     url: string;
     caption?: string;
   } | null>(null);
-  const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const [showAllPhotos, setShowAllPhotos] = useState(showAllDefault);
 
   const INITIAL_PHOTO_LIMIT = 3;
 
@@ -215,20 +223,32 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
                     </button>
                   ))}
                 </div>
-                {active.photos.length > INITIAL_PHOTO_LIMIT && (
+                {(seeMoreHref || active.photos.length > INITIAL_PHOTO_LIMIT) && (
                   <div className="flex justify-start pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setShowAllPhotos((v) => !v)}
-                      className="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#7AC143] hover:text-[#183800] text-white border border-white/15 transition-colors cursor-pointer"
-                    >
-                      {showAllPhotos
-                        ? t("Show Less", "কম দেখুন")
-                        : t(
-                            `See More Photos (${active.photos.length - INITIAL_PHOTO_LIMIT} more)`,
-                            `আরও ছবি দেখুন (${active.photos.length - INITIAL_PHOTO_LIMIT}টি)`
-                          )}
-                    </button>
+                    {seeMoreHref ? (
+                      <Link
+                        href={seeMoreHref}
+                        className="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#7AC143] hover:text-[#183800] text-white border border-white/15 transition-colors"
+                      >
+                        {t(
+                          "See More Grounds & Photos →",
+                          "সব মাঠ ও ছবি দেখুন →"
+                        )}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllPhotos((v) => !v)}
+                        className="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#7AC143] hover:text-[#183800] text-white border border-white/15 transition-colors cursor-pointer"
+                      >
+                        {showAllPhotos
+                          ? t("Show Less", "কম দেখুন")
+                          : t(
+                              `See More Photos (${active.photos.length - INITIAL_PHOTO_LIMIT} more)`,
+                              `আরও ছবি দেখুন (${active.photos.length - INITIAL_PHOTO_LIMIT}টি)`
+                            )}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

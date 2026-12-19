@@ -2,17 +2,26 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { GalleryImage } from "@/lib/types";
 import { useLanguage } from "./LanguageProvider";
 import { translateFilter } from "@/lib/translateLabel";
 
-export default function GalleryClient({ images }: { images: GalleryImage[] }) {
+export default function GalleryClient({
+  images,
+  seeMoreHref,
+  showAllDefault = false,
+}: {
+  images: GalleryImage[];
+  seeMoreHref?: string;
+  showAllDefault?: boolean;
+}) {
   const { lang, t } = useLanguage();
   const [yearFilter, setYearFilter] = useState<string>("All");
   const [sportFilter, setSportFilter] = useState<string>("All");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(showAllDefault);
 
   const INITIAL_LIMIT = 4;
 
@@ -164,18 +173,30 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
 
       {filtered.length > INITIAL_LIMIT && (
         <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAll((v) => !v)}
-            className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            {showAll
-              ? t("Show Less", "কম দেখুন")
-              : t(
-                  `See More Memories (${filtered.length - INITIAL_LIMIT} more)`,
-                  `আরও স্মৃতি দেখুন (${filtered.length - INITIAL_LIMIT}টি)`
-                )}
-          </button>
+          {seeMoreHref ? (
+            <Link
+              href={seeMoreHref}
+              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
+            >
+              {t(
+                `See More Memories (${filtered.length - INITIAL_LIMIT} more) →`,
+                `আরও স্মৃতি দেখুন (${filtered.length - INITIAL_LIMIT}টি) →`
+              )}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {showAll
+                ? t("Show Less", "কম দেখুন")
+                : t(
+                    `See More Memories (${filtered.length - INITIAL_LIMIT} more)`,
+                    `আরও স্মৃতি দেখুন (${filtered.length - INITIAL_LIMIT}টি)`
+                  )}
+            </button>
+          )}
         </div>
       )}
 

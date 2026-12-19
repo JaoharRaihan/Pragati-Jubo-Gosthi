@@ -21,7 +21,7 @@ export default async function MatchesPage() {
         </p>
       </div>
 
-      <MatchesClient matches={matches} />
+      <MatchesClient matches={matches} showAllDefault />
     </div>
   );
 }
