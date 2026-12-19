@@ -350,13 +350,24 @@ export default function ClubMembersSection({
         </div>
       )}
 
-      {/* 2. Executive Committee */}
+      {/* 3. Executive Committee */}
       {committee.length > 0 && (
         <div className="flex flex-col gap-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
-            <Shield className="w-4 h-4 text-[#7AC143]" />
-            {t("Executive Committee (কার্যনির্বাহী কমিটি)", "কার্যনির্বাহী কমিটি")}
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
+              <Shield className="w-4 h-4 text-[#7AC143]" />
+              {t(
+                "Executive Committee (2025–2026)",
+                "নির্বাহী কমিটি (২০২৫–২০২৬)"
+              )}
+            </h3>
+            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+              {t(
+                "Term: 2 Years • Approved: 10/01/2025",
+                "মেয়াদ: ২ বছর • অনুমোদনের তারিখ: ১০/০১/২০২৫ ইং"
+              )}
+            </span>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleCommittee.map((m) => (
               <button
