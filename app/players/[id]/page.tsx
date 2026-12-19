@@ -4,14 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   Award,
-  Calendar,
-  MapPin,
+  Share2,
   Shield,
   Trophy,
   UserCheck,
+  Users,
 } from "lucide-react";
-import { getPlayerById } from "@/lib/data";
+import { getPlayerById, getPlayers } from "@/lib/data";
 import PlayerShareButtons from "@/components/PlayerShareButtons";
 import T from "@/components/T";
 
@@ -74,191 +75,367 @@ export default async function PlayerProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const player = await getPlayerById(id);
+  const [player, allPlayers] = await Promise.all([
+    getPlayerById(id),
+    getPlayers(),
+  ]);
 
   if (!player) {
     notFound();
   }
 
+  const currentIdx = allPlayers.findIndex(
+    (p) => (p._id || "") === (player._id || id)
+  );
+  const prevPlayer =
+    allPlayers.length > 1 && currentIdx !== -1
+      ? allPlayers[(currentIdx - 1 + allPlayers.length) % allPlayers.length]
+      : null;
+  const nextPlayer =
+    allPlayers.length > 1 && currentIdx !== -1
+      ? allPlayers[(currentIdx + 1) % allPlayers.length]
+      : null;
+
   const joinedYear =
     player.joinedYear || new Date(player.createdAt).getFullYear();
   const yearsActive = Math.max(1, new Date().getFullYear() - joinedYear + 1);
+  const watermarkWord = (
+    player.name.trim().split(/\s+/).slice(-1)[0] || player.name
+  ).toUpperCase();
+
+  const highlightItems = (player.highlights || "")
+    .split(/[•,|]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   return (
-    <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <Link
-          href="/#players"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+    <div className="flex flex-col pb-16">
+      {/* 1. FCB-Style Full-Bleed Deep Green Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#061F00] via-[#0F4803] to-[#111913] text-white pt-6 pb-16 sm:pt-10 sm:pb-20">
+        {/* Giant Watermark Name */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-x-0 top-4 sm:top-6 flex justify-center overflow-hidden"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <T en="Back to Club Squad" bn="ক্লাব স্কোয়াডে ফিরুন" />
-        </Link>
+          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[22vw] sm:text-[15vw] leading-none text-white/[0.06] whitespace-nowrap">
+            {watermarkWord}
+          </span>
+        </div>
 
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#7AC143]/15 text-[#387200] dark:text-[#91DA59] border border-[#7AC143]/30">
-          <T
-            en="Pragati Jubo Gosthi • Official Player Card"
-            bn="প্রগতি যুব গোষ্ঠী • অফিসিয়াল খেলোয়াড় কার্ড"
-          />
-        </span>
-      </div>
+        {/* Floating Right-Side Action Rail (Desktop) */}
+        <div className="hidden md:flex flex-col fixed right-4 top-1/2 -translate-y-1/2 z-30 rounded-xl overflow-hidden bg-[#0E1610]/95 border border-white/15 shadow-2xl backdrop-blur-md">
+          {prevPlayer?._id && (
+            <Link
+              href={`/players/${prevPlayer._id}`}
+              title={prevPlayer.name}
+              className="p-3 hover:bg-[#135604] text-white transition-colors flex items-center justify-center border-b border-white/10"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+          )}
+          <a
+            href="#share-profile"
+            className="p-3 hover:bg-[#135604] text-white transition-colors flex flex-col items-center gap-1 border-b border-white/10 text-[9px] font-bold uppercase tracking-wider"
+          >
+            <Share2 className="w-4 h-4 text-[#ACF771]" />
+            <span>Share</span>
+          </a>
+          <Link
+            href="/#players"
+            className="p-3 hover:bg-[#135604] text-white transition-colors flex flex-col items-center gap-1 border-b border-white/10 text-[9px] font-bold uppercase tracking-wider"
+          >
+            <Users className="w-4 h-4 text-[#ACF771]" />
+            <span>Squad</span>
+          </Link>
+          {nextPlayer?._id && (
+            <Link
+              href={`/players/${nextPlayer._id}`}
+              title={nextPlayer.name}
+              className="p-3 hover:bg-[#135604] text-white transition-colors flex items-center justify-center"
+            >
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
+        </div>
 
-      {/* Main Player Card */}
-      <article className="pjg-card-glow rounded-3xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-xl">
-        {/* Hero Banner */}
-        <div className="relative h-72 sm:h-96 w-full bg-[#161F18]">
-          <Image
-            src={player.photoUrl || "/images/gallery/image_2.png"}
-            alt={player.name}
-            fill
-            priority
-            className="object-cover object-top"
-            sizes="(max-width: 768px) 100vw, 896px"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/20" />
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+          {/* Top Nav Bar */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <Link
+              href="/#players"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#D6E2CB] hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <T en="Back to Club Squad" bn="ক্লাব স্কোয়াডে ফিরুন" />
+            </Link>
 
-          {/* Top Badges */}
-          <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#7AC143] text-[#183800]">
-                {player.sport}
-              </span>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/65 text-white border border-white/15">
-                {player.ageTrack}
-              </span>
+            <div className="flex items-center gap-2">
               {player.isCaptain && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-[#183800]">
                   <UserCheck className="w-3.5 h-3.5" />
                   <T en="Captain / Leader" bn="অধিনায়ক / লিডার" />
                 </span>
               )}
-            </div>
-
-            <div className="px-3.5 py-1.5 rounded-2xl bg-black/75 border border-[#7AC143]/50 font-[family-name:var(--font-source-code-pro)] font-bold text-2xl sm:text-3xl text-[#7AC143] tabular-nums">
-              #{player.jerseyNumber}
-            </div>
-          </div>
-
-          {/* Bottom Name & Role */}
-          <div className="absolute bottom-5 left-5 right-5">
-            <h1 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-5xl text-white">
-              <T en={player.name} bn={player.nameBn || player.name} />
-            </h1>
-            <p className="text-sm sm:text-base text-[#D6E2CB] font-medium mt-1">
-              <T en={player.role} bn={player.roleBn || player.role} />
-            </p>
-          </div>
-        </div>
-
-        {/* Details Body */}
-        <div className="p-5 sm:p-8 flex flex-col gap-6">
-          {/* Stat Tiles */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-4">
-              <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                <Trophy className="w-3.5 h-3.5 text-[#7AC143]" />
-                <T en="Matches" bn="ম্যাচ" />
-              </p>
-              <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-2xl text-[var(--text-primary)] tabular-nums mt-1">
-                {player.matchesPlayed}
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-4">
-              <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#7AC143]" />
-                <T en="Joined" bn="যোগদান" />
-              </p>
-              <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-2xl text-[var(--text-primary)] tabular-nums mt-1">
-                {joinedYear}
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-4">
-              <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-[#7AC143]" />
-                <T en="Active" bn="সক্রিয়" />
-              </p>
-              <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-2xl text-[var(--text-primary)] tabular-nums mt-1">
-                {yearsActive}{" "}
-                <span className="text-xs font-sans font-semibold text-[var(--text-muted)]">
-                  {yearsActive === 1 ? "yr" : "yrs"}
-                </span>
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-4">
-              <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#7AC143]" />
-                <T en="Club" bn="ক্লাব" />
-              </p>
-              <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-1.5">
-                Sandwip • Est. 1993
-              </p>
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/40 border border-[#7AC143]/50 text-[#ACF771]">
+                {player.sport} • {player.ageTrack}
+              </span>
             </div>
           </div>
 
-          {/* Key Highlights */}
-          {(player.highlights || player.highlightsBn) && (
-            <div className="rounded-2xl bg-[#7AC143]/12 border border-[#7AC143]/35 p-4 flex items-start gap-3">
-              <Award className="w-5 h-5 text-[#387200] dark:text-[#91DA59] shrink-0 mt-0.5" />
+          {/* Hero Grid: Top Stats + Portrait & Nameplate */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            {/* Left: FCB-style 3-Stat Strip */}
+            <div className="md:col-span-6 flex flex-col gap-6">
+              <div className="grid grid-cols-3 gap-4 border-b border-white/15 pb-6">
+                <div>
+                  <span className="block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/65">
+                    <T en="Appearances" bn="ম্যাচ" />
+                  </span>
+                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#ACF771] tabular-nums leading-none mt-1 block">
+                    {player.matchesPlayed}
+                  </span>
+                  <span className="text-[10px] text-white/50 uppercase tracking-wider mt-1 block">
+                    <T en="Club Matches" bn="ক্লাব ম্যাচ" />
+                  </span>
+                </div>
+
+                <div>
+                  <span className="block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/65">
+                    <T en="Joined" bn="যোগদান" />
+                  </span>
+                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#ACF771] tabular-nums leading-none mt-1 block">
+                    {joinedYear}
+                  </span>
+                  <span className="text-[10px] text-white/50 uppercase tracking-wider mt-1 block">
+                    <T en="Debut Year" bn="শুরুর বছর" />
+                  </span>
+                </div>
+
+                <div>
+                  <span className="block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/65">
+                    <T en="Active" bn="সক্রিয়" />
+                  </span>
+                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#ACF771] tabular-nums leading-none mt-1 block">
+                    {yearsActive}
+                  </span>
+                  <span className="text-[10px] text-white/50 uppercase tracking-wider mt-1 block">
+                    {yearsActive === 1 ? (
+                      <T en="Season" bn="মৌসুম" />
+                    ) : (
+                      <T en="Seasons" bn="মৌসুম" />
+                    )}
+                  </span>
+                </div>
+              </div>
+
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-                  <T en="Career Highlights" bn="উল্লেখযোগ্য সাফল্য" />
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#ACF771]">
+                  <T en="Pragati Jubo Gosthi • Est. 1993" bn="প্রগতি যুব গোষ্ঠী • স্থাপিত ১৯৯৩" />
                 </p>
-                <p className="text-sm sm:text-base font-bold text-[var(--text-primary)] mt-0.5">
-                  <T
-                    en={player.highlights}
-                    bn={player.highlightsBn || player.highlights}
-                  />
+                <h1 className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-wide text-4xl sm:text-6xl text-white leading-none mt-1">
+                  <T en={player.name} bn={player.nameBn || player.name} />
+                </h1>
+                <p className="text-base sm:text-lg text-[#D6E2CB] font-medium mt-2">
+                  <T en={player.role} bn={player.roleBn || player.role} />
                 </p>
               </div>
             </div>
-          )}
 
-          {/* Bio */}
-          {player.bio && (
-            <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-4 sm:p-5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 flex items-center gap-1.5">
-                <Shield className="w-4 h-4 text-[#7AC143]" />
-                <T
-                  en="Player Bio & Club Contribution"
-                  bn="খেলোয়াড় পরিচিতি ও অবদান"
+            {/* Right: Player Portrait + Dark Nameplate */}
+            <div className="md:col-span-6 flex justify-center md:justify-end">
+              <div className="relative w-64 sm:w-72 h-80 sm:h-96 rounded-2xl overflow-hidden border border-[#7AC143]/40 shadow-2xl bg-[#0B2A03]">
+                <Image
+                  src={player.photoUrl || "/images/gallery/image_2.png"}
+                  alt={player.name}
+                  fill
+                  priority
+                  className="object-cover object-top"
+                  sizes="320px"
                 />
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
-                {player.bio}
-              </p>
+                <div className="absolute inset-x-0 bottom-0 bg-[#0B110D]/90 backdrop-blur-sm border-t border-white/15 px-4 py-3 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#ACF771]">
+                    <T en={player.role} bn={player.roleBn || player.role} />
+                  </p>
+                  <p className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-xl text-white tracking-wide">
+                    <span className="text-[#7AC143] mr-1.5">
+                      {player.jerseyNumber}
+                    </span>
+                    <T en={player.name} bn={player.nameBn || player.name} />
+                  </p>
+                </div>
+              </div>
             </div>
-          )}
-
-          {/* Share Section */}
-          <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                <T
-                  en="Share This Player Profile"
-                  bn="এই খেলোয়াড় প্রোফাইল শেয়ার করুন"
-                />
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">
-                <T
-                  en="Post directly to Facebook with player photo & stats preview."
-                  bn="খেলোয়াড়ের ছবি ও তথ্যসহ সরাসরি ফেসবুকে শেয়ার করুন।"
-                />
-              </p>
-            </div>
-
-            <PlayerShareButtons
-              playerId={player._id || id}
-              playerName={player.name}
-              sport={player.sport}
-              jerseyNumber={player.jerseyNumber}
-              role={player.role}
-            />
           </div>
         </div>
-      </article>
+      </section>
+
+      {/* 2. FCB-Style Overlapping Bio Sheet + Personal Details + Honours */}
+      <div className="relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 -mt-8">
+        <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl p-5 sm:p-10 flex flex-col gap-8">
+          {/* Two-Tone Framed Photo + Bio */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
+            <div className="md:col-span-5">
+              <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden p-3 bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#266E0A]">
+                <div className="relative w-full h-full rounded-xl overflow-hidden bg-[#111913]">
+                  <Image
+                    src={player.photoUrl || "/images/gallery/image_2.png"}
+                    alt={player.name}
+                    fill
+                    className="object-cover object-top"
+                    sizes="(max-width: 768px) 100vw, 400px"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-7 flex flex-col gap-4">
+              <h2 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wide text-2xl sm:text-3xl text-[var(--text-primary)] leading-tight">
+                <T
+                  en={`${player.role} • #${player.jerseyNumber} ${player.name}`}
+                  bn={`${player.roleBn || player.role} • #${player.jerseyNumber} ${player.nameBn || player.name}`}
+                />
+              </h2>
+
+              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                {player.bio ? (
+                  player.bio
+                ) : (
+                  <T
+                    en={`${player.name} represents Pragati Jubo Gosthi in ${player.sport} (${player.ageTrack}), bringing dedication and team spirit to our Sandwip squad.`}
+                    bn={`${player.nameBn || player.name} প্রগতি যুব গোষ্ঠীর হয়ে ${player.sport} দলে নিয়মিত খেলছেন এবং দলের অন্যতম নির্ভরযোগ্য সদস্য।`}
+                  />
+                )}
+              </p>
+
+              {/* Share Buttons */}
+              <div
+                id="share-profile"
+                className="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5 text-[#7AC143]" />
+                  <T
+                    en="Share Player Profile on Facebook & WhatsApp"
+                    bn="ফেসবুক ও হোয়াটসঅ্যাপে প্রোফাইল শেয়ার করুন"
+                  />
+                </span>
+                <PlayerShareButtons
+                  playerId={player._id || id}
+                  playerName={player.name}
+                  sport={player.sport}
+                  jerseyNumber={player.jerseyNumber}
+                  role={player.role}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Column Personal Details Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-y border-[var(--border-subtle)] text-center sm:text-left">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <T en="Primary Sport" bn="মূল খেলা" />
+              </span>
+              <span className="text-base sm:text-lg font-bold text-[var(--text-primary)] mt-1 block">
+                {player.sport}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <T en="Age Division" bn="বয়স বিভাগ" />
+              </span>
+              <span className="text-base sm:text-lg font-bold text-[var(--text-primary)] mt-1 block">
+                {player.ageTrack}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <T en="Member Since" bn="যোগদান সাল" />
+              </span>
+              <span className="text-base sm:text-lg font-bold text-[var(--text-primary)] mt-1 block">
+                {joinedYear}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <T en="Home Club" bn="ক্লাব" />
+              </span>
+              <span className="text-base sm:text-lg font-bold text-[var(--text-primary)] mt-1 block">
+                Sandwip • Est. 1993
+              </span>
+            </div>
+          </div>
+
+          {/* HONOURS & HIGHLIGHTS Strip (FCB-Style Dark Cards) */}
+          <div className="flex flex-col gap-4">
+            <h3 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wider text-2xl text-center text-[var(--text-primary)]">
+              <T en="Honours & Highlights" bn="সম্মাননা ও সাফল্য" />
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {highlightItems.length > 0 ? (
+                highlightItems.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl p-4 bg-gradient-to-br from-[#0B3502] via-[#135604] to-[#111913] text-white border border-[#7AC143]/35 flex items-center justify-between gap-3"
+                  >
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-[#ACF771]">
+                        <T en="Pragati Jubo Gosthi" bn="প্রগতি যুব গোষ্ঠী" />
+                      </span>
+                      <p className="font-bold text-sm sm:text-base text-white mt-0.5">
+                        {item}
+                      </p>
+                    </div>
+                    <Trophy className="w-6 h-6 text-[#ACF771] shrink-0" />
+                  </div>
+                ))
+              ) : (
+                <div className="sm:col-span-2 lg:col-span-3 rounded-xl p-4 bg-gradient-to-br from-[#0B3502] via-[#135604] to-[#111913] text-white border border-[#7AC143]/35 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider text-[#ACF771]">
+                      <T en="Active Club Squad" bn="সক্রিয় ক্লাব স্কোয়াড" />
+                    </span>
+                    <p className="font-bold text-base text-white mt-0.5">
+                      <T
+                        en={`${player.matchesPlayed} Official Appearances for Pragati Jubo Gosthi`}
+                        bn={`প্রগতি যুব গোষ্ঠীর হয়ে ${player.matchesPlayed}টি অফিসিয়াল ম্যাচ`}
+                      />
+                    </p>
+                  </div>
+                  <Award className="w-6 h-6 text-[#ACF771] shrink-0" />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Prev / Next Player Bar */}
+          {(prevPlayer?._id || nextPlayer?._id) && (
+            <div className="flex md:hidden items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)]">
+              {prevPlayer?._id ? (
+                <Link
+                  href={`/players/${prevPlayer._id}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[#387200]"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  {prevPlayer.name}
+                </Link>
+              ) : (
+                <span />
+              )}
+              {nextPlayer?._id && (
+                <Link
+                  href={`/players/${nextPlayer._id}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[#387200]"
+                >
+                  {nextPlayer.name}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
