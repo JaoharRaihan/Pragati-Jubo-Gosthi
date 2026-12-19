@@ -874,6 +874,8 @@ export default function AdminDashboardClient({
               memDesignation ||
               (memTier === "president"
                 ? "President"
+                : memTier === "advisory"
+                ? "Advisory Council"
                 : memTier === "committee"
                 ? "Committee Member"
                 : memType),
@@ -904,6 +906,8 @@ export default function AdminDashboardClient({
             memDesignation ||
             (memTier === "president"
               ? "President"
+              : memTier === "advisory"
+              ? "Advisory Council"
               : memTier === "committee"
               ? "Committee Member"
               : memType),
@@ -2354,7 +2358,12 @@ export default function AdminDashboardClient({
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               >
                 <option value="president">President (সভাপতি)</option>
-                <option value="committee">Committee (কমিটি)</option>
+                <option value="advisory">
+                  Respected Advisory Council (উপদেষ্টা পরিষদ)
+                </option>
+                <option value="committee">
+                  Executive Committee (কার্যনির্বাহী কমিটি)
+                </option>
                 <option value="member">Club Member (সদস্য)</option>
               </select>
 
@@ -2576,6 +2585,19 @@ export default function AdminDashboardClient({
                       className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]"
                     >
                       Set President
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateMember(m._id!, {
+                          status: "approved",
+                          tier: "advisory",
+                          designation: "Advisory Council",
+                        })
+                      }
+                      className="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/50"
+                    >
+                      Set Advisory
                     </button>
                     <button
                       type="button"

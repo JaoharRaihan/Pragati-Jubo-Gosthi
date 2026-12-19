@@ -136,7 +136,7 @@ export interface GalleryImage {
   createdAt: string;
 }
 
-export type MemberTier = "president" | "committee" | "member";
+export type MemberTier = "president" | "advisory" | "committee" | "member";
 export type MemberStatus = "pending" | "approved";
 
 export interface ClubMember {

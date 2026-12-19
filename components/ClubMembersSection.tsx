@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Award,
   CheckCircle2,
   Crown,
   Shield,
@@ -27,6 +28,7 @@ export default function ClubMembersSection({
   const { t } = useLanguage();
   const [joinOpen, setJoinOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<ClubMember | null>(null);
+  const [showAllAdvisory, setShowAllAdvisory] = useState(showAllDefault);
   const [showAllCommittee, setShowAllCommittee] = useState(showAllDefault);
   const [showAllMembers, setShowAllMembers] = useState(showAllDefault);
   const INITIAL_COMMITTEE_LIMIT = 3;
@@ -55,8 +57,12 @@ export default function ClubMembersSection({
   } | null>(null);
 
   const presidents = members.filter((m) => m.tier === "president");
+  const advisory = members.filter((m) => m.tier === "advisory");
   const committee = members.filter((m) => m.tier === "committee");
   const clubMembers = members.filter((m) => m.tier === "member");
+  const visibleAdvisory = showAllAdvisory
+    ? advisory
+    : advisory.slice(0, INITIAL_COMMITTEE_LIMIT);
   const visibleCommittee = showAllCommittee
     ? committee
     : committee.slice(0, INITIAL_COMMITTEE_LIMIT);
@@ -267,8 +273,53 @@ export default function ClubMembersSection({
               </button>
             ))}
           </div>
+        </div>
+      )}
 
-          {committee.length > INITIAL_COMMITTEE_LIMIT && (
+      {/* 2. Respected Advisory Council */}
+      {advisory.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
+            <Award className="w-4 h-4 text-amber-500" />
+            {t(
+              "Respected Advisory Council (সম্মানিত উপদেষ্টা পরিষদ)",
+              "সম্মানিত উপদেষ্টা পরিষদ"
+            )}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleAdvisory.map((m) => (
+              <button
+                key={m._id || m.fullName}
+                type="button"
+                onClick={() => setSelectedMember(m)}
+                className="pjg-card-glow text-left rounded-2xl bg-[var(--bg-surface)] border border-amber-400/50 hover:border-[#7AC143] p-4 flex items-center gap-4 transition-all cursor-pointer"
+              >
+                <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-400/70 shrink-0 bg-[#22272A]">
+                  <Image
+                    src={m.photoUrl}
+                    alt={m.fullName}
+                    fill
+                    className="object-cover object-top"
+                    sizes="64px"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400 text-[#183800]">
+                    {t(m.designation, m.designationBn || m.designation)}
+                  </span>
+                  <h4 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)] mt-1 truncate">
+                    {t(m.fullName, m.fullNameBn || m.fullName)}
+                  </h4>
+                  <p className="text-[11px] text-[var(--text-muted)] truncate">
+                    {m.serialNo} •{" "}
+                    {m.joinedYear || new Date(m.createdAt).getFullYear()}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {advisory.length > INITIAL_COMMITTEE_LIMIT && (
             <div className="flex justify-center pt-1">
               {seeMoreHref ? (
                 <Link
@@ -276,21 +327,21 @@ export default function ClubMembersSection({
                   className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
                 >
                   {t(
-                    `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more) →`,
-                    `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন) →`
+                    `See More Advisory Council (${advisory.length - INITIAL_COMMITTEE_LIMIT} more) →`,
+                    `আরও উপদেষ্টা দেখুন (${advisory.length - INITIAL_COMMITTEE_LIMIT}জন) →`
                   )}
                 </Link>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setShowAllCommittee((v) => !v)}
+                  onClick={() => setShowAllAdvisory((v) => !v)}
                   className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
-                  {showAllCommittee
+                  {showAllAdvisory
                     ? t("Show Less", "কম দেখুন")
                     : t(
-                        `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
-                        `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
+                        `See More Advisory Council (${advisory.length - INITIAL_COMMITTEE_LIMIT} more)`,
+                        `আরও উপদেষ্টা দেখুন (${advisory.length - INITIAL_COMMITTEE_LIMIT}জন)`
                       )}
                 </button>
               )}
@@ -338,8 +389,53 @@ export default function ClubMembersSection({
               </button>
             ))}
           </div>
+        </div>
+      )}
 
-          {committee.length > INITIAL_COMMITTEE_LIMIT && (
+      {/* 2. Respected Advisory Council */}
+      {advisory.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
+            <Award className="w-4 h-4 text-amber-500" />
+            {t(
+              "Respected Advisory Council (সম্মানিত উপদেষ্টা পরিষদ)",
+              "সম্মানিত উপদেষ্টা পরিষদ"
+            )}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleAdvisory.map((m) => (
+              <button
+                key={m._id || m.fullName}
+                type="button"
+                onClick={() => setSelectedMember(m)}
+                className="pjg-card-glow text-left rounded-2xl bg-[var(--bg-surface)] border border-amber-400/50 hover:border-[#7AC143] p-4 flex items-center gap-4 transition-all cursor-pointer"
+              >
+                <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-400/70 shrink-0 bg-[#22272A]">
+                  <Image
+                    src={m.photoUrl}
+                    alt={m.fullName}
+                    fill
+                    className="object-cover object-top"
+                    sizes="64px"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400 text-[#183800]">
+                    {t(m.designation, m.designationBn || m.designation)}
+                  </span>
+                  <h4 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)] mt-1 truncate">
+                    {t(m.fullName, m.fullNameBn || m.fullName)}
+                  </h4>
+                  <p className="text-[11px] text-[var(--text-muted)] truncate">
+                    {m.serialNo} •{" "}
+                    {m.joinedYear || new Date(m.createdAt).getFullYear()}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {advisory.length > INITIAL_COMMITTEE_LIMIT && (
             <div className="flex justify-center pt-1">
               {seeMoreHref ? (
                 <Link
@@ -347,21 +443,21 @@ export default function ClubMembersSection({
                   className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
                 >
                   {t(
-                    `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more) →`,
-                    `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন) →`
+                    `See More Advisory Council (${advisory.length - INITIAL_COMMITTEE_LIMIT} more) →`,
+                    `আরও উপদেষ্টা দেখুন (${advisory.length - INITIAL_COMMITTEE_LIMIT}জন) →`
                   )}
                 </Link>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setShowAllCommittee((v) => !v)}
+                  onClick={() => setShowAllAdvisory((v) => !v)}
                   className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
-                  {showAllCommittee
+                  {showAllAdvisory
                     ? t("Show Less", "কম দেখুন")
                     : t(
-                        `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
-                        `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
+                        `See More Advisory Council (${advisory.length - INITIAL_COMMITTEE_LIMIT} more)`,
+                        `আরও উপদেষ্টা দেখুন (${advisory.length - INITIAL_COMMITTEE_LIMIT}জন)`
                       )}
                 </button>
               )}
