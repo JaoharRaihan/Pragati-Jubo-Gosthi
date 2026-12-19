@@ -207,9 +207,11 @@ export default async function MemberProfilePage({
                   <T en="Executive Committee" bn="নির্বাহী কমিটি" />
                 </span>
               )}
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/40 border border-[#7AC143]/50 text-[#ACF771]">
-                <T en={tierLabels.en} bn={tierLabels.bn} />
-              </span>
+              {member.tier === "member" && (
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/40 border border-[#7AC143]/50 text-[#ACF771]">
+                  <T en={tierLabels.en} bn={tierLabels.bn} />
+                </span>
+              )}
             </div>
           </div>
 
