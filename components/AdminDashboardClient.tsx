@@ -210,6 +210,7 @@ export default function AdminDashboardClient({
   const [gCaption, setGCaption] = useState("");
   const [gFiles, setGFiles] = useState<File[]>([]);
   const [gCompressInfo, setGCompressInfo] = useState<string>("");
+  const [gExistingUrls, setGExistingUrls] = useState<string[]>([]);
   const [gSubmitting, setGSubmitting] = useState(false);
   const [editingGalleryId, setEditingGalleryId] = useState<string | null>(null);
 
@@ -362,6 +363,13 @@ export default function AdminDashboardClient({
     setGYear(String(item.year || new Date().getFullYear()));
     setGSport(item.sport || "Cricket");
     setGCaption(item.caption || "");
+    setGExistingUrls(
+      item.imageUrls && item.imageUrls.length > 0
+        ? item.imageUrls
+        : item.imageUrl
+        ? [item.imageUrl]
+        : []
+    );
     setGFiles([]);
     setGCompressInfo("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -373,6 +381,7 @@ export default function AdminDashboardClient({
     setGTitleBn("");
     setGEvent("");
     setGCaption("");
+    setGExistingUrls([]);
     setGFiles([]);
     setGCompressInfo("");
   };
@@ -383,16 +392,21 @@ export default function AdminDashboardClient({
       notify("err", "Please select 1 to 15 image files to upload.");
       return;
     }
+    if (editingGalleryId && gExistingUrls.length === 0 && gFiles.length === 0) {
+      notify("err", "Keep at least 1 photo or upload a new one.");
+      return;
+    }
     setGSubmitting(true);
     try {
       if (editingGalleryId) {
-        let uploadedUrls: string[] = [];
+        const uploadedUrls: string[] = [];
         if (gFiles.length > 0) {
           for (const f of gFiles) {
             const uploaded = await uploadFile(f, "gallery");
             uploadedUrls.push(uploaded.url);
           }
         }
+        const finalUrls = [...gExistingUrls, ...uploadedUrls];
         const res = await fetch(`/api/gallery/${editingGalleryId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -403,7 +417,7 @@ export default function AdminDashboardClient({
             year: Number(gYear) || new Date().getFullYear(),
             sport: gSport,
             caption: gCaption,
-            ...(uploadedUrls.length > 0 ? { imageUrls: uploadedUrls } : {}),
+            imageUrls: finalUrls,
           }),
         });
         if (!res.ok) throw new Error("Failed to update gallery entry.");
@@ -1294,6 +1308,45 @@ export default function AdminDashboardClient({
               onChange={(e) => setGCaption(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            {editingGalleryId && gExistingUrls.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t(
+                    `Current Photos (${gExistingUrls.length}) — click 🗑 to remove wrong photo`,
+                    `বর্তমান ছবি (${gExistingUrls.length}টি) — ভুল ছবি সরাতে 🗑 ক্লিক করুন`
+                  )}
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {gExistingUrls.map((url, idx) => (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
+                    >
+                      <Image
+                        src={url}
+                        alt={`Photo ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="120px"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGExistingUrls((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        aria-label="Remove photo from post"
+                        className="absolute top-1 right-1 p-1 rounded-full bg-[#BA1A1A] text-white hover:bg-red-700 shadow cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               {t(
@@ -2223,6 +2276,45 @@ export default function AdminDashboardClient({
               </label>
             </div>
 
+            {editingGalleryId && gExistingUrls.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t(
+                    `Current Photos (${gExistingUrls.length}) — click 🗑 to remove wrong photo`,
+                    `বর্তমান ছবি (${gExistingUrls.length}টি) — ভুল ছবি সরাতে 🗑 ক্লিক করুন`
+                  )}
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {gExistingUrls.map((url, idx) => (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
+                    >
+                      <Image
+                        src={url}
+                        alt={`Photo ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="120px"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGExistingUrls((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        aria-label="Remove photo from post"
+                        className="absolute top-1 right-1 p-1 rounded-full bg-[#BA1A1A] text-white hover:bg-red-700 shadow cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               Player Photo (optional, auto-compressed)
               <input
@@ -2407,6 +2499,45 @@ export default function AdminDashboardClient({
               onChange={(e) => setMemDesignationBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            {editingGalleryId && gExistingUrls.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t(
+                    `Current Photos (${gExistingUrls.length}) — click 🗑 to remove wrong photo`,
+                    `বর্তমান ছবি (${gExistingUrls.length}টি) — ভুল ছবি সরাতে 🗑 ক্লিক করুন`
+                  )}
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {gExistingUrls.map((url, idx) => (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
+                    >
+                      <Image
+                        src={url}
+                        alt={`Photo ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="120px"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGExistingUrls((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        aria-label="Remove photo from post"
+                        className="absolute top-1 right-1 p-1 rounded-full bg-[#BA1A1A] text-white hover:bg-red-700 shadow cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               Photo (optional, auto-compressed)
@@ -2654,6 +2785,45 @@ export default function AdminDashboardClient({
               onChange={(e) => setFieldPhotoCaption(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            {editingGalleryId && gExistingUrls.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t(
+                    `Current Photos (${gExistingUrls.length}) — click 🗑 to remove wrong photo`,
+                    `বর্তমান ছবি (${gExistingUrls.length}টি) — ভুল ছবি সরাতে 🗑 ক্লিক করুন`
+                  )}
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {gExistingUrls.map((url, idx) => (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
+                    >
+                      <Image
+                        src={url}
+                        alt={`Photo ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="120px"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGExistingUrls((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        aria-label="Remove photo from post"
+                        className="absolute top-1 right-1 p-1 rounded-full bg-[#BA1A1A] text-white hover:bg-red-700 shadow cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               {t(
