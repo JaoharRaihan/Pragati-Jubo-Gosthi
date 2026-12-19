@@ -340,13 +340,13 @@ export default function ClubMembersSection({
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                    <th className="py-3 px-4 w-16">{t("SL", "ক্র: নং")}</th>
-                    <th className="py-3 px-3 w-16">{t("Photo", "ছবি")}</th>
-                    <th className="py-3 px-4">{t("Designation", "পদবি")}</th>
-                    <th className="py-3 px-4">{t("Name", "নাম")}</th>
+                  <tr className="bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] text-[11px] sm:text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 px-2.5 sm:px-4 w-12 sm:w-16 whitespace-nowrap">{t("SL", "ক্র: নং")}</th>
+                    <th className="py-2.5 px-2 sm:px-3 w-12 sm:w-16 whitespace-nowrap">{t("Photo", "ছবি")}</th>
+                    <th className="py-2.5 px-2.5 sm:px-4">{t("Designation", "পদবি")}</th>
+                    <th className="py-2.5 px-2.5 sm:px-4">{t("Name", "নাম")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -356,11 +356,11 @@ export default function ClubMembersSection({
                       onClick={() => setSelectedMember(m)}
                       className="border-b border-[var(--border-subtle)]/70 hover:bg-[#7AC143]/10 transition-colors cursor-pointer"
                     >
-                      <td className="py-3 px-4 font-[family-name:var(--font-source-code-pro)] font-bold text-[#387200] dark:text-[#91DA59]">
+                      <td className="py-2.5 px-2.5 sm:px-4 font-[family-name:var(--font-source-code-pro)] font-bold text-[#387200] dark:text-[#91DA59] whitespace-nowrap">
                         {String(idx + 1).padStart(2, "0")}
                       </td>
-                      <td className="py-2.5 px-3">
-                        <div className="relative w-10 h-10 rounded-full overflow-hidden border border-[#7AC143]/60 bg-[#22272A]">
+                      <td className="py-2 px-2 sm:px-3">
+                        <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-[#7AC143]/60 bg-[#22272A]">
                           <Image
                             src={m.photoUrl}
                             alt={m.fullName}
@@ -370,10 +370,10 @@ export default function ClubMembersSection({
                           />
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
+                      <td className="py-2.5 px-2.5 sm:px-4 font-semibold text-[var(--text-primary)]">
                         {t(m.designation, m.designationBn || m.designation)}
                       </td>
-                      <td className="py-3 px-4 font-bold text-[var(--text-primary)]">
+                      <td className="py-2.5 px-2.5 sm:px-4 font-bold text-[var(--text-primary)]">
                         {t(m.fullName, m.fullNameBn || m.fullName)}
                       </td>
                     </tr>
@@ -421,13 +421,13 @@ export default function ClubMembersSection({
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
-                    <tr className="bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                      <th className="py-3 px-4 w-16">{t("SL", "ক্রমিক")}</th>
-                      <th className="py-3 px-3 w-16">{t("Photo", "ছবি")}</th>
-                      <th className="py-3 px-4">{t("Designation", "পদবি")}</th>
-                      <th className="py-3 px-4">{t("Name", "নাম")}</th>
+                    <tr className="bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] text-[11px] sm:text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="py-2.5 px-2.5 sm:px-4 w-12 sm:w-16 whitespace-nowrap">{t("SL", "ক্রমিক")}</th>
+                      <th className="py-2.5 px-2 sm:px-3 w-12 sm:w-16 whitespace-nowrap">{t("Photo", "ছবি")}</th>
+                      <th className="py-2.5 px-2.5 sm:px-4">{t("Designation", "পদবি")}</th>
+                      <th className="py-2.5 px-2.5 sm:px-4">{t("Name", "নাম")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -437,11 +437,11 @@ export default function ClubMembersSection({
                         onClick={() => setSelectedMember(m)}
                         className="border-b border-[var(--border-subtle)]/70 hover:bg-amber-400/10 transition-colors cursor-pointer"
                       >
-                        <td className="py-3 px-4 font-[family-name:var(--font-source-code-pro)] font-bold text-amber-600 dark:text-amber-400">
+                        <td className="py-2.5 px-2.5 sm:px-4 font-[family-name:var(--font-source-code-pro)] font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">
                           {String(idx + 1).padStart(2, "0")}
                         </td>
-                        <td className="py-2.5 px-3">
-                          <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/70 bg-[#22272A]">
+                        <td className="py-2 px-2 sm:px-3">
+                          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-amber-400/70 bg-[#22272A]">
                             <Image
                               src={m.photoUrl}
                               alt={m.fullName}
@@ -451,10 +451,10 @@ export default function ClubMembersSection({
                             />
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
+                        <td className="py-2.5 px-2.5 sm:px-4 font-semibold text-[var(--text-primary)]">
                           {t(m.designation, m.designationBn || m.designation)}
                         </td>
-                        <td className="py-3 px-4 font-bold text-[var(--text-primary)]">
+                        <td className="py-2.5 px-2.5 sm:px-4 font-bold text-[var(--text-primary)]">
                           {t(m.fullName, m.fullNameBn || m.fullName)}
                         </td>
                       </tr>

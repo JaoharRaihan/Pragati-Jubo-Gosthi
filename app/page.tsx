@@ -47,9 +47,9 @@ export default async function HomePage() {
         </div>
         <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/75 via-[#0F4803]/75 to-[#161F18]/78" />
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-          <div className="lg:col-span-7 flex flex-col gap-5">
-            <span className="inline-flex flex-wrap items-center justify-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-black/30 border border-[#7AC143]/50 text-[11px] sm:text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5">
+            <span className="inline-flex items-center justify-center gap-1.5 self-start px-3 py-1 rounded-full bg-black/30 border border-[#7AC143]/50 text-[10px] sm:text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
               <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
                 <Star className="w-3 h-3 fill-[#7AC143]" />
                 <Star className="w-3 h-3 fill-[#7AC143]" />
@@ -68,30 +68,30 @@ export default async function HomePage() {
               </span>
             </span>
 
-            <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-4xl sm:text-6xl leading-[1.02] tracking-tight">
+            <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-3xl sm:text-6xl leading-[1.04] tracking-tight">
               <T en="Pragati Jubo Gosthi" bn="প্রগতি যুব গোষ্ঠী" />
             </h1>
 
-            <p className="text-base sm:text-lg text-[#E4EAE5] max-w-xl leading-relaxed">
+            <p className="text-sm sm:text-lg text-[#E4EAE5] max-w-xl leading-relaxed">
               <T
                 en="Where every generation plays — check upcoming match deadlines, our squad players, and old club memories all in one place."
                 bn="যেখানে প্রতিটি প্রজন্ম খেলে — আসন্ন খেলার সময়সীমা, আমাদের খেলোয়াড়দের তালিকা এবং ক্লাবের পুরোনো স্মৃতি একসাথে দেখুন।"
               />
             </p>
 
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3 pt-1">
               <a
                 href="#matches"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors min-h-[44px]"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors min-h-[42px]"
               >
-                <Calendar className="w-4 h-4" />
+                <Calendar className="w-4 h-4 shrink-0" />
                 <T en="Match Deadlines" bn="খেলার সময়সীমা" />
               </a>
               <a
                 href="#players"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/25 hover:bg-white/20 transition-colors min-h-[44px]"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold bg-white/10 text-white border border-white/25 hover:bg-white/20 transition-colors min-h-[42px]"
               >
-                <Users className="w-4 h-4" />
+                <Users className="w-4 h-4 shrink-0" />
                 <T
                   en={`Squad (${players.length})`}
                   bn={`খেলোয়াড় (${players.length})`}
@@ -99,18 +99,18 @@ export default async function HomePage() {
               </a>
               <a
                 href="#members"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-white/15 text-white border border-[#7AC143]/60 hover:bg-[#7AC143] hover:text-[#183800] transition-colors min-h-[44px]"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-white border border-[#7AC143]/60 hover:bg-[#7AC143] hover:text-[#183800] transition-colors min-h-[42px]"
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="w-4 h-4 shrink-0" />
                 <T en="Become a Member" bn="সদস্য হোন" />
               </a>
               <a
                 href="https://www.facebook.com/profile.php?id=61597828701159"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-white/10 text-white border border-white/25 hover:bg-[#1877F2] hover:border-[#1877F2] transition-colors min-h-[44px]"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold bg-white/10 text-white border border-white/25 hover:bg-[#1877F2] hover:border-[#1877F2] transition-colors min-h-[42px]"
               >
-                <ExternalLink className="w-4 h-4" />
+                <ExternalLink className="w-4 h-4 shrink-0" />
                 <T en="Facebook Page" bn="ফেসবুক পেজ" />
               </a>
             </div>
@@ -169,7 +169,7 @@ export default async function HomePage() {
       {/* 1. Matches & Deadlines */}
       <section
         id="matches"
-        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-6"
+        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 flex flex-col gap-5 sm:gap-6"
       >
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
@@ -186,7 +186,7 @@ export default async function HomePage() {
       {/* 2. Club Players */}
       <section
         id="players"
-        className="border-t border-[var(--border-subtle)]/60 py-12 sm:py-16"
+        className="border-t border-[var(--border-subtle)]/60 py-8 sm:py-14"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
           <div>
@@ -209,7 +209,7 @@ export default async function HomePage() {
       {/* 3. President, Committee & Club Members (Separate from Players) */}
       <section
         id="members"
-        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16"
+        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14"
       >
         <ClubMembersSection members={members} seeMoreHref="/members" />
       </section>
@@ -217,7 +217,7 @@ export default async function HomePage() {
       {/* 4. Old Memories & Heritage */}
       <section
         id="gallery"
-        className="border-t border-[var(--border-subtle)]/60 py-12 sm:py-16"
+        className="border-t border-[var(--border-subtle)]/60 py-8 sm:py-14"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
           <div>
@@ -245,7 +245,7 @@ export default async function HomePage() {
       {/* 5. Free Online Coaching & Courses */}
       <section
         id="courses"
-        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 border-t border-[var(--border-subtle)]/60"
+        className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 border-t border-[var(--border-subtle)]/60"
       >
         <CoursesSection />
       </section>

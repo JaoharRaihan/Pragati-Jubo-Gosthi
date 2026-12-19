@@ -37,7 +37,7 @@ export default function GroundExplorer({
     : (active.photos || []).slice(0, INITIAL_PHOTO_LIMIT);
 
   return (
-    <section className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-6">
+    <section className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 flex flex-col gap-5 sm:gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">

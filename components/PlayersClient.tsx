@@ -88,7 +88,7 @@ export default function PlayersClient({
         <button
           type="button"
           onClick={() => setZoomSquad(true)}
-          className="pjg-card-glow group relative w-full h-56 sm:h-80 md:h-[430px] rounded-3xl overflow-hidden bg-[#0B1E08] border border-[#7AC143]/40 shadow-xl text-left cursor-pointer"
+          className="pjg-card-glow group relative w-full h-44 sm:h-72 md:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0B1E08] border border-[#7AC143]/40 shadow-xl text-left cursor-pointer"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -118,15 +118,15 @@ export default function PlayersClient({
       )}
 
       {/* Compact Filter Bar + Carousel Controls */}
-      <div className="flex flex-col gap-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
+      <div className="flex flex-col gap-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-3 sm:p-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {SPORTS.map((sport) => (
               <button
                 key={sport}
                 type="button"
                 onClick={() => setSportFilter(sport)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer min-h-[34px] ${
                   sportFilter === sport
                     ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
                     : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -174,17 +174,17 @@ export default function PlayersClient({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[var(--border-subtle)]">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
-              {t("Age Track:", "বয়স বিভাগ:")}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-[var(--border-subtle)]">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+              {t("Age:", "বয়স:")}
             </span>
             {AGE_TRACKS.map((track) => (
               <button
                 key={track}
                 type="button"
                 onClick={() => setAgeFilter(track)}
-                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                   ageFilter === track
                     ? "bg-[#7AC143] text-[#183800]"
                     : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -254,7 +254,7 @@ export default function PlayersClient({
                 <Link
                   key={player._id || `${player.name}-${player.jerseyNumber}`}
                   href={`/players/${getPlayerSlug(player.name, player._id)}`}
-                  className="group relative snap-start shrink-0 w-[260px] sm:w-[275px] h-[380px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#082901] via-[#135604] to-[#0B140C] border border-[#7AC143]/30 hover:border-[#ACF771] shadow-lg transition-all duration-300 flex flex-col justify-end"
+                  className="group relative snap-start shrink-0 w-[225px] sm:w-[275px] h-[335px] sm:h-[380px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#082901] via-[#135604] to-[#0B140C] border border-[#7AC143]/30 hover:border-[#ACF771] shadow-lg transition-all duration-300 flex flex-col justify-end"
                 >
                   {/* Radial Club Glow */}
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(122,193,67,0.35),transparent_65%)] pointer-events-none" />
