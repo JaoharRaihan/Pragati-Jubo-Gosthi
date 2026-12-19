@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   CheckCircle2,
   Crown,
+  Globe,
   ImagePlus,
   Lock,
   LogOut,
@@ -21,6 +22,8 @@ import type {
   AgeTrack,
   ClubField,
   ClubMember,
+  FacebookPost,
+  FacebookPostType,
   GalleryImage,
   Match,
   MemberTier,
@@ -51,6 +54,7 @@ interface AdminDashboardClientProps {
   initialGallery: GalleryImage[];
   initialMembers: ClubMember[];
   initialFields: ClubField[];
+  initialFacebookPosts: FacebookPost[];
 }
 
 export default function AdminDashboardClient({
@@ -60,6 +64,7 @@ export default function AdminDashboardClient({
   initialGallery,
   initialMembers,
   initialFields,
+  initialFacebookPosts,
 }: AdminDashboardClientProps) {
   const { t } = useLanguage();
   const [authed, setAuthed] = useState(initialAuthenticated);
@@ -68,7 +73,7 @@ export default function AdminDashboardClient({
   const [authLoading, setAuthLoading] = useState(false);
 
   const [tab, setTab] = useState<
-    "gallery" | "matches" | "players" | "members" | "fields"
+    "gallery" | "matches" | "players" | "members" | "fields" | "facebook"
   >("gallery");
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "err";
@@ -80,6 +85,16 @@ export default function AdminDashboardClient({
   const [gallery, setGallery] = useState<GalleryImage[]>(initialGallery);
   const [members, setMembers] = useState<ClubMember[]>(initialMembers);
   const [fields, setFields] = useState<ClubField[]>(initialFields);
+  const [facebookPosts, setFacebookPosts] =
+    useState<FacebookPost[]>(initialFacebookPosts);
+
+  // Featured Facebook post form state
+  const [fbUrl, setFbUrl] = useState("");
+  const [fbTitle, setFbTitle] = useState("");
+  const [fbTitleBn, setFbTitleBn] = useState("");
+  const [fbType, setFbType] = useState<FacebookPostType>("post");
+  const [fbDateLabel, setFbDateLabel] = useState("");
+  const [fbSaving, setFbSaving] = useState(false);
 
   // Field photo upload state
   const [selectedFieldId, setSelectedFieldId] = useState<string>(
@@ -774,6 +789,18 @@ export default function AdminDashboardClient({
         >
           <MapPin className="w-4 h-4" />
           {t(`Fields & Training (${fields.length})`, `মাঠ ও অনুশীলন (${fields.length})`)}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("facebook")}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer ${
+            tab === "facebook"
+              ? "bg-[#1877F2] text-white"
+              : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
+          }`}
+        >
+          <Globe className="w-4 h-4" />
+          {t(`Facebook Posts (${facebookPosts.length})`, `ফেসবুক পোস্ট (${facebookPosts.length})`)}
         </button>
       </div>
 
@@ -1708,6 +1735,216 @@ export default function AdminDashboardClient({
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: FACEBOOK POSTS & REELS */}
+      {tab === "facebook" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setStatusMsg(null);
+              setFbSaving(true);
+              try {
+                const res = await fetch("/api/facebook-posts", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    url: fbUrl,
+                    title: fbTitle,
+                    titleBn: fbTitleBn,
+                    type: fbType,
+                    dateLabel: fbDateLabel,
+                  }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                  setStatusMsg({
+                    type: "err",
+                    text: data.error || t("Failed to add Facebook post.", "ফেসবুক পোস্ট যোগ করা যায়নি।"),
+                  });
+                  return;
+                }
+                setFacebookPosts((prev) => [data.post, ...prev]);
+                setFbUrl("");
+                setFbTitle("");
+                setFbTitleBn("");
+                setFbDateLabel("");
+                setStatusMsg({
+                  type: "ok",
+                  text: t("Facebook post added to website!", "ফেসবুক পোস্ট ওয়েবসাইটে যোগ হয়েছে!"),
+                });
+              } catch {
+                setStatusMsg({
+                  type: "err",
+                  text: t("Network error while saving.", "সংরক্ষণে নেটওয়ার্ক সমস্যা হয়েছে।"),
+                });
+              } finally {
+                setFbSaving(false);
+              }
+            }}
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+          >
+            <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-2xl text-[var(--text-primary)]">
+              {t("Pin Facebook Post / Reel", "ফেসবুক পোস্ট / রিল যোগ করুন")}
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              {t(
+                "Paste any public Facebook post, photo, video, reel, or event link to feature it on the home page alongside the live Facebook feed.",
+                "যেকোনো পাবলিক ফেসবুক পোস্ট, ছবি, ভিডিও, রিল বা ইভেন্টের লিংক এখানে দিন — এটি হোমপেজের লাইভ ফিডের সাথে দেখাবে।"
+              )}
+            </p>
+
+            <div>
+              <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                {t("Facebook URL *", "ফেসবুক লিংক *")}
+              </label>
+              <input
+                type="url"
+                required
+                value={fbUrl}
+                onChange={(e) => setFbUrl(e.target.value)}
+                placeholder="https://www.facebook.com/..."
+                className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {t("Type", "ধরন")}
+                </label>
+                <select
+                  value={fbType}
+                  onChange={(e) => setFbType(e.target.value as FacebookPostType)}
+                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
+                >
+                  <option value="post">{t("Post", "পোস্ট")}</option>
+                  <option value="video">{t("Video", "ভিডিও")}</option>
+                  <option value="reel">{t("Reel", "রিল")}</option>
+                  <option value="photo">{t("Photo", "ছবি")}</option>
+                  <option value="event">{t("Event", "ইভেন্ট")}</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {t("Date (optional)", "তারিখ (ঐচ্ছিক)")}
+                </label>
+                <input
+                  type="text"
+                  value={fbDateLabel}
+                  onChange={(e) => setFbDateLabel(e.target.value)}
+                  placeholder="Dec 19, 2026"
+                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                {t("Title (English) *", "শিরোনাম (ইংরেজি) *")}
+              </label>
+              <input
+                type="text"
+                required
+                value={fbTitle}
+                onChange={(e) => setFbTitle(e.target.value)}
+                placeholder="e.g. Friday Friendly Match Highlights"
+                className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                {t("Title (Bangla)", "শিরোনাম (বাংলা)")}
+              </label>
+              <input
+                type="text"
+                value={fbTitleBn}
+                onChange={(e) => setFbTitleBn(e.target.value)}
+                placeholder="যেমন: শুক্রবার প্রীতি ম্যাচের হাইলাইটস"
+                className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={fbSaving}
+              className="mt-2 w-full py-3 rounded-xl font-bold text-sm bg-[#1877F2] text-white hover:bg-[#1464D0] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {fbSaving
+                ? t("Saving...", "সংরক্ষণ হচ্ছে...")
+                : t("Add Facebook Post", "ফেসবুক পোস্ট যোগ করুন")}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 flex flex-col gap-3">
+            <h3 className="font-bold text-lg text-[var(--text-primary)]">
+              {t(
+                `Featured Facebook Posts (${facebookPosts.length})`,
+                `নির্বাচিত ফেসবুক পোস্ট (${facebookPosts.length})`
+              )}
+            </h3>
+            {facebookPosts.length === 0 ? (
+              <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 text-sm text-[var(--text-muted)]">
+                {t(
+                  "No featured Facebook posts yet. The Live Facebook Page feed still appears automatically on the Home page!",
+                  "এখনো কোনো নির্দিষ্ট ফেসবুক পোস্ট যোগ করা হয়নি। তবে হোমপেজে লাইভ ফেসবুক পেজ ফিড স্বয়ংক্রিয়ভাবে দেখানো হচ্ছে!"
+                )}
+              </div>
+            ) : (
+              facebookPosts.map((post) => (
+                <div
+                  key={post._id || post.url}
+                  className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center justify-between gap-4"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                      <span className="px-2 py-0.5 rounded-full bg-[#1877F2]/15 text-[#1877F2] font-semibold uppercase">
+                        {post.type}
+                      </span>
+                      {post.dateLabel && <span>{post.dateLabel}</span>}
+                    </div>
+                    <p className="font-bold text-sm text-[var(--text-primary)] truncate mt-1">
+                      {post.title}
+                    </p>
+                    <a
+                      href={post.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-[#1877F2] hover:underline truncate block"
+                    >
+                      {post.url}
+                    </a>
+                  </div>
+                  {post._id && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await fetch(`/api/facebook-posts/${post._id}`, {
+                          method: "DELETE",
+                        });
+                        if (res.ok) {
+                          setFacebookPosts((prev) =>
+                            prev.filter((p) => p._id !== post._id)
+                          );
+                          setStatusMsg({
+                            type: "ok",
+                            text: t("Facebook post removed.", "ফেসবুক পোস্ট মুছে ফেলা হয়েছে।"),
+                          });
+                        }
+                      }}
+                      className="p-2 rounded-xl text-[#BA1A1A] hover:bg-[#BA1A1A]/10 transition-colors shrink-0 cursor-pointer"
+                      aria-label="Delete Facebook post"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}

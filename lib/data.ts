@@ -1,5 +1,12 @@
 import { ensureSeedData, getDb } from "./mongodb";
-import type { ClubField, ClubMember, GalleryImage, Match, Player } from "./types";
+import type {
+  ClubField,
+  ClubMember,
+  FacebookPost,
+  GalleryImage,
+  Match,
+  Player,
+} from "./types";
 
 const FALLBACK_NOW = new Date();
 const fallbackAddDays = (days: number, hours = 16) => {
@@ -331,5 +338,24 @@ export async function getFields(): Promise<ClubField[]> {
   } catch (err) {
     console.error("getFields fallback:", err);
     return FALLBACK_FIELDS;
+  }
+}
+
+export async function getFacebookPosts(): Promise<FacebookPost[]> {
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const docs = await db
+      .collection("facebook_posts")
+      .find({})
+      .sort({ createdAt: -1 })
+      .toArray();
+    return docs.map((d) => ({
+      ...(d as unknown as FacebookPost),
+      _id: d._id.toString(),
+    }));
+  } catch (err) {
+    console.error("getFacebookPosts fallback:", err);
+    return [];
   }
 }

@@ -144,3 +144,15 @@ export interface ClubField {
   photos: FieldPhoto[];
   createdAt: string;
 }
+
+export type FacebookPostType = "post" | "video" | "reel" | "photo" | "event";
+
+export interface FacebookPost {
+  _id?: string;
+  url: string;
+  title: string;
+  titleBn?: string;
+  type: FacebookPostType;
+  dateLabel?: string;
+  createdAt: string;
+}
