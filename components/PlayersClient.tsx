@@ -8,8 +8,10 @@ import {
   ChevronRight,
   Search,
   UserCheck,
+  X,
+  ZoomIn,
 } from "lucide-react";
-import type { Player } from "@/lib/types";
+import type { Player, SquadBanner } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
 import { useLanguage } from "./LanguageProvider";
 import { translateFilter } from "@/lib/translateLabel";
@@ -35,14 +37,17 @@ const AGE_TRACKS = [
 export default function PlayersClient({
   players,
   seeMoreHref,
+  squadBanner,
 }: {
   players: Player[];
   seeMoreHref?: string;
+  squadBanner?: SquadBanner;
 }) {
   const { lang, t } = useLanguage();
   const [sportFilter, setSportFilter] = useState("All");
   const [ageFilter, setAgeFilter] = useState("All Ages");
   const [search, setSearch] = useState("");
+  const [zoomSquad, setZoomSquad] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const filtered = useMemo(() => {
@@ -70,6 +75,43 @@ export default function PlayersClient({
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Full Squad Group Banner */}
+      {squadBanner?.imageUrl && (
+        <button
+          type="button"
+          onClick={() => setZoomSquad(true)}
+          className="pjg-card-glow group relative w-full h-56 sm:h-80 rounded-3xl overflow-hidden bg-[#0B3502] border border-[#7AC143]/40 shadow-xl text-left cursor-pointer"
+        >
+          <Image
+            src={squadBanner.imageUrl}
+            alt={squadBanner.caption || "Pragati Jubo Gosthi Full Squad"}
+            fill
+            className="object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+            sizes="(max-width: 768px) 100vw, 1152px"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+          <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/65 text-white border border-white/15">
+            <ZoomIn className="w-3.5 h-3.5 text-[#ACF771]" />
+            {t("View Full Photo", "বড় করে দেখুন")}
+          </span>
+          <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3 flex-wrap">
+            <div>
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7AC143] text-[#183800] mb-1">
+                {t("Full Club Squad", "পূর্ণ ক্লাব স্কোয়াড")}
+              </span>
+              <p className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-xl sm:text-3xl text-white">
+                {t(
+                  squadBanner.caption || "Pragati Jubo Gosthi • Official Club Squad",
+                  squadBanner.captionBn ||
+                    squadBanner.caption ||
+                    "প্রগতি যুব গোষ্ঠী • অফিসিয়াল ক্লাব স্কোয়াড"
+                )}
+              </p>
+            </div>
+          </div>
+        </button>
+      )}
+
       {/* Compact Filter Bar + Carousel Controls */}
       <div className="flex flex-col gap-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -302,6 +344,47 @@ export default function PlayersClient({
               </Link>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Full Squad Zoom Lightbox */}
+      {zoomSquad && squadBanner?.imageUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setZoomSquad(false)}
+        >
+          <div
+            className="relative w-full max-w-5xl flex flex-col gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between text-white">
+              <p className="font-bold text-base sm:text-lg">
+                {t(
+                  squadBanner.caption || "Pragati Jubo Gosthi • Official Club Squad",
+                  squadBanner.captionBn ||
+                    squadBanner.caption ||
+                    "প্রগতি যুব গোষ্ঠী • অফিসিয়াল ক্লাব স্কোয়াড"
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => setZoomSquad(false)}
+                aria-label="Close squad photo"
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="relative w-full h-[65vh] sm:h-[75vh] rounded-2xl overflow-hidden bg-black border border-white/15">
+              <Image
+                src={squadBanner.imageUrl}
+                alt={squadBanner.caption || "Full Club Squad"}
+                fill
+                className="object-contain"
+                sizes="100vw"
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>

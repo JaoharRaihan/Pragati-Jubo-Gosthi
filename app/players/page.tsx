@@ -1,10 +1,13 @@
-import { getPlayers } from "@/lib/data";
+import { getPlayers, getSquadBanner } from "@/lib/data";
 import PlayersClient from "@/components/PlayersClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PlayersPage() {
-  const players = await getPlayers();
+  const [players, squadBanner] = await Promise.all([
+    getPlayers(),
+    getSquadBanner(),
+  ]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col gap-8">
@@ -22,7 +25,7 @@ export default async function PlayersPage() {
         </p>
       </div>
 
-      <PlayersClient players={players} />
+      <PlayersClient players={players} squadBanner={squadBanner} />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   getGalleryImages,
   getMatches,
   getPlayers,
+  getSquadBanner,
 } from "@/lib/data";
 import CountdownTimer from "@/components/CountdownTimer";
 import MatchesClient from "@/components/MatchesClient";
@@ -24,13 +25,15 @@ import T from "@/components/T";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [players, matches, gallery, members, fields] = await Promise.all([
-    getPlayers(),
-    getMatches(),
-    getGalleryImages(),
-    getApprovedMembers(),
-    getFields(),
-  ]);
+  const [players, matches, gallery, members, fields, squadBanner] =
+    await Promise.all([
+      getPlayers(),
+      getMatches(),
+      getGalleryImages(),
+      getApprovedMembers(),
+      getFields(),
+      getSquadBanner(),
+    ]);
 
   const upcomingMatches = matches.filter((m) => m.status === "upcoming");
   const nextMatch = upcomingMatches[0];
@@ -195,7 +198,11 @@ export default async function HomePage() {
             </h2>
           </div>
 
-          <PlayersClient players={players} seeMoreHref="/players" />
+          <PlayersClient
+            players={players}
+            squadBanner={squadBanner}
+            seeMoreHref="/players"
+          />
         </div>
       </section>
 

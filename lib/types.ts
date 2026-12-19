@@ -159,3 +159,10 @@ export interface FacebookPost {
   dateLabel?: string;
   createdAt: string;
 }
+
+export interface SquadBanner {
+  imageUrl: string;
+  caption?: string;
+  captionBn?: string;
+  updatedAt?: string;
+}

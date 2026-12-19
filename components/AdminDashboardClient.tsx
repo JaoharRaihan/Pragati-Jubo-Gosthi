@@ -30,6 +30,7 @@ import type {
   MemberTier,
   Player,
   SportCategory,
+  SquadBanner,
 } from "@/lib/types";
 
 const SPORTS: SportCategory[] = [
@@ -99,6 +100,7 @@ interface AdminDashboardClientProps {
   initialMembers: ClubMember[];
   initialFields: ClubField[];
   initialFacebookPosts: FacebookPost[];
+  initialSquadBanner?: SquadBanner;
 }
 
 export default function AdminDashboardClient({
@@ -109,6 +111,7 @@ export default function AdminDashboardClient({
   initialMembers,
   initialFields,
   initialFacebookPosts,
+  initialSquadBanner,
 }: AdminDashboardClientProps) {
   const { t } = useLanguage();
   const [authed, setAuthed] = useState(initialAuthenticated);
@@ -119,6 +122,24 @@ export default function AdminDashboardClient({
   const [tab, setTab] = useState<
     "gallery" | "matches" | "players" | "members" | "fields" | "facebook"
   >("gallery");
+
+  // Full Squad Banner state
+  const [squadBanner, setSquadBanner] = useState<SquadBanner>(
+    initialSquadBanner || {
+      imageUrl: "/images/hero-club-squad.jpg",
+      caption: "Pragati Jubo Gosthi • Official Club Squad",
+      captionBn: "প্রগতি যুব গোষ্ঠী • অফিসিয়াল ক্লাব স্কোয়াড",
+    }
+  );
+  const [squadCaption, setSquadCaption] = useState(
+    initialSquadBanner?.caption || "Pragati Jubo Gosthi • Official Club Squad"
+  );
+  const [squadCaptionBn, setSquadCaptionBn] = useState(
+    initialSquadBanner?.captionBn || "প্রগতি যুব গোষ্ঠী • অফিসিয়াল ক্লাব স্কোয়াড"
+  );
+  const [squadFile, setSquadFile] = useState<File | null>(null);
+  const [squadCompressInfo, setSquadCompressInfo] = useState("");
+  const [squadSaving, setSquadSaving] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1543,7 +1564,127 @@ export default function AdminDashboardClient({
 
       {/* TAB 3: PLAYERS */}
       {tab === "players" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="flex flex-col gap-8">
+          {/* Full Squad Group Photo Upload Card */}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setSquadSaving(true);
+              try {
+                let imageUrl = squadBanner.imageUrl;
+                if (squadFile) {
+                  const uploaded = await uploadFile(squadFile, "players");
+                  imageUrl = uploaded.url;
+                }
+                const res = await fetch("/api/squad-banner", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    imageUrl,
+                    caption: squadCaption,
+                    captionBn: squadCaptionBn,
+                  }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                  throw new Error(data.error || "Failed to save squad photo.");
+                }
+                setSquadBanner(data.banner);
+                setSquadFile(null);
+                setSquadCompressInfo("");
+                notify("ok", t("Full Squad photo updated!", "পূর্ণ স্কোয়াড ছবি আপডেট হয়েছে!"));
+              } catch (err) {
+                notify(
+                  "err",
+                  err instanceof Error ? err.message : "Failed to save squad photo."
+                );
+              } finally {
+                setSquadSaving(false);
+              }
+            }}
+            className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center"
+          >
+            <div className="lg:col-span-4 relative h-40 sm:h-44 rounded-2xl overflow-hidden bg-[#0B3502] border border-[#7AC143]/40">
+              <Image
+                src={squadBanner.imageUrl}
+                alt="Full Club Squad"
+                fill
+                className="object-cover"
+                sizes="400px"
+              />
+            </div>
+            <div className="lg:col-span-8 flex flex-col gap-3">
+              <div>
+                <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-lg text-[var(--text-primary)]">
+                  {t(
+                    "Full Club Squad Photo (Shown above Our Players)",
+                    "পূর্ণ ক্লাব স্কোয়াডের ছবি (খেলোয়াড়দের উপরে দেখাবে)"
+                  )}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t(
+                    "Upload 1 wide group photo of the full squad.",
+                    "পুরো দলের ১টি গ্রুপ ছবি আপলোড করুন।"
+                  )}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={squadCaption}
+                  onChange={(e) => setSquadCaption(e.target.value)}
+                  placeholder="Caption (English)"
+                  className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+                <input
+                  type="text"
+                  value={squadCaptionBn}
+                  onChange={(e) => setSquadCaptionBn(e.target.value)}
+                  placeholder="ক্যাপশন (বাংলা)"
+                  className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0] || null;
+                    if (!f) {
+                      setSquadFile(null);
+                      setSquadCompressInfo("");
+                      return;
+                    }
+                    const res = await compressImageFile(f, {
+                      maxDimension: 1400,
+                      quality: 0.82,
+                    });
+                    setSquadFile(res.file);
+                    setSquadCompressInfo(
+                      `${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+                    );
+                  }}
+                  className="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
+                />
+                {squadCompressInfo && (
+                  <span className="text-xs font-semibold text-[#135604] dark:text-[#91DA59]">
+                    {squadCompressInfo}
+                  </span>
+                )}
+                <button
+                  type="submit"
+                  disabled={squadSaving}
+                  className="ml-auto px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 cursor-pointer"
+                >
+                  {squadSaving
+                    ? t("Saving...", "সংরক্ষণ হচ্ছে...")
+                    : t("Save Squad Photo", "স্কোয়াড ছবি সংরক্ষণ করুন")}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handlePlayerSubmit}
             className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
@@ -1837,6 +1978,7 @@ export default function AdminDashboardClient({
                 )}
               </div>
             ))}
+          </div>
           </div>
         </div>
       )}

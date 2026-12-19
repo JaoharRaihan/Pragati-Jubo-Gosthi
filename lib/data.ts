@@ -8,6 +8,7 @@ import type {
   GalleryImage,
   Match,
   Player,
+  SquadBanner,
 } from "./types";
 
 const FALLBACK_NOW = new Date();
@@ -429,5 +430,30 @@ export async function getFacebookPosts(): Promise<FacebookPost[]> {
   } catch (err) {
     console.error("getFacebookPosts fallback:", err);
     return [];
+  }
+}
+
+export async function getSquadBanner(): Promise<SquadBanner> {
+  const fallback: SquadBanner = {
+    imageUrl: "/images/hero-club-squad.jpg",
+    caption: "Pragati Jubo Gosthi • Official Club Squad",
+    captionBn: "প্রগতি যুব গোষ্ঠী • অফিসিয়াল ক্লাব স্কোয়াড",
+  };
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const doc = await db
+      .collection("site_settings")
+      .findOne({ key: "squad_banner" });
+    if (!doc || !doc.imageUrl) return fallback;
+    return {
+      imageUrl: String(doc.imageUrl),
+      caption: doc.caption ? String(doc.caption) : fallback.caption,
+      captionBn: doc.captionBn ? String(doc.captionBn) : fallback.captionBn,
+      updatedAt: doc.updatedAt ? String(doc.updatedAt) : undefined,
+    };
+  } catch (err) {
+    console.error("getSquadBanner fallback:", err);
+    return fallback;
   }
 }
