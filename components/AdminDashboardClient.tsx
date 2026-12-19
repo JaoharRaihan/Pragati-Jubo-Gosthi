@@ -11,6 +11,7 @@ import {
   Lock,
   LogOut,
   MapPin,
+  Pencil,
   Trash2,
   Trophy,
   UserPlus,
@@ -110,6 +111,7 @@ export default function AdminDashboardClient({
   const [fbType, setFbType] = useState<FacebookPostType>("post");
   const [fbDateLabel, setFbDateLabel] = useState("");
   const [fbSaving, setFbSaving] = useState(false);
+  const [editingFbId, setEditingFbId] = useState<string | null>(null);
 
   // Field photo upload state
   const [selectedFieldId, setSelectedFieldId] = useState<string>(
@@ -132,6 +134,7 @@ export default function AdminDashboardClient({
   const [memFile, setMemFile] = useState<File | null>(null);
   const [memCompressInfo, setMemCompressInfo] = useState("");
   const [memSubmitting, setMemSubmitting] = useState(false);
+  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
 
   // Gallery upload state
   const [gTitle, setGTitle] = useState("");
@@ -143,6 +146,7 @@ export default function AdminDashboardClient({
   const [gFiles, setGFiles] = useState<File[]>([]);
   const [gCompressInfo, setGCompressInfo] = useState<string>("");
   const [gSubmitting, setGSubmitting] = useState(false);
+  const [editingGalleryId, setEditingGalleryId] = useState<string | null>(null);
 
   // Match form state
   const [mTitle, setMTitle] = useState("");
@@ -155,6 +159,7 @@ export default function AdminDashboardClient({
   const [mDeadline, setMDeadline] = useState("");
   const [mNotes, setMNotes] = useState("");
   const [mSubmitting, setMSubmitting] = useState(false);
+  const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
 
   // Complete match inline state
   const [completingId, setCompletingId] = useState<string | null>(null);
@@ -176,6 +181,7 @@ export default function AdminDashboardClient({
   const [pFile, setPFile] = useState<File | null>(null);
   const [pCompressInfo, setPCompressInfo] = useState<string>("");
   const [pSubmitting, setPSubmitting] = useState(false);
+  const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
 
   const notify = (type: "ok" | "err", text: string) => {
     setStatusMsg({ type, text });
@@ -275,14 +281,68 @@ export default function AdminDashboardClient({
     );
   };
 
+  const startEditGallery = (item: GalleryImage) => {
+    setEditingGalleryId(item._id || null);
+    setGTitle(item.title || "");
+    setGTitleBn(item.titleBn || "");
+    setGEvent(item.event || "");
+    setGYear(String(item.year || new Date().getFullYear()));
+    setGSport(item.sport || "Cricket");
+    setGCaption(item.caption || "");
+    setGFiles([]);
+    setGCompressInfo("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEditGallery = () => {
+    setEditingGalleryId(null);
+    setGTitle("");
+    setGTitleBn("");
+    setGEvent("");
+    setGCaption("");
+    setGFiles([]);
+    setGCompressInfo("");
+  };
+
   const handleGallerySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (gFiles.length === 0) {
-      notify("err", "Please select 1 to 5 image files to upload.");
+    if (!editingGalleryId && gFiles.length === 0) {
+      notify("err", "Please select 1 to 15 image files to upload.");
       return;
     }
     setGSubmitting(true);
     try {
+      if (editingGalleryId) {
+        let imageUrl: string | undefined;
+        if (gFiles.length > 0) {
+          const uploaded = await uploadFile(gFiles[0], "gallery");
+          imageUrl = uploaded.url;
+        }
+        const res = await fetch(`/api/gallery/${editingGalleryId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: gTitle,
+            titleBn: gTitleBn,
+            event: gEvent || "Club Archive",
+            year: Number(gYear) || new Date().getFullYear(),
+            sport: gSport,
+            caption: gCaption,
+            ...(imageUrl ? { imageUrl } : {}),
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to update gallery entry.");
+        const data = await res.json();
+        setGallery((prev) =>
+          prev.map((item) =>
+            item._id === editingGalleryId ? data.image : item
+          )
+        );
+        cancelEditGallery();
+        notify("ok", "Gallery item updated!");
+        return;
+      }
+
       const created: GalleryImage[] = [];
       for (let i = 0; i < gFiles.length; i++) {
         const uploaded = await uploadFile(gFiles[i], "gallery");
@@ -335,10 +395,74 @@ export default function AdminDashboardClient({
     }
   };
 
+  const toLocalDateTimeInput = (iso?: string) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+      d.getHours()
+    )}:${pad(d.getMinutes())}`;
+  };
+
+  const startEditMatch = (m: Match) => {
+    setEditingMatchId(m._id || null);
+    setMTitle(m.title || "");
+    setMTitleBn(m.titleBn || "");
+    setMSport(m.sport || "Cricket");
+    setMOpponent(m.opponent || "");
+    setMOpponentBn(m.opponentBn || "");
+    setMVenue(m.venue || "Bauria Golam Khalek Academy Field");
+    setMDate(toLocalDateTimeInput(m.matchDate));
+    setMDeadline(toLocalDateTimeInput(m.deadlineDate));
+    setMNotes(m.notes || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEditMatch = () => {
+    setEditingMatchId(null);
+    setMTitle("");
+    setMTitleBn("");
+    setMOpponent("");
+    setMOpponentBn("");
+    setMDate("");
+    setMDeadline("");
+    setMNotes("");
+  };
+
   const handleMatchSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMSubmitting(true);
     try {
+      if (editingMatchId) {
+        const res = await fetch(`/api/matches/${editingMatchId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: mTitle,
+            titleBn: mTitleBn,
+            sport: mSport,
+            opponent: mOpponent,
+            opponentBn: mOpponentBn,
+            venue: mVenue,
+            matchDate: mDate,
+            deadlineDate: mDeadline,
+            notes: mNotes,
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || "Failed to update match.");
+        }
+        const data = await res.json();
+        setMatches((prev) =>
+          prev.map((m) => (m._id === editingMatchId ? data.match || m : m))
+        );
+        cancelEditMatch();
+        notify("ok", "Match updated!");
+        return;
+      }
+
       const res = await fetch("/api/matches", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -413,15 +537,82 @@ export default function AdminDashboardClient({
     }
   };
 
+  const startEditPlayer = (p: Player) => {
+    setEditingPlayerId(p._id || null);
+    setPName(p.name || "");
+    setPNameBn(p.nameBn || "");
+    setPJersey(String(p.jerseyNumber ?? ""));
+    setPSport(p.sport || "Cricket");
+    setPRole(p.role || "");
+    setPRoleBn(p.roleBn || "");
+    setPAgeTrack(p.ageTrack || "Adults (20–49)");
+    setPIsCaptain(Boolean(p.isCaptain));
+    setPMatches(String(p.matchesPlayed ?? 0));
+    setPHighlights(p.highlights || "");
+    setPBio(p.bio || "");
+    setPFile(null);
+    setPCompressInfo("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEditPlayer = () => {
+    setEditingPlayerId(null);
+    setPName("");
+    setPNameBn("");
+    setPJersey("");
+    setPRole("");
+    setPRoleBn("");
+    setPMatches("0");
+    setPHighlights("");
+    setPBio("");
+    setPFile(null);
+    setPCompressInfo("");
+    setPIsCaptain(false);
+  };
+
   const handlePlayerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setPSubmitting(true);
     try {
-      let photoUrl = "/images/gallery/image_2.png";
+      let uploadedUrl: string | undefined;
       if (pFile) {
         const uploaded = await uploadFile(pFile, "players");
-        photoUrl = uploaded.url;
+        uploadedUrl = uploaded.url;
       }
+
+      if (editingPlayerId) {
+        const res = await fetch(`/api/players/${editingPlayerId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: pName,
+            nameBn: pNameBn,
+            jerseyNumber: Number(pJersey) || 0,
+            sport: pSport,
+            role: pRole,
+            roleBn: pRoleBn,
+            ageTrack: pAgeTrack,
+            isCaptain: pIsCaptain,
+            matchesPlayed: Number(pMatches) || 0,
+            highlights: pHighlights,
+            bio: pBio,
+            ...(uploadedUrl ? { photoUrl: uploadedUrl } : {}),
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || "Failed to update player.");
+        }
+        const data = await res.json();
+        setPlayers((prev) =>
+          prev.map((p) => (p._id === editingPlayerId ? data.player || p : p))
+        );
+        cancelEditPlayer();
+        notify("ok", "Player updated!");
+        return;
+      }
+
+      const photoUrl = uploadedUrl || "/images/gallery/image_2.png";
 
       const res = await fetch("/api/players", {
         method: "POST",
@@ -491,15 +682,70 @@ export default function AdminDashboardClient({
     );
   };
 
+  const startEditMember = (m: ClubMember) => {
+    setEditingMemberId(m._id || null);
+    setMemName(m.fullName || "");
+    setMemNameBn(m.fullNameBn || "");
+    setMemTier(m.tier || "committee");
+    setMemDesignation(m.designation || "");
+    setMemDesignationBn(m.designationBn || "");
+    setMemType(m.membershipType || "Lifetime Member (আজীবন সদস্য)");
+    setMemFile(null);
+    setMemCompressInfo("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEditMember = () => {
+    setEditingMemberId(null);
+    setMemName("");
+    setMemNameBn("");
+    setMemDesignation("");
+    setMemDesignationBn("");
+    setMemFile(null);
+    setMemCompressInfo("");
+  };
+
   const handleMemberSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMemSubmitting(true);
     try {
-      let photoUrl = "/images/gallery/image_5.png";
+      let uploadedUrl: string | undefined;
       if (memFile) {
         const uploaded = await uploadFile(memFile, "members");
-        photoUrl = uploaded.url;
+        uploadedUrl = uploaded.url;
       }
+
+      if (editingMemberId) {
+        const res = await fetch(`/api/members/${editingMemberId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName: memName,
+            fullNameBn: memNameBn,
+            tier: memTier,
+            designation:
+              memDesignation ||
+              (memTier === "president"
+                ? "President"
+                : memTier === "committee"
+                ? "Committee Member"
+                : memType),
+            designationBn: memDesignationBn,
+            membershipType: memType,
+            ...(uploadedUrl ? { photoUrl: uploadedUrl } : {}),
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to update member.");
+        const data = await res.json();
+        setMembers((prev) =>
+          prev.map((m) => (m._id === editingMemberId ? data.member || m : m))
+        );
+        cancelEditMember();
+        notify("ok", "Member updated!");
+        return;
+      }
+
+      const photoUrl = uploadedUrl || "/images/gallery/image_5.png";
       const res = await fetch("/api/members", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -907,7 +1153,7 @@ export default function AdminDashboardClient({
                 type="file"
                 accept="image/*"
                 multiple
-                required
+                required={!editingGalleryId}
                 onChange={(e) => handleSelectGalleryFiles(e.target.files)}
                 className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
               />
@@ -918,18 +1164,31 @@ export default function AdminDashboardClient({
               )}
             </label>
 
-            <button
-              type="submit"
-              disabled={gSubmitting}
-              className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
-            >
-              {gSubmitting
-                ? t("Uploading...", "আপলোড হচ্ছে...")
-                : t(
-                    `Upload & Publish (${gFiles.length || 1})`,
-                    `ছবি আপলোড ও প্রকাশ করুন (${gFiles.length || 1})`
-                  )}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={gSubmitting}
+                className="flex-1 py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 cursor-pointer"
+              >
+                {gSubmitting
+                  ? t("Saving...", "সংরক্ষণ হচ্ছে...")
+                  : editingGalleryId
+                  ? t("Save Changes", "পরিবর্তন সংরক্ষণ করুন")
+                  : t(
+                      `Upload & Publish (${gFiles.length || 1})`,
+                      `ছবি আপলোড ও প্রকাশ করুন (${gFiles.length || 1})`
+                    )}
+              </button>
+              {editingGalleryId && (
+                <button
+                  type="button"
+                  onClick={cancelEditGallery}
+                  className="px-4 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)] cursor-pointer"
+                >
+                  {t("Cancel", "বাতিল")}
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 self-start">
@@ -957,14 +1216,26 @@ export default function AdminDashboardClient({
                     </h3>
                   </div>
                   {item._id && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteGallery(item._id!)}
-                      aria-label="Delete photo"
-                      className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6]"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => startEditGallery(item)}
+                        aria-label="Edit photo"
+                        title={t("Edit", "এডিট")}
+                        className="p-2 rounded-lg text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteGallery(item._id!)}
+                        aria-label="Delete photo"
+                        title={t("Delete", "মুছুন")}
+                        className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -1089,13 +1360,28 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
-            <button
-              type="submit"
-              disabled={mSubmitting}
-              className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
-            >
-              {mSubmitting ? "Posting..." : "Post Match Schedule"}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={mSubmitting}
+                className="flex-1 py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 cursor-pointer"
+              >
+                {mSubmitting
+                  ? t("Saving...", "সংরক্ষণ হচ্ছে...")
+                  : editingMatchId
+                  ? t("Save Changes", "পরিবর্তন সংরক্ষণ করুন")
+                  : t("Post Match Schedule", "খেলার সূচি পোস্ট করুন")}
+              </button>
+              {editingMatchId && (
+                <button
+                  type="button"
+                  onClick={cancelEditMatch}
+                  className="px-4 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)] cursor-pointer"
+                >
+                  {t("Cancel", "বাতিল")}
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="lg:col-span-7 flex flex-col gap-4">
@@ -1133,9 +1419,19 @@ export default function AdminDashboardClient({
                     {m._id && (
                       <button
                         type="button"
+                        onClick={() => startEditMatch(m)}
+                        title={t("Edit match", "এডিট করুন")}
+                        className="p-2 rounded-lg text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    )}
+                    {m._id && (
+                      <button
+                        type="button"
                         onClick={() => handleDeleteMatch(m._id!)}
                         title="Delete match"
-                        className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6]"
+                        className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1326,13 +1622,28 @@ export default function AdminDashboardClient({
               )}
             </label>
 
-            <button
-              type="submit"
-              disabled={pSubmitting}
-              className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
-            >
-              {pSubmitting ? "Saving..." : "Add Player to Squad"}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={pSubmitting}
+                className="flex-1 py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 cursor-pointer"
+              >
+                {pSubmitting
+                  ? t("Saving...", "সংরক্ষণ হচ্ছে...")
+                  : editingPlayerId
+                  ? t("Save Changes", "পরিবর্তন সংরক্ষণ করুন")
+                  : t("Add Player to Squad", "খেলোয়াড় যোগ করুন")}
+              </button>
+              {editingPlayerId && (
+                <button
+                  type="button"
+                  onClick={cancelEditPlayer}
+                  className="px-4 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)] cursor-pointer"
+                >
+                  {t("Cancel", "বাতিল")}
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 self-start">
@@ -1361,14 +1672,25 @@ export default function AdminDashboardClient({
                   </div>
                 </div>
                 {p._id && (
-                  <button
-                    type="button"
-                    onClick={() => handleDeletePlayer(p._id!)}
-                    aria-label="Delete player"
-                    className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6]"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => startEditPlayer(p)}
+                      aria-label="Edit player"
+                      title={t("Edit player", "খেলোয়াড় এডিট")}
+                      className="p-2 rounded-lg text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePlayer(p._id!)}
+                      aria-label="Delete player"
+                      className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6] cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 )}
               </div>
             ))}
@@ -1479,13 +1801,28 @@ export default function AdminDashboardClient({
               )}
             </label>
 
-            <button
-              type="submit"
-              disabled={memSubmitting}
-              className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
-            >
-              {memSubmitting ? "Saving..." : "Add to Club Directory"}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={memSubmitting}
+                className="flex-1 py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60 cursor-pointer"
+              >
+                {memSubmitting
+                  ? t("Saving...", "সংরক্ষণ হচ্ছে...")
+                  : editingMemberId
+                  ? t("Save Changes", "পরিবর্তন সংরক্ষণ করুন")
+                  : t("Add to Club Directory", "ক্লাব ডিরেক্টরিতে যোগ করুন")}
+              </button>
+              {editingMemberId && (
+                <button
+                  type="button"
+                  onClick={cancelEditMember}
+                  className="px-4 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)] cursor-pointer"
+                >
+                  {t("Cancel", "বাতিল")}
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="lg:col-span-7 flex flex-col gap-4">
@@ -1530,14 +1867,25 @@ export default function AdminDashboardClient({
                   </div>
 
                   {m._id && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteMember(m._id!)}
-                      aria-label="Delete member"
-                      className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6]"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => startEditMember(m)}
+                        aria-label="Edit member"
+                        title={t("Edit member", "সদস্য এডিট")}
+                        className="p-2 rounded-lg text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMember(m._id!)}
+                        aria-label="Delete member"
+                        className="p-2 rounded-lg text-[#BA1A1A] hover:bg-[#FFDAD6] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
 
@@ -1763,34 +2111,50 @@ export default function AdminDashboardClient({
               setStatusMsg(null);
               setFbSaving(true);
               try {
-                const res = await fetch("/api/facebook-posts", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    url: fbUrl,
-                    title: fbTitle,
-                    titleBn: fbTitleBn,
-                    type: fbType,
-                    dateLabel: fbDateLabel,
-                  }),
-                });
+                const res = await fetch(
+                  editingFbId
+                    ? `/api/facebook-posts/${editingFbId}`
+                    : "/api/facebook-posts",
+                  {
+                    method: editingFbId ? "PATCH" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      url: fbUrl,
+                      title: fbTitle,
+                      titleBn: fbTitleBn,
+                      type: fbType,
+                      dateLabel: fbDateLabel,
+                    }),
+                  }
+                );
                 const data = await res.json();
                 if (!res.ok) {
                   setStatusMsg({
                     type: "err",
-                    text: data.error || t("Failed to add Facebook post.", "ফেসবুক পোস্ট যোগ করা যায়নি।"),
+                    text: data.error || t("Failed to save Facebook post.", "ফেসবুক পোস্ট সংরক্ষণ করা যায়নি।"),
                   });
                   return;
                 }
-                setFacebookPosts((prev) => [data.post, ...prev]);
+                if (editingFbId) {
+                  setFacebookPosts((prev) =>
+                    prev.map((p) => (p._id === editingFbId ? data.post : p))
+                  );
+                  setEditingFbId(null);
+                  setStatusMsg({
+                    type: "ok",
+                    text: t("Facebook post updated!", "ফেসবুক পোস্ট আপডেট হয়েছে!"),
+                  });
+                } else {
+                  setFacebookPosts((prev) => [data.post, ...prev]);
+                  setStatusMsg({
+                    type: "ok",
+                    text: t("Facebook post added to website!", "ফেসবুক পোস্ট ওয়েবসাইটে যোগ হয়েছে!"),
+                  });
+                }
                 setFbUrl("");
                 setFbTitle("");
                 setFbTitleBn("");
                 setFbDateLabel("");
-                setStatusMsg({
-                  type: "ok",
-                  text: t("Facebook post added to website!", "ফেসবুক পোস্ট ওয়েবসাইটে যোগ হয়েছে!"),
-                });
               } catch {
                 setStatusMsg({
                   type: "err",
@@ -1884,15 +2248,34 @@ export default function AdminDashboardClient({
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={fbSaving}
-              className="mt-2 w-full py-3 rounded-xl font-bold text-sm bg-[#1877F2] text-white hover:bg-[#1464D0] disabled:opacity-60 transition-colors cursor-pointer"
-            >
-              {fbSaving
-                ? t("Saving...", "সংরক্ষণ হচ্ছে...")
-                : t("Add Facebook Post", "ফেসবুক পোস্ট যোগ করুন")}
-            </button>
+            <div className="mt-2 flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={fbSaving}
+                className="flex-1 py-3 rounded-xl font-bold text-sm bg-[#1877F2] text-white hover:bg-[#1464D0] disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                {fbSaving
+                  ? t("Saving...", "সংরক্ষণ হচ্ছে...")
+                  : editingFbId
+                  ? t("Save Changes", "পরিবর্তন সংরক্ষণ করুন")
+                  : t("Add Facebook Post", "ফেসবুক পোস্ট যোগ করুন")}
+              </button>
+              {editingFbId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingFbId(null);
+                    setFbUrl("");
+                    setFbTitle("");
+                    setFbTitleBn("");
+                    setFbDateLabel("");
+                  }}
+                  className="px-4 py-3 rounded-xl font-bold text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)] cursor-pointer"
+                >
+                  {t("Cancel", "বাতিল")}
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="lg:col-span-7 flex flex-col gap-3">
@@ -1935,27 +2318,45 @@ export default function AdminDashboardClient({
                     </a>
                   </div>
                   {post._id && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const res = await fetch(`/api/facebook-posts/${post._id}`, {
-                          method: "DELETE",
-                        });
-                        if (res.ok) {
-                          setFacebookPosts((prev) =>
-                            prev.filter((p) => p._id !== post._id)
-                          );
-                          setStatusMsg({
-                            type: "ok",
-                            text: t("Facebook post removed.", "ফেসবুক পোস্ট মুছে ফেলা হয়েছে।"),
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingFbId(post._id || null);
+                          setFbUrl(post.url || "");
+                          setFbTitle(post.title || "");
+                          setFbTitleBn(post.titleBn || "");
+                          setFbType(post.type || "post");
+                          setFbDateLabel(post.dateLabel || "");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="p-2 rounded-xl text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] transition-colors cursor-pointer"
+                        aria-label="Edit Facebook post"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await fetch(`/api/facebook-posts/${post._id}`, {
+                            method: "DELETE",
                           });
-                        }
-                      }}
-                      className="p-2 rounded-xl text-[#BA1A1A] hover:bg-[#BA1A1A]/10 transition-colors shrink-0 cursor-pointer"
-                      aria-label="Delete Facebook post"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                          if (res.ok) {
+                            setFacebookPosts((prev) =>
+                              prev.filter((p) => p._id !== post._id)
+                            );
+                            setStatusMsg({
+                              type: "ok",
+                              text: t("Facebook post removed.", "ফেসবুক পোস্ট মুছে ফেলা হয়েছে।"),
+                            });
+                          }
+                        }}
+                        className="p-2 rounded-xl text-[#BA1A1A] hover:bg-[#BA1A1A]/10 transition-colors cursor-pointer"
+                        aria-label="Delete Facebook post"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
               ))

@@ -22,9 +22,12 @@ export async function PATCH(
     const updateFields: Record<string, unknown> = {};
     const allowed = [
       "title",
+      "titleBn",
       "sport",
       "opponent",
+      "opponentBn",
       "venue",
+      "venueBn",
       "matchDate",
       "deadlineDate",
       "status",
@@ -39,11 +42,18 @@ export async function PATCH(
     }
 
     const db = await getDb();
-    await db
+    const updated = await db
       .collection("matches")
-      .updateOne({ _id: new ObjectId(id) }, { $set: updateFields });
+      .findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $set: updateFields },
+        { returnDocument: "after" }
+      );
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true,
+      match: updated ? { ...updated, _id: updated._id.toString() } : null,
+    });
   } catch (err) {
     console.error("PATCH /api/matches/[id] error:", err);
     return NextResponse.json(

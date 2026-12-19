@@ -22,13 +22,17 @@ export async function PATCH(
     const updateFields: Record<string, unknown> = {};
     const allowed = [
       "name",
+      "nameBn",
       "jerseyNumber",
       "sport",
       "role",
+      "roleBn",
       "ageTrack",
       "isCaptain",
       "matchesPlayed",
+      "joinedYear",
       "highlights",
+      "highlightsBn",
       "bio",
       "photoUrl",
     ];
@@ -39,11 +43,18 @@ export async function PATCH(
     }
 
     const db = await getDb();
-    await db
+    const updated = await db
       .collection("players")
-      .updateOne({ _id: new ObjectId(id) }, { $set: updateFields });
+      .findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $set: updateFields },
+        { returnDocument: "after" }
+      );
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true,
+      player: updated ? { ...updated, _id: updated._id.toString() } : null,
+    });
   } catch (err) {
     console.error("PATCH /api/players/[id] error:", err);
     return NextResponse.json(

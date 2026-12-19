@@ -23,10 +23,14 @@ export async function PATCH(
     const allowed = [
       "serialNo",
       "fullName",
+      "fullNameBn",
       "membershipType",
       "feeAmount",
       "tier",
       "designation",
+      "designationBn",
+      "joinedYear",
+      "mobileNumber",
       "status",
       "photoUrl",
     ];
@@ -37,11 +41,18 @@ export async function PATCH(
     }
 
     const db = await getDb();
-    await db
+    const updated = await db
       .collection("members")
-      .updateOne({ _id: new ObjectId(id) }, { $set: updateFields });
+      .findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $set: updateFields },
+        { returnDocument: "after" }
+      );
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true,
+      member: updated ? { ...updated, _id: updated._id.toString() } : null,
+    });
   } catch (err) {
     console.error("PATCH /api/members/[id] error:", err);
     return NextResponse.json(
