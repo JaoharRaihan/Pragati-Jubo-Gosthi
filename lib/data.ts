@@ -344,6 +344,34 @@ const FALLBACK_FIELDS: ClubField[] = [
     ],
     createdAt: FALLBACK_NOW.toISOString(),
   },
+  {
+    _id: "seed-f3",
+    name: "Pragati Jubo Gosthi Club Room",
+    nameBn: "প্রগতি যুব গোষ্ঠী ক্লাব রুম",
+    tag: "Club Room • Clubhouse",
+    tagBn: "ক্লাব রুম • ক্লাবহাউস",
+    location: "Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattogram",
+    locationBn: "মৌলভী বাজার, কুচিয়ামোড়া, বাউরিয়া, সন্দ্বীপ, চট্টগ্রাম",
+    mapUrl: "https://share.google/46P8P0aVz0vy5kHEM",
+    sports: "Trophy Showcase, Indoor Games & Committee Meetings",
+    sportsBn: "ট্রফি প্রদর্শনী, ইনডোর গেমস ও কমিটি মিটিং",
+    schedule: "04:00 PM – 10:00 PM Daily",
+    scheduleBn: "প্রতিদিন বিকাল ৪:০০ – রাত ১০:০০",
+    ageTracks: "All Club Members, Players & Committee",
+    ageTracksBn: "সকল ক্লাব সদস্য, খেলোয়াড় ও কমিটি",
+    highlights:
+      "Our official club room in Bauria — home to our trophy cabinet, indoor games, squad briefings, and community gatherings.",
+    highlightsBn:
+      "বাউরিয়ায় অবস্থিত আমাদের অফিসিয়াল ক্লাব রুম — ট্রফি সংগ্রহশালা, ইনডোর গেমস, স্কোয়াড মিটিং এবং সামাজিক আড্ডার কেন্দ্র।",
+    photos: [
+      {
+        url: "/images/hero-club-squad.jpg",
+        caption: "Pragati Jubo Gosthi Club Room & Members",
+        uploadedAt: FALLBACK_NOW.toISOString(),
+      },
+    ],
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
 ];
 
 export async function getFields(): Promise<ClubField[]> {

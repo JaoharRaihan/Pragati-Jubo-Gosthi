@@ -33,18 +33,21 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
             {t(
-              "Our Two Club Fields • Sandwip, Chattogram",
-              "আমাদের দুটি মাঠ • সন্দ্বীপ, চট্টগ্রাম"
+              "Our Fields & Club Room • Sandwip, Chattogram",
+              "আমাদের মাঠ ও ক্লাব রুম • সন্দ্বীপ, চট্টগ্রাম"
             )}
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-            {t("Club Grounds & Training Fields", "ক্লাবের মাঠ ও অনুশীলন ক্ষেত্র")}
+            {t(
+              "Club Grounds, Fields & Club Room",
+              "ক্লাবের মাঠ, অনুশীলন ক্ষেত্র ও ক্লাব রুম"
+            )}
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-md">
           {t(
-            "Select a field to view location, map directions, daily training hours, and ground photos.",
-            "অবস্থান, ম্যাপ নির্দেশনা, প্রতিদিনের অনুশীলনের সময় এবং মাঠের ছবি দেখতে একটি মাঠ নির্বাচন করুন।"
+            "Select a field or our club room to view location, map directions, daily hours, and photos.",
+            "অবস্থান, ম্যাপ নির্দেশনা, সময়সূচি এবং ছবি দেখতে একটি মাঠ বা ক্লাব রুম নির্বাচন করুন।"
           )}
         </p>
       </div>

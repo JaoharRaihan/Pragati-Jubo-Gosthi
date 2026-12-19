@@ -396,6 +396,7 @@ async function runSeedOnce(): Promise<void> {
   for (const fieldTag of [
     "Field 01 • Academy Ground",
     "Field 02 • College Ground",
+    "Club Room • Clubhouse",
   ]) {
     const dupes = await fieldsCol
       .find({ tag: fieldTag })
@@ -405,6 +406,39 @@ async function runSeedOnce(): Promise<void> {
       const idsToDelete = dupes.slice(1).map((d) => d._id);
       await fieldsCol.deleteMany({ _id: { $in: idsToDelete } });
     }
+  }
+
+  const clubRoomExists = await fieldsCol.findOne({
+    tag: "Club Room • Clubhouse",
+  });
+  if (!clubRoomExists) {
+    await fieldsCol.insertOne({
+      name: "Pragati Jubo Gosthi Club Room",
+      nameBn: "প্রগতি যুব গোষ্ঠী ক্লাব রুম",
+      tag: "Club Room • Clubhouse",
+      tagBn: "ক্লাব রুম • ক্লাবহাউস",
+      location: "Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattogram",
+      locationBn: "মৌলভী বাজার, কুচিয়ামোড়া, বাউরিয়া, সন্দ্বীপ, চট্টগ্রাম",
+      mapUrl: "https://share.google/46P8P0aVz0vy5kHEM",
+      sports: "Trophy Showcase, Indoor Games & Committee Meetings",
+      sportsBn: "ট্রফি প্রদর্শনী, ইনডোর গেমস ও কমিটি মিটিং",
+      schedule: "04:00 PM – 10:00 PM Daily",
+      scheduleBn: "প্রতিদিন বিকাল ৪:০০ – রাত ১০:০০",
+      ageTracks: "All Club Members, Players & Committee",
+      ageTracksBn: "সকল ক্লাব সদস্য, খেলোয়াড় ও কমিটি",
+      highlights:
+        "Our official club room in Bauria — home to our trophy cabinet, indoor games, squad briefings, and community gatherings.",
+      highlightsBn:
+        "বাউরিয়ায় অবস্থিত আমাদের অফিসিয়াল ক্লাব রুম — ট্রফি সংগ্রহশালা, ইনডোর গেমস, স্কোয়াড মিটিং এবং সামাজিক আড্ডার কেন্দ্র।",
+      photos: [
+        {
+          url: "/images/hero-club-squad.jpg",
+          caption: "Pragati Jubo Gosthi Club Room & Members",
+          uploadedAt: now.toISOString(),
+        },
+      ],
+      createdAt: new Date(now.getTime() + 1000).toISOString(),
+    });
   }
 
   if (fieldCount === 0) {
