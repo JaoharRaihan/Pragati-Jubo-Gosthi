@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Clock, ExternalLink, MapPin, Users, X, ZoomIn } from "lucide-react";
+import Link from "next/link";
+import { Clock, ExternalLink, ImagePlus, MapPin, Users, X, ZoomIn } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import type { ClubField } from "@/lib/types";
 
@@ -169,12 +170,21 @@ export default function GroundExplorer({ fields }: { fields: ClubField[] }) {
             {/* Uploaded Field & Training Images */}
             {active.photos && active.photos.length > 0 && (
               <div className="pt-2 flex flex-col gap-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A8F08E]">
-                  {t(
-                    `Field & Training Photos (${active.photos.length})`,
-                    `মাঠ ও অনুশীলনের ছবি (${active.photos.length})`
-                  )}
-                </p>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A8F08E]">
+                    {t(
+                      `Field & Training Photos (${active.photos.length})`,
+                      `মাঠ ও অনুশীলনের ছবি (${active.photos.length})`
+                    )}
+                  </p>
+                  <Link
+                    href="/admin?tab=fields"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-[#7AC143] hover:text-[#183800] text-[#ACF771] border border-white/15 transition-colors"
+                  >
+                    <ImagePlus className="w-3.5 h-3.5" />
+                    {t("Add More Images", "আরও ছবি যোগ করুন")}
+                  </Link>
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {visiblePhotos.map((photo, i) => (
                     <button

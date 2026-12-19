@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   CalendarPlus,
@@ -75,6 +75,21 @@ export default function AdminDashboardClient({
   const [tab, setTab] = useState<
     "gallery" | "matches" | "players" | "members" | "fields" | "facebook"
   >("gallery");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tParam = params.get("tab");
+    if (
+      tParam === "gallery" ||
+      tParam === "matches" ||
+      tParam === "players" ||
+      tParam === "members" ||
+      tParam === "fields" ||
+      tParam === "facebook"
+    ) {
+      setTab(tParam);
+    }
+  }, []);
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "err";
     text: string;
@@ -230,7 +245,7 @@ export default function AdminDashboardClient({
       setGCompressInfo("");
       return;
     }
-    const picked = Array.from(fileList).slice(0, 5);
+    const picked = Array.from(fileList).slice(0, 15);
     const results = await Promise.all(
       picked.map((f) =>
         compressImageFile(f, { maxDimension: 1280, quality: 0.78 })
@@ -557,7 +572,7 @@ export default function AdminDashboardClient({
       setFieldCompressInfo("");
       return;
     }
-    const picked = Array.from(fileList).slice(0, 5);
+    const picked = Array.from(fileList).slice(0, 15);
     const results = await Promise.all(
       picked.map((f) =>
         compressImageFile(f, { maxDimension: 1280, quality: 0.78 })
@@ -575,7 +590,7 @@ export default function AdminDashboardClient({
     e.preventDefault();
     const targetId = selectedFieldId || fields[0]?._id;
     if (!targetId || fieldPhotoFiles.length === 0) {
-      notify("err", "Select a field and 1 to 5 image files.");
+      notify("err", "Select a field and 1 to 15 image files.");
       return;
     }
     setFieldUploading(true);
