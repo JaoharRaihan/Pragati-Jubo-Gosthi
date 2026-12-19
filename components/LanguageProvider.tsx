@@ -11,13 +11,13 @@ interface LanguageContextValue {
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
-  lang: "bn",
+  lang: "en",
   toggleLang: () => {},
-  t: (_en, bn) => bn,
+  t: (en, _bn) => en,
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("bn");
+  const [lang, setLang] = useState<Lang>("en");
 
   useEffect(() => {
     try {

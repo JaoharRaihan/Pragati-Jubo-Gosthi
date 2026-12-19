@@ -7,6 +7,14 @@ import { ChevronLeft, ChevronRight, Clock, ExternalLink, ImagePlus, MapPin, User
 import { useLanguage } from "./LanguageProvider";
 import type { ClubField } from "@/lib/types";
 
+function fieldDisplayRank(f: ClubField): number {
+  const label = `${f.tag || ""} ${f.name || ""}`.toLowerCase();
+  if (label.includes("club room") || label.includes("clubhouse")) return 0;
+  if (label.includes("field 01") || label.includes("golam khalek")) return 1;
+  if (label.includes("field 02") || label.includes("mustafizur")) return 2;
+  return 3;
+}
+
 export default function GroundExplorer({
   fields,
   seeMoreHref,
@@ -17,18 +25,22 @@ export default function GroundExplorer({
   showAllDefault?: boolean;
 }) {
   const { t } = useLanguage();
+  const orderedFields = [...fields].sort(
+    (a, b) => fieldDisplayRank(a) - fieldDisplayRank(b)
+  );
   const [activeId, setActiveId] = useState<string>(
-    fields[0]?._id || fields[0]?.name || ""
+    orderedFields[0]?._id || orderedFields[0]?.name || ""
   );
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const [showAllPhotos, setShowAllPhotos] = useState(showAllDefault);
 
   const INITIAL_PHOTO_LIMIT = 3;
 
-  if (!fields.length) return null;
+  if (!orderedFields.length) return null;
 
   const active =
-    fields.find((f) => (f._id || f.name) === activeId) || fields[0];
+    orderedFields.find((f) => (f._id || f.name) === activeId) ||
+    orderedFields[0];
   const visiblePhotos = showAllPhotos
     ? active.photos
     : (active.photos || []).slice(0, INITIAL_PHOTO_LIMIT);
@@ -61,7 +73,7 @@ export default function GroundExplorer({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Field Selector */}
         <div className="lg:col-span-5 flex flex-col gap-3">
-          {fields.map((field) => {
+          {orderedFields.map((field) => {
             const key = field._id || field.name;
             const isActive = key === (active._id || active.name);
             return (

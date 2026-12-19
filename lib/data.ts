@@ -577,6 +577,14 @@ const FALLBACK_FIELDS: ClubField[] = [
   },
 ];
 
+function fieldDisplayRank(f: ClubField): number {
+  const label = `${f.tag || ""} ${f.name || ""}`.toLowerCase();
+  if (label.includes("club room") || label.includes("clubhouse")) return 0;
+  if (label.includes("field 01") || label.includes("golam khalek")) return 1;
+  if (label.includes("field 02") || label.includes("mustafizur")) return 2;
+  return 3;
+}
+
 export async function getFields(): Promise<ClubField[]> {
   try {
     await ensureSeedData();
@@ -586,13 +594,16 @@ export async function getFields(): Promise<ClubField[]> {
       .find({})
       .sort({ createdAt: 1 })
       .toArray();
-    return docs.map((d) => ({
+    const mapped = docs.map((d) => ({
       ...(d as unknown as ClubField),
       _id: d._id.toString(),
     }));
+    return mapped.sort((a, b) => fieldDisplayRank(a) - fieldDisplayRank(b));
   } catch (err) {
     console.error("getFields fallback:", err);
-    return FALLBACK_FIELDS;
+    return [...FALLBACK_FIELDS].sort(
+      (a, b) => fieldDisplayRank(a) - fieldDisplayRank(b)
+    );
   }
 }
 
