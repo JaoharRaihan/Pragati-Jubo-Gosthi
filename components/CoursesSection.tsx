@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, ExternalLink, PlayCircle } from "lucide-react";
+import Link from "next/link";
+import { Award, BookOpen, ExternalLink, PlayCircle } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 
 interface CourseItem {
@@ -760,24 +761,254 @@ const COURSES: CourseItem[] = [
   },
 ];
 
-export default function CoursesSection() {
+interface OlympicSportItem {
+  id: string;
+  category: "track" | "combat" | "racket" | "strength";
+  title: string;
+  titleBn: string;
+  equipment: string;
+  equipmentBn: string;
+  desc: string;
+  descBn: string;
+  youtubeUrl: string;
+  olympicsUrl: string;
+}
+
+const OLYMPIC_SPORTS: OlympicSportItem[] = [
+  {
+    id: "oly-1",
+    category: "track",
+    title: "100m & 400m Sprinting",
+    titleBn: "১০০ ও ৪০০ মিটার স্প্রিন্ট দৌড়",
+    equipment: "Field Only",
+    equipmentBn: "শুধু মাঠ",
+    desc: "Learn sprint start blocks, running form, and speed drills right on our academy field.",
+    descBn: "আমাদের একাডেমি মাঠেই স্প্রিন্ট স্টার্ট, দৌড়ের ভঙ্গি ও গতির অনুশীলন শিখুন।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=olympic+100m+sprint+technique+training+for+beginners",
+    olympicsUrl: "https://olympics.com/en/sports/athletics/",
+  },
+  {
+    id: "oly-2",
+    category: "track",
+    title: "Long Jump & High Jump",
+    titleBn: "লং জাম্প ও হাই জাম্প",
+    equipment: "Field & Sand Pit",
+    equipmentBn: "মাঠ ও বালুর পিট",
+    desc: "Approach run-up, takeoff footwork, and safe landing techniques for youth athletes.",
+    descBn: "রান-আপ, টেকঅফ ও নিরাপদ ল্যান্ডিং কৌশল শিখে নিন সহজ ভিডিও থেকে।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=long+jump+and+high+jump+technique+tutorial+beginners",
+    olympicsUrl: "https://olympics.com/en/sports/athletics/",
+  },
+  {
+    id: "oly-3",
+    category: "track",
+    title: "Javelin & Shot Put",
+    titleBn: "বর্শা নিক্ষেপ ও শট পুট",
+    equipment: "Minimal Gear",
+    equipmentBn: "স্বল্প সরঞ্জাম",
+    desc: "Throwing grip, shoulder rotation, and power transfer rules for field throwing events.",
+    descBn: "বর্শা ও গোলক নিক্ষেপের সঠিক গ্রিপ, নিয়ম ও কৌশল শিখুন।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=javelin+throw+and+shot+put+rules+technique+beginners",
+    olympicsUrl: "https://olympics.com/en/sports/athletics/",
+  },
+  {
+    id: "oly-4",
+    category: "track",
+    title: "Distance Running & Relay",
+    titleBn: "দূরপাল্লার দৌড় ও রিলে",
+    equipment: "Field Only",
+    equipmentBn: "শুধু মাঠ",
+    desc: "Stamina building, breathing rhythm, and 4x100m baton passing for team events.",
+    descBn: "দম বাড়ানো, শ্বাস-প্রশ্বাসের ছন্দ ও ৪×১০০ মিটার ব্যাটন পাসের নিয়ম।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=4x100m+relay+baton+pass+and+running+stamina+drills",
+    olympicsUrl: "https://olympics.com/en/sports/athletics/",
+  },
+  {
+    id: "oly-5",
+    category: "combat",
+    title: "Olympic Boxing",
+    titleBn: "অলিম্পিক বক্সিং",
+    equipment: "Gloves / Shadow",
+    equipmentBn: "গ্লাভস / শ্যাডো",
+    desc: "Amateur boxing scoring rules, footwork, guard, jab-cross, and shadowboxing at home.",
+    descBn: "বক্সিংয়ের নিয়ম, ফুটওয়ার্ক, গার্ড ও ঘরে বসে শ্যাডো-বক্সিং অনুশীলন।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=olympic+boxing+rules+and+beginner+footwork+training",
+    olympicsUrl: "https://olympics.com/en/sports/boxing/",
+  },
+  {
+    id: "oly-6",
+    category: "combat",
+    title: "Freestyle Wrestling",
+    titleBn: "ফ্রিস্টাইল কুস্তি (রেসলিং)",
+    equipment: "Mat / Grass",
+    equipmentBn: "ম্যাট / ঘাসের মাঠ",
+    desc: "Olympic wrestling stances, takedown defense, and scoring points explained clearly.",
+    descBn: "অলিম্পিক কুস্তির নিয়ম, পয়েন্ট হিসাব ও প্রাথমিক কৌশল শিখুন।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=olympic+freestyle+wrestling+rules+and+basics",
+    olympicsUrl: "https://olympics.com/en/sports/wrestling/",
+  },
+  {
+    id: "oly-7",
+    category: "combat",
+    title: "Taekwondo",
+    titleBn: "তায়কোয়ান্দো",
+    equipment: "No Gear Needed",
+    equipmentBn: "সরঞ্জাম ছাড়াই শুরু",
+    desc: "Flexibility, high kicks, Olympic sparring scoring, and discipline for kids & youth.",
+    descBn: "শিশু ও যুবদের জন্য নমনীয়তা, কিক টেকনিক ও তায়কোয়ান্দোর নিয়ম।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=taekwondo+olympic+rules+and+basic+kicks+tutorial",
+    olympicsUrl: "https://olympics.com/en/sports/taekwondo/",
+  },
+  {
+    id: "oly-8",
+    category: "combat",
+    title: "Judo",
+    titleBn: "জুডো",
+    equipment: "Mat / Club",
+    equipmentBn: "ম্যাট / ক্লাব",
+    desc: "Balance, safe falling (ukemi), throws, and respect-centered martial arts training.",
+    descBn: "ভারসাম্য, নিরাপদে পড়া (উকেমি) ও জুডোর মৌলিক থ্রো শিখুন।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=olympic+judo+rules+and+beginner+techniques",
+    olympicsUrl: "https://olympics.com/en/sports/judo/",
+  },
+  {
+    id: "oly-9",
+    category: "racket",
+    title: "Table Tennis",
+    titleBn: "টেবিল টেনিস",
+    equipment: "Club Room Table",
+    equipmentBn: "ক্লাব রুম টেবিল",
+    desc: "Grip, spin serves, forehand loops, and official 11-point match rules.",
+    descBn: "গ্রিপ, স্পিন সার্ভ, ফোরহ্যান্ড শট ও ১১-পয়েন্ট ম্যাচের নিয়ম জানুন।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=table+tennis+rules+and+beginner+training+drills",
+    olympicsUrl: "https://olympics.com/en/sports/table-tennis/",
+  },
+  {
+    id: "oly-10",
+    category: "racket",
+    title: "Badminton (Olympic)",
+    titleBn: "ব্যাডমিন্টন (অলিম্পিক)",
+    equipment: "Racket & Net",
+    equipmentBn: "র‍্যাকেট ও নেট",
+    desc: "21-point rally scoring, court footwork, smash, and net drop techniques.",
+    descBn: "২১-পয়েন্ট স্কোরিং, কোর্ট ফুটওয়ার্ক, স্ম্যাশ ও নেট ড্রপ কৌশল।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=badminton+footwork+and+smash+tutorial+beginners",
+    olympicsUrl: "https://olympics.com/en/sports/badminton/",
+  },
+  {
+    id: "oly-11",
+    category: "racket",
+    title: "Volleyball",
+    titleBn: "ভলিবল",
+    equipment: "Ball & Net",
+    equipmentBn: "বল ও নেট",
+    desc: "Passing, setting, spiking, rotation rules, and 6-a-side team tactics.",
+    descBn: "পাসিং, সেটিং, স্পাইকিং ও রোটেশনের সম্পূর্ণ নিয়ম শিখুন।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=volleyball+rules+and+passing+setting+spiking+tutorial",
+    olympicsUrl: "https://olympics.com/en/sports/volleyball/",
+  },
+  {
+    id: "oly-12",
+    category: "racket",
+    title: "Basketball 3x3",
+    titleBn: "বাস্কেটবল (৩×৩)",
+    equipment: "1 Hoop & Ball",
+    equipmentBn: "১টি হুপ ও বল",
+    desc: "Fast-paced Olympic 3x3 half-court basketball rules, dribbling, and shooting form.",
+    descBn: "কম জায়গায় খেলা যায় এমন অলিম্পিক ৩×৩ বাস্কেটবলের নিয়ম ও ড্রিবলিং।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=3x3+basketball+olympic+rules+and+shooting+drills",
+    olympicsUrl: "https://olympics.com/en/sports/3x3-basketball/",
+  },
+  {
+    id: "oly-13",
+    category: "strength",
+    title: "Archery",
+    titleBn: "আর্চারি (তীরন্দাজি)",
+    equipment: "Bow & Target",
+    equipmentBn: "ধনুক ও টার্গেট",
+    desc: "Bangladesh's proud Olympic sport — stance, aim, breathing, and 70m recurve rules.",
+    descBn: "বাংলাদেশের অন্যতম সম্ভাবনাময় খেলা — নিশানা, শ্বাস নিয়ন্ত্রণ ও নিয়ম।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=archery+olympic+rules+and+beginner+form+tutorial",
+    olympicsUrl: "https://olympics.com/en/sports/archery/",
+  },
+  {
+    id: "oly-14",
+    category: "strength",
+    title: "Weightlifting",
+    titleBn: "ভারোত্তোলন (ওয়েটলিফটিং)",
+    equipment: "Stick / Barbell",
+    equipmentBn: "বারবেল / স্টিক",
+    desc: "Snatch & Clean and Jerk technique fundamentals starting safely with light weight.",
+    descBn: "স্ন্যাচ ও ক্লিন-অ্যান্ড-জার্কের নিরাপদ প্রাথমিক কৌশল ও নিয়ম।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=olympic+weightlifting+snatch+clean+and+jerk+beginners",
+    olympicsUrl: "https://olympics.com/en/sports/weightlifting/",
+  },
+  {
+    id: "oly-15",
+    category: "strength",
+    title: "Swimming",
+    titleBn: "সাঁতার (সুইমিং)",
+    equipment: "Pond / Pool",
+    equipmentBn: "পুকুর / পুল",
+    desc: "Freestyle, breaststroke, breathing, and competitive racing turns for Sandwip youth.",
+    descBn: "ফ্রিস্টাইল, ব্রেস্টস্ট্রোক, শ্বাস নেওয়া ও প্রতিযোগিতামূলক সাঁতারের কৌশল।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=olympic+swimming+freestyle+technique+tutorial",
+    olympicsUrl: "https://olympics.com/en/sports/swimming/",
+  },
+  {
+    id: "oly-16",
+    category: "strength",
+    title: "Road & Track Cycling",
+    titleBn: "সাইক্লিং",
+    equipment: "Bicycle",
+    equipmentBn: "সাইকেল",
+    desc: "Cadence, endurance training, drafting, and Olympic cycling event formats.",
+    descBn: "দম বাড়ানো, পেডালিং ছন্দ ও অলিম্পিক সাইক্লিং ইভেন্টের পরিচিতি।",
+    youtubeUrl: "https://www.youtube.com/results?search_query=olympic+cycling+training+and+events+explained",
+    olympicsUrl: "https://olympics.com/en/sports/cycling-road/",
+  },
+];
+
+export default function CoursesSection({
+  seeMoreHref,
+  showAllDefault = false,
+}: {
+  seeMoreHref?: string;
+  showAllDefault?: boolean;
+}) {
   const { t } = useLanguage();
-  const [kindTab, setKindTab] = useState<"course" | "video">("video");
+  const [kindTab, setKindTab] = useState<"video" | "course" | "olympics">("video");
   const [sportTab, setSportTab] = useState<"football" | "cricket">("football");
-  const [showAll, setShowAll] = useState(false);
+  const [olympicCat, setOlympicCat] = useState<
+    "all" | "track" | "combat" | "racket" | "strength"
+  >("all");
+  const [showAll, setShowAll] = useState(showAllDefault);
 
   const INITIAL_LIMIT = 3;
-  const filtered = COURSES.filter(
+  const filteredCourses = COURSES.filter(
     (c) => c.kind === kindTab && c.sport === sportTab
   );
-  const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
+  const filteredOlympics = OLYMPIC_SPORTS.filter(
+    (o) => olympicCat === "all" || o.category === olympicCat
+  );
+
+  const activeListLength =
+    kindTab === "olympics" ? filteredOlympics.length : filteredCourses.length;
+  const visibleCourses = showAll
+    ? filteredCourses
+    : filteredCourses.slice(0, INITIAL_LIMIT);
+  const visibleOlympics = showAll
+    ? filteredOlympics
+    : filteredOlympics.slice(0, INITIAL_LIMIT);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] inline-flex items-center gap-1.5">
-            {kindTab === "course" ? (
+            {kindTab === "olympics" ? (
+              <Award className="w-3.5 h-3.5" />
+            ) : kindTab === "course" ? (
               <BookOpen className="w-3.5 h-3.5" />
             ) : (
               <PlayCircle className="w-3.5 h-3.5" />
@@ -785,7 +1016,10 @@ export default function CoursesSection() {
             {t("Free Player Learning", "খেলোয়াড়দের জন্য ফ্রি শিক্ষা")}
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
-            {t("Online Courses & Video Lessons", "অনলাইন কোর্স ও ভিডিও লেসন")}
+            {t(
+              "Online Courses, Videos & Olympic Sports",
+              "অনলাইন কোর্স, ভিডিও ও অলিম্পিক ক্রীড়া"
+            )}
           </h2>
         </div>
 
@@ -795,9 +1029,9 @@ export default function CoursesSection() {
               type="button"
               onClick={() => {
                 setKindTab("video");
-                setShowAll(false);
+                setShowAll(showAllDefault);
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 kindTab === "video"
                   ? "bg-[#22272A] text-white"
                   : "text-[var(--text-muted)]"
@@ -809,9 +1043,9 @@ export default function CoursesSection() {
               type="button"
               onClick={() => {
                 setKindTab("course");
-                setShowAll(false);
+                setShowAll(showAllDefault);
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 kindTab === "course"
                   ? "bg-[#22272A] text-white"
                   : "text-[var(--text-muted)]"
@@ -819,90 +1053,192 @@ export default function CoursesSection() {
             >
               {t("Courses", "কোর্স")}
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setKindTab("olympics");
+                setShowAll(showAllDefault);
+              }}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                kindTab === "olympics"
+                  ? "bg-[#135604] text-white"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              {t("Olympic Sports 🏅", "অলিম্পিক ক্রীড়া 🏅")}
+            </button>
           </div>
 
-          <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
-          <button
-            type="button"
-            onClick={() => {
-              setSportTab("football");
-              setShowAll(false);
-            }}
-            className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-              sportTab === "football"
-                ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
-                : "text-[var(--text-muted)]"
-            }`}
-          >
-            {t("Football", "ফুটবল")}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSportTab("cricket");
-              setShowAll(false);
-            }}
-            className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-              sportTab === "cricket"
-                ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
-                : "text-[var(--text-muted)]"
-            }`}
-          >
-            {t("Cricket", "ক্রিকেট")}
-          </button>
-          </div>
+          {kindTab === "olympics" ? (
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] overflow-x-auto max-w-full">
+              {(
+                [
+                  { id: "all", en: "All (16)", bn: "সব (১৬)" },
+                  { id: "track", en: "Track & Field", bn: "অ্যাথলেটিক্স" },
+                  { id: "combat", en: "Combat", bn: "কমব্যাট" },
+                  { id: "racket", en: "Racket & Net", bn: "র‍্যাকেট/নেট" },
+                  { id: "strength", en: "Strength & More", bn: "শক্তি ও সাঁতার" },
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setOlympicCat(cat.id)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    olympicCat === cat.id
+                      ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
+                      : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  {t(cat.en, cat.bn)}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setSportTab("football");
+                  setShowAll(showAllDefault);
+                }}
+                className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  sportTab === "football"
+                    ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                {t("Football", "ফুটবল")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSportTab("cricket");
+                  setShowAll(showAllDefault);
+                }}
+                className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  sportTab === "cricket"
+                    ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                {t("Cricket", "ক্রিকেট")}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Compact 3-column grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {visible.map((c) => (
-          <a
-            key={c.id}
-            href={c.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pjg-card-glow group rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex flex-col justify-between gap-3 transition-all"
-          >
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ACF771] text-[#183800]">
-                  {t(c.badge, c.badgeBn)}
-                </span>
-                <span className="text-[11px] font-semibold text-[var(--text-muted)]">
-                  {c.provider}
-                </span>
+      {kindTab === "olympics" ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {visibleOlympics.map((o) => (
+            <div
+              key={o.id}
+              className="pjg-card-glow rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex flex-col justify-between gap-3 transition-all"
+            >
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ACF771] text-[#183800]">
+                    {t(o.equipment, o.equipmentBn)}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#387200] dark:text-[#91DA59]">
+                    Olympic Sport
+                  </span>
+                </div>
+                <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)]">
+                  {t(o.title, o.titleBn)}
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] line-clamp-2">
+                  {t(o.desc, o.descBn)}
+                </p>
               </div>
-              <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)] group-hover:text-[#135604] dark:group-hover:text-[#91D87A] transition-colors">
-                {t(c.title, c.titleBn)}
-              </h3>
-              <p className="text-xs text-[var(--text-muted)] line-clamp-2">
-                {t(c.desc, c.descBn)}
-              </p>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]/60">
+                <a
+                  href={o.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#BA1A1A] dark:text-[#FF897D] hover:underline"
+                >
+                  <PlayCircle className="w-3.5 h-3.5" />
+                  {t("YouTube Guide", "ইউটিউব টিউটোরিয়াল")}
+                </a>
+                <a
+                  href={o.olympicsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#135604] dark:text-[#91D87A] hover:underline"
+                >
+                  {t("Rules", "নিয়ম")}
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
             </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {visibleCourses.map((c) => (
+            <a
+              key={c.id}
+              href={c.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pjg-card-glow group rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] p-4 flex flex-col justify-between gap-3 transition-all"
+            >
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ACF771] text-[#183800]">
+                    {t(c.badge, c.badgeBn)}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                    {c.provider}
+                  </span>
+                </div>
+                <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)] group-hover:text-[#135604] dark:group-hover:text-[#91D87A] transition-colors">
+                  {t(c.title, c.titleBn)}
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] line-clamp-2">
+                  {t(c.desc, c.descBn)}
+                </p>
+              </div>
 
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#135604] dark:text-[#91D87A] pt-2 border-t border-[var(--border-subtle)]/60">
-              {t("Open Free Course", "কোর্স দেখুন")}
-              <ExternalLink className="w-3.5 h-3.5" />
-            </span>
-          </a>
-        ))}
-      </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#135604] dark:text-[#91D87A] pt-2 border-t border-[var(--border-subtle)]/60">
+                {t("Open Free Course", "কোর্স দেখুন")}
+                <ExternalLink className="w-3.5 h-3.5" />
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
 
-      {filtered.length > INITIAL_LIMIT && (
+      {activeListLength > INITIAL_LIMIT && (
         <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAll((v) => !v)}
-            className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            {showAll
-              ? t("Show Less", "কম দেখুন")
-              : t(
-                  `See More Courses (${filtered.length - INITIAL_LIMIT} more)`,
-                  `আরও কোর্স দেখুন (${filtered.length - INITIAL_LIMIT}টি)`
-                )}
-          </button>
+          {seeMoreHref ? (
+            <Link
+              href={seeMoreHref}
+              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
+            >
+              {t(
+                `See All Courses & Olympic Sports →`,
+                `সব কোর্স ও অলিম্পিক ক্রীড়া দেখুন →`
+              )}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {showAll
+                ? t("Show Less", "কম দেখুন")
+                : t(
+                    `See More (${activeListLength - INITIAL_LIMIT} more)`,
+                    `আরও দেখুন (${activeListLength - INITIAL_LIMIT}টি)`
+                  )}
+            </button>
+          )}
         </div>
       )}
     </div>

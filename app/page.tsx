@@ -247,7 +247,7 @@ export default async function HomePage() {
         id="courses"
         className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 border-t border-[var(--border-subtle)]/60"
       >
-        <CoursesSection />
+        <CoursesSection seeMoreHref="/courses" />
       </section>
 
       {/* 6. Pragati on Facebook (Hidden for future work)
