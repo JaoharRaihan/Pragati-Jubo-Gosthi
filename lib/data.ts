@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { ensureSeedData, getDb } from "./mongodb";
+import { getPlayerSlug } from "./playerSlug";
 import type {
   ClubField,
   ClubMember,
@@ -169,22 +170,41 @@ export async function getPlayers(): Promise<Player[]> {
   }
 }
 
-export async function getPlayerById(id: string): Promise<Player | null> {
-  const seedMatch = FALLBACK_PLAYERS.find((p) => p._id === id);
+export async function getPlayerById(idOrSlug: string): Promise<Player | null> {
+  const normalized = idOrSlug.trim().toLowerCase();
+  const seedMatch = FALLBACK_PLAYERS.find(
+    (p) =>
+      p._id === idOrSlug ||
+      getPlayerSlug(p.name, p._id) === normalized
+  );
   if (seedMatch) return seedMatch;
-
-  if (!ObjectId.isValid(id)) return null;
 
   try {
     await ensureSeedData();
     const db = await getDb();
-    const doc = await db
-      .collection("players")
-      .findOne({ _id: new ObjectId(id) });
-    if (!doc) return null;
+
+    if (ObjectId.isValid(idOrSlug)) {
+      const doc = await db
+        .collection("players")
+        .findOne({ _id: new ObjectId(idOrSlug) });
+      if (doc) {
+        return {
+          ...(doc as unknown as Player),
+          _id: doc._id.toString(),
+        };
+      }
+    }
+
+    const allDocs = await db.collection("players").find({}).toArray();
+    const slugMatch = allDocs.find((d) => {
+      const p = d as unknown as Player;
+      return getPlayerSlug(p.name, d._id.toString()) === normalized;
+    });
+
+    if (!slugMatch) return null;
     return {
-      ...(doc as unknown as Player),
-      _id: doc._id.toString(),
+      ...(slugMatch as unknown as Player),
+      _id: slugMatch._id.toString(),
     };
   } catch (err) {
     console.error("getPlayerById fallback:", err);

@@ -10,6 +10,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { Player } from "@/lib/types";
+import { getPlayerSlug } from "@/lib/playerSlug";
 import { useLanguage } from "./LanguageProvider";
 import { translateFilter } from "@/lib/translateLabel";
 
@@ -171,7 +172,7 @@ export default function PlayersClient({ players }: { players: Player[] }) {
               return (
                 <Link
                   key={player._id || `${player.name}-${player.jerseyNumber}`}
-                  href={player._id ? `/players/${player._id}` : "/players"}
+                  href={`/players/${getPlayerSlug(player.name, player._id)}`}
                   className="group relative snap-start shrink-0 w-[260px] sm:w-[275px] h-[380px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#082901] via-[#135604] to-[#0B140C] border border-[#7AC143]/30 hover:border-[#ACF771] shadow-lg transition-all duration-300 flex flex-col justify-end"
                 >
                   {/* Radial Club Glow */}

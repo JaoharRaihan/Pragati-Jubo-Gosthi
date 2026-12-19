@@ -13,12 +13,13 @@ import {
   Users,
 } from "lucide-react";
 import { getPlayerById, getPlayers } from "@/lib/data";
+import { getPlayerSlug } from "@/lib/playerSlug";
 import PlayerShareButtons from "@/components/PlayerShareButtons";
 import T from "@/components/T";
 
 export const dynamic = "force-dynamic";
 
-const SITE_URL = "https://pragati-jubo-gosthi.vercel.app";
+const SITE_URL = "https://pragatijubogosthi.vercel.app";
 
 export async function generateMetadata({
   params,
@@ -34,6 +35,7 @@ export async function generateMetadata({
     };
   }
 
+  const slug = getPlayerSlug(player.name, player._id || id);
   const title = `${player.name} (#${player.jerseyNumber}) • ${player.sport} | Pragati Jubo Gosthi`;
   const description = `${player.role} • ${player.ageTrack} • ${player.matchesPlayed} Matches${
     player.highlights ? ` • ${player.highlights}` : ""
@@ -48,7 +50,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}/players/${id}`,
+      url: `${SITE_URL}/players/${slug}`,
       siteName: "Pragati Jubo Gosthi",
       type: "profile",
       images: [
@@ -84,8 +86,11 @@ export default async function PlayerProfilePage({
     notFound();
   }
 
+  const playerSlug = getPlayerSlug(player.name, player._id || id);
   const currentIdx = allPlayers.findIndex(
-    (p) => (p._id || "") === (player._id || id)
+    (p) =>
+      (p._id || "") === (player._id || id) ||
+      getPlayerSlug(p.name, p._id) === playerSlug
   );
   const prevPlayer =
     allPlayers.length > 1 && currentIdx !== -1
@@ -100,33 +105,34 @@ export default async function PlayerProfilePage({
     player.joinedYear || new Date(player.createdAt).getFullYear();
   const yearsActive = Math.max(1, new Date().getFullYear() - joinedYear + 1);
   const watermarkWord = (
-    player.name.trim().split(/\s+/).slice(-1)[0] || player.name
+    player.name.trim().split(/\s+/)[0] || player.name
   ).toUpperCase();
 
+  // Split highlights on bullet/pipe or comma-followed-by-letter (preserve numbers like "2,140")
   const highlightItems = (player.highlights || "")
-    .split(/[•,|]/)
+    .split(/[•|]|,(?=\s*[A-Za-z\u0980-\u09FF])/)
     .map((s) => s.trim())
     .filter(Boolean);
 
   return (
     <div className="flex flex-col pb-16">
       {/* 1. FCB-Style Full-Bleed Deep Green Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#061F00] via-[#0F4803] to-[#111913] text-white pt-6 pb-16 sm:pt-10 sm:pb-20">
-        {/* Giant Watermark Name */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#051C00] via-[#0F4803] to-[#111913] text-white pt-6 pb-16 sm:pt-10 sm:pb-24">
+        {/* Giant Watermark Name + Jersey */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-x-0 top-4 sm:top-6 flex justify-center overflow-hidden"
+          className="pointer-events-none select-none absolute inset-x-0 top-6 sm:top-8 flex justify-center overflow-hidden"
         >
-          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[22vw] sm:text-[15vw] leading-none text-white/[0.06] whitespace-nowrap">
-            {watermarkWord}
+          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[20vw] sm:text-[13vw] leading-none text-white/[0.06] whitespace-nowrap">
+            #{player.jerseyNumber} {watermarkWord}
           </span>
         </div>
 
         {/* Floating Right-Side Action Rail (Desktop) */}
         <div className="hidden md:flex flex-col fixed right-4 top-1/2 -translate-y-1/2 z-30 rounded-xl overflow-hidden bg-[#0E1610]/95 border border-white/15 shadow-2xl backdrop-blur-md">
-          {prevPlayer?._id && (
+          {prevPlayer && (
             <Link
-              href={`/players/${prevPlayer._id}`}
+              href={`/players/${getPlayerSlug(prevPlayer.name, prevPlayer._id)}`}
               title={prevPlayer.name}
               className="p-3 hover:bg-[#135604] text-white transition-colors flex items-center justify-center border-b border-white/10"
             >
@@ -147,9 +153,9 @@ export default async function PlayerProfilePage({
             <Users className="w-4 h-4 text-[#ACF771]" />
             <span>Squad</span>
           </Link>
-          {nextPlayer?._id && (
+          {nextPlayer && (
             <Link
-              href={`/players/${nextPlayer._id}`}
+              href={`/players/${getPlayerSlug(nextPlayer.name, nextPlayer._id)}`}
               title={nextPlayer.name}
               className="p-3 hover:bg-[#135604] text-white transition-colors flex items-center justify-center"
             >
@@ -243,22 +249,24 @@ export default async function PlayerProfilePage({
 
             {/* Right: Player Portrait + Dark Nameplate */}
             <div className="md:col-span-6 flex justify-center md:justify-end">
-              <div className="relative w-64 sm:w-72 h-80 sm:h-96 rounded-2xl overflow-hidden border border-[#7AC143]/40 shadow-2xl bg-[#0B2A03]">
+              <div className="relative w-72 sm:w-80 h-[340px] sm:h-[390px] rounded-2xl overflow-hidden border border-[#7AC143]/50 shadow-2xl bg-[#0B2A03]">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7AC143] via-[#ACF771] to-[#7AC143] z-20" />
                 <Image
                   src={player.photoUrl || "/images/gallery/image_2.png"}
                   alt={player.name}
                   fill
                   priority
                   className="object-cover object-top"
-                  sizes="320px"
+                  sizes="340px"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-[#0B110D]/90 backdrop-blur-sm border-t border-white/15 px-4 py-3 text-center">
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#081009] via-[#081009]/85 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 px-4 py-3.5 text-center">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#ACF771]">
                     <T en={player.role} bn={player.roleBn || player.role} />
                   </p>
-                  <p className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-xl text-white tracking-wide">
-                    <span className="text-[#7AC143] mr-1.5">
-                      {player.jerseyNumber}
+                  <p className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-2xl text-white tracking-wide">
+                    <span className="text-[#ACF771] mr-1.5">
+                      #{player.jerseyNumber}
                     </span>
                     <T en={player.name} bn={player.nameBn || player.name} />
                   </p>
@@ -320,7 +328,7 @@ export default async function PlayerProfilePage({
                   />
                 </span>
                 <PlayerShareButtons
-                  playerId={player._id || id}
+                  playerSlug={playerSlug}
                   playerName={player.name}
                   sport={player.sport}
                   jerseyNumber={player.jerseyNumber}
@@ -410,11 +418,11 @@ export default async function PlayerProfilePage({
           </div>
 
           {/* Mobile Prev / Next Player Bar */}
-          {(prevPlayer?._id || nextPlayer?._id) && (
+          {(prevPlayer || nextPlayer) && (
             <div className="flex md:hidden items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)]">
-              {prevPlayer?._id ? (
+              {prevPlayer ? (
                 <Link
-                  href={`/players/${prevPlayer._id}`}
+                  href={`/players/${getPlayerSlug(prevPlayer.name, prevPlayer._id)}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[#387200]"
                 >
                   <ArrowLeft className="w-4 h-4" />
@@ -423,14 +431,16 @@ export default async function PlayerProfilePage({
               ) : (
                 <span />
               )}
-              {nextPlayer?._id && (
+              {nextPlayer ? (
                 <Link
-                  href={`/players/${nextPlayer._id}`}
+                  href={`/players/${getPlayerSlug(nextPlayer.name, nextPlayer._id)}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[#387200]"
                 >
                   {nextPlayer.name}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
+              ) : (
+                <span />
               )}
             </div>
           )}

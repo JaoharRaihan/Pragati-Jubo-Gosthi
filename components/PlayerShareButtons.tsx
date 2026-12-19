@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 
-const SITE_URL = "https://pragati-jubo-gosthi.vercel.app";
+const SITE_URL = "https://pragatijubogosthi.vercel.app";
 
 interface PlayerShareButtonsProps {
-  playerId: string;
+  playerSlug: string;
   playerName: string;
   sport: string;
   jerseyNumber: number;
@@ -15,7 +15,7 @@ interface PlayerShareButtonsProps {
 }
 
 export default function PlayerShareButtons({
-  playerId,
+  playerSlug,
   playerName,
   sport,
   jerseyNumber,
@@ -28,7 +28,7 @@ export default function PlayerShareButtons({
     typeof window !== "undefined" && window.location?.origin
       ? window.location.origin
       : SITE_URL;
-  const profileUrl = `${origin}/players/${playerId}`;
+  const profileUrl = `${origin}/players/${playerSlug}`;
   const shareText = `${playerName} (#${jerseyNumber}) — ${sport} • ${role} | Pragati Jubo Gosthi (Est. 1993)`;
 
   const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
