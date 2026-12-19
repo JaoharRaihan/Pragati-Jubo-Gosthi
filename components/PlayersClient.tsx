@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { Award, Search, Shield, UserCheck, X } from "lucide-react";
+import Link from "next/link";
+import { Award, ExternalLink, Search, Shield, UserCheck, X } from "lucide-react";
 import type { Player } from "@/lib/types";
 import { useLanguage } from "./LanguageProvider";
+import PlayerShareButtons from "./PlayerShareButtons";
 import { translateFilter } from "@/lib/translateLabel";
 
 const SPORTS = [
@@ -299,6 +301,30 @@ export default function PlayersClient({ players }: { players: Player[] }) {
                   <p className="text-sm text-[var(--text-primary)] leading-relaxed">
                     {selected.bio}
                   </p>
+                </div>
+              )}
+
+              {selected._id && (
+                <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      {t("Share Player Card", "খেলোয়াড় কার্ড শেয়ার করুন")}
+                    </span>
+                    <Link
+                      href={`/players/${selected._id}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#387200] dark:text-[#91DA59] hover:underline"
+                    >
+                      {t("Full Profile", "পূর্ণ প্রোফাইল")}
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                  <PlayerShareButtons
+                    playerId={selected._id}
+                    playerName={selected.name}
+                    sport={selected.sport}
+                    jerseyNumber={selected.jerseyNumber}
+                    role={selected.role}
+                  />
                 </div>
               )}
             </div>

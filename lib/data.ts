@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { ensureSeedData, getDb } from "./mongodb";
 import type {
   ClubField,
@@ -165,6 +166,29 @@ export async function getPlayers(): Promise<Player[]> {
   } catch (err) {
     console.error("getPlayers fallback:", err);
     return FALLBACK_PLAYERS;
+  }
+}
+
+export async function getPlayerById(id: string): Promise<Player | null> {
+  const seedMatch = FALLBACK_PLAYERS.find((p) => p._id === id);
+  if (seedMatch) return seedMatch;
+
+  if (!ObjectId.isValid(id)) return null;
+
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    const doc = await db
+      .collection("players")
+      .findOne({ _id: new ObjectId(id) });
+    if (!doc) return null;
+    return {
+      ...(doc as unknown as Player),
+      _id: doc._id.toString(),
+    };
+  } catch (err) {
+    console.error("getPlayerById fallback:", err);
+    return null;
   }
 }
 
