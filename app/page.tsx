@@ -51,7 +51,7 @@ export default async function HomePage() {
             />
           </video>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/55 via-[#0F4803]/55 to-[#161F18]/60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/75 via-[#0F4803]/75 to-[#161F18]/78" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
