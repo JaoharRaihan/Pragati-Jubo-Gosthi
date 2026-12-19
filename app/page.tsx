@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, ExternalLink, MapPin, Star, Users } from "lucide-react";
+import { Calendar, ExternalLink, MapPin, Star, UserPlus, Users } from "lucide-react";
 import {
   getApprovedMembers,
   getFields,
@@ -96,6 +96,13 @@ export default async function HomePage() {
                   en={`Squad (${players.length})`}
                   bn={`খেলোয়াড় (${players.length})`}
                 />
+              </a>
+              <a
+                href="#members"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-white/15 text-white border border-[#7AC143]/60 hover:bg-[#7AC143] hover:text-[#183800] transition-colors min-h-[44px]"
+              >
+                <UserPlus className="w-4 h-4" />
+                <T en="Become a Member" bn="সদস্য হোন" />
               </a>
               <a
                 href="https://www.facebook.com/profile.php?id=61597828701159"
