@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Calendar,
@@ -19,6 +20,12 @@ import { useLanguage } from "./LanguageProvider";
 import type { FacebookPost, FacebookPostType } from "@/lib/types";
 
 const FB_PAGE_URL = "https://www.facebook.com/profile.php?id=61597828701159";
+const FB_PHOTOS_URL =
+  "https://www.facebook.com/profile.php?id=61597828701159&sk=photos";
+const FB_VIDEOS_URL =
+  "https://www.facebook.com/profile.php?id=61597828701159&sk=videos";
+const FB_EVENTS_URL =
+  "https://www.facebook.com/profile.php?id=61597828701159&sk=events";
 const FB_MESSENGER_URL = "https://m.me/61597828701159";
 const FB_SHARE_URL =
   "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fpragati-jubo-gosthi.vercel.app%2F";
@@ -27,16 +34,6 @@ type PageTab = "timeline,events,messages" | "timeline" | "events" | "messages";
 
 interface FacebookHubProps {
   posts: FacebookPost[];
-}
-
-declare global {
-  interface Window {
-    FB?: {
-      XFBML?: {
-        parse: (node?: HTMLElement | null) => void;
-      };
-    };
-  }
 }
 
 function FacebookIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -100,11 +97,8 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
   const [smallHeader, setSmallHeader] = useState(false);
   const [showAllFeatured, setShowAllFeatured] = useState(false);
   const [embedWidth, setEmbedWidth] = useState(340);
-  const [sdkLoaded, setSdkLoaded] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const xfbmlRef = useRef<HTMLDivElement | null>(null);
 
-  // Responsive width calculation (Meta Page Plugin supports 180px - 500px)
   useEffect(() => {
     const updateWidth = () => {
       if (!containerRef.current) return;
@@ -118,46 +112,7 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
     return () => window.removeEventListener("resize", updateWidth);
   }, []);
 
-  // Load official Facebook JavaScript SDK once for XFBML fb-page rendering
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    if (!document.getElementById("fb-root")) {
-      const fbRoot = document.createElement("div");
-      fbRoot.id = "fb-root";
-      document.body.prepend(fbRoot);
-    }
-
-    if (window.FB?.XFBML) {
-      setSdkLoaded(true);
-      window.FB.XFBML.parse(xfbmlRef.current);
-      return;
-    }
-
-    if (!document.getElementById("facebook-jssdk")) {
-      const script = document.createElement("script");
-      script.id = "facebook-jssdk";
-      script.async = true;
-      script.defer = true;
-      script.crossOrigin = "anonymous";
-      script.src =
-        "https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v21.0";
-      script.onload = () => {
-        setSdkLoaded(true);
-        window.FB?.XFBML?.parse(xfbmlRef.current);
-      };
-      document.body.appendChild(script);
-    }
-  }, []);
-
-  // Re-parse XFBML whenever tab, height, width, or header mode changes
-  useEffect(() => {
-    if (showLiveFeed && sdkLoaded && window.FB?.XFBML && xfbmlRef.current) {
-      window.FB.XFBML.parse(xfbmlRef.current);
-    }
-  }, [activeTab, tallTimeline, smallHeader, embedWidth, showLiveFeed, sdkLoaded]);
-
-  const pluginHeight = tallTimeline ? 720 : 520;
+  const pluginHeight = tallTimeline ? 680 : 480;
   const pagePluginIframeSrc = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
     FB_PAGE_URL
   )}&tabs=${encodeURIComponent(
@@ -180,8 +135,8 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
             {t(
-              "Scroll our live Facebook timeline for old & new posts, upcoming events, and direct Messenger chat — powered by Meta Page Plugin.",
-              "আমাদের অফিসিয়াল ফেসবুক পেজের পুরোনো ও নতুন সব পোস্ট, ইভেন্ট ও সরাসরি মেসেঞ্জার চ্যাট এখান থেকেই দেখুন।"
+              "Explore our official Facebook posts, photos, reels, events, and direct Messenger chat.",
+              "আমাদের অফিসিয়াল ফেসবুকের পোস্ট, ছবি, রিল, ইভেন্ট ও সরাসরি মেসেঞ্জার চ্যাট এখান থেকেই দেখুন।"
             )}
           </p>
         </div>
@@ -218,14 +173,12 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
         </div>
       </div>
 
-      {/* Main Grid: Live Page Plugin (Old & New Timeline) + Featured Posts/Reels */}
+      {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Official Meta Page Plugin (Timeline + Events + Messages) */}
+        {/* Left: Official Facebook Page Plugin (Direct iframe) */}
         <div
           ref={containerRef}
-          className={`${
-            posts.length > 0 ? "lg:col-span-5" : "lg:col-span-7"
-          } pjg-card-glow rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col gap-4`}
+          className="lg:col-span-6 pjg-card-glow rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col gap-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -240,7 +193,6 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
                 <button
                   type="button"
                   onClick={() => setTallTimeline((v) => !v)}
-                  title={t("Toggle taller view for old posts", "বড় ভিউ")}
                   className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   {tallTimeline ? (
@@ -279,7 +231,6 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
 
           {showLiveFeed && (
             <>
-              {/* Tab Switcher */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)]">
                 {(
                   [
@@ -308,12 +259,11 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
                 ))}
               </div>
 
-              {/* Header size toggle */}
               <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                 <span>
                   {t(
-                    "Scroll inside to view older club posts",
-                    "পুরোনো পোস্ট দেখতে নিচে স্ক্রল করুন"
+                    "Note: Meta only shows public Facebook Pages here.",
+                    "দ্রষ্টব্য: মেটা শুধু পাবলিক ফেসবুক পেজ এখানে দেখায়।"
                   )}
                 </span>
                 <button
@@ -327,60 +277,27 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
                 </button>
               </div>
 
-              {/* Official Meta Page Plugin (XFBML when SDK ready, iframe fallback) */}
-              <div
-                ref={xfbmlRef}
-                className="w-full flex justify-center overflow-hidden rounded-xl bg-white border border-[var(--border-subtle)] min-h-[300px]"
-              >
-                {sdkLoaded ? (
-                  <div
-                    key={`${activeTab}-${embedWidth}-${pluginHeight}-${smallHeader}`}
-                    className="fb-page"
-                    data-href={FB_PAGE_URL}
-                    data-tabs={activeTab}
-                    data-width={String(embedWidth)}
-                    data-height={String(pluginHeight)}
-                    data-small-header={String(smallHeader)}
-                    data-adapt-container-width="true"
-                    data-hide-cover="false"
-                    data-show-facepile="true"
-                  >
-                    <blockquote
-                      cite={FB_PAGE_URL}
-                      className="fb-xfbml-parse-ignore p-4 text-sm text-gray-700"
-                    >
-                      <a
-                        href={FB_PAGE_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#1877F2] font-semibold underline"
-                      >
-                        Pragati Jubo Gosthi on Facebook
-                      </a>
-                    </blockquote>
-                  </div>
-                ) : (
-                  <iframe
-                    key={`${activeTab}-${embedWidth}-${pluginHeight}-${smallHeader}`}
-                    src={pagePluginIframeSrc}
-                    width={embedWidth}
-                    height={pluginHeight}
-                    style={{ border: "none", overflow: "hidden" }}
-                    scrolling="no"
-                    frameBorder="0"
-                    allowFullScreen
-                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                    title="Pragati Jubo Gosthi Facebook Live Feed"
-                    className="max-w-full"
-                  />
-                )}
+              <div className="w-full flex justify-center overflow-hidden rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)]">
+                <iframe
+                  key={`${activeTab}-${embedWidth}-${pluginHeight}-${smallHeader}`}
+                  src={pagePluginIframeSrc}
+                  width={embedWidth}
+                  height={pluginHeight}
+                  style={{ border: "none", overflow: "hidden" }}
+                  scrolling="no"
+                  frameBorder="0"
+                  allowFullScreen
+                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                  title="Pragati Jubo Gosthi Facebook Live Feed"
+                  className="max-w-full"
+                />
               </div>
 
               <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-[var(--text-muted)]">
                 <span>
                   {t(
-                    "Blocked by browser privacy shield?",
-                    "ব্রাউজারে না দেখালে:"
+                    "Blank box? Check if your FB account is a Public Page or open directly:",
+                    "বক্স খালি দেখালে সরাসরি ফেসবুকে দেখুন:"
                   )}
                 </span>
                 <a
@@ -390,8 +307,8 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
                   className="inline-flex items-center gap-1 font-semibold text-[#1877F2] hover:underline"
                 >
                   {t(
-                    "View All Old & New Posts on Facebook ↗",
-                    "ফেসবুকে সব পুরোনো ও নতুন পোস্ট দেখুন ↗"
+                    "Open Facebook Posts ↗",
+                    "ফেসবুক পোস্ট দেখুন ↗"
                   )}
                 </a>
               </div>
@@ -399,12 +316,85 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
           )}
         </div>
 
-        {/* Right: Admin-Pinned Old & Featured FB Posts / Reels */}
-        <div
-          className={`${
-            posts.length > 0 ? "lg:col-span-7" : "lg:col-span-5"
-          } flex flex-col gap-4`}
-        >
+        {/* Right: Quick Club Facebook Portal + Admin-Pinned Old & Featured Posts */}
+        <div className="lg:col-span-6 flex flex-col gap-4">
+          {/* Branded Facebook Quick-Portal Card (Always renders cleanly!) */}
+          <div className="pjg-card-glow rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="relative w-12 h-12 rounded-2xl overflow-hidden border border-[#7AC143]/40 bg-[#0B3502] shrink-0">
+                <Image
+                  src="/icon.jpg"
+                  alt="Pragati Jubo Gosthi"
+                  fill
+                  className="object-cover"
+                  sizes="48px"
+                />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-bold text-base text-[var(--text-primary)] truncate">
+                  {t("Pragati Jubo Gosthi • Official", "প্রগতি যুব গোষ্ঠী • অফিসিয়াল")}
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t(
+                    "Direct shortcuts to old posts, photos, reels & events on Facebook",
+                    "পুরোনো পোস্ট, ছবি, রিল ও ইভেন্টের সরাসরি লিংক"
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <a
+                href={FB_PAGE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] hover:border-[#1877F2] text-center transition-colors"
+              >
+                <FacebookIcon className="w-5 h-5 text-[#1877F2]" />
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("All Posts", "সব পোস্ট")}
+                </span>
+              </a>
+
+              <a
+                href={FB_PHOTOS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-center transition-colors"
+              >
+                <ImageIcon className="w-5 h-5 text-[#387200] dark:text-[#91DA59]" />
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("Old Photos", "পুরোনো ছবি")}
+                </span>
+              </a>
+
+              <a
+                href={FB_VIDEOS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-center transition-colors"
+              >
+                <Film className="w-5 h-5 text-[#387200] dark:text-[#91DA59]" />
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("Reels & Videos", "রিল ও ভিডিও")}
+                </span>
+              </a>
+
+              <a
+                href={FB_EVENTS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-center transition-colors"
+              >
+                <Calendar className="w-5 h-5 text-[#387200] dark:text-[#91DA59]" />
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("Events", "ইভেন্ট")}
+                </span>
+              </a>
+            </div>
+          </div>
+
+          {/* Admin-Pinned Individual Posts / Reels */}
           {posts.length > 0 ? (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -493,47 +483,23 @@ export default function FacebookHub({ posts }: FacebookHubProps) {
               )}
             </>
           ) : (
-            <div className="pjg-card-glow rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 sm:p-6 flex flex-col gap-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-[#1877F2]/15 text-[#1877F2] flex items-center justify-center shrink-0">
-                  <FacebookIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-[var(--text-primary)]">
-                    {t(
-                      "Old Posts, Photos & Reels Archive",
-                      "পুরোনো পোস্ট, ছবি ও রিল আর্কাইভ"
-                    )}
-                  </h3>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {t(
-                      "Pin specific old Facebook posts or reels from Admin",
-                      "অ্যাডমিন থেকে নির্দিষ্ট পুরোনো পোস্ট বা রিল পিন করুন"
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+            <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 flex flex-col gap-3">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
                 {t(
-                  "All public timeline posts appear automatically in the Live Facebook Timeline on the left. Club admins can also pin specific old tournament posts, photos, or reels here so they appear as dedicated highlight cards.",
-                  "বাম পাশের লাইভ ফেসবুক টাইমলাইনে সব পাবলিক পোস্ট স্বয়ংক্রিয়ভাবে দেখা যায়। এছাড়া ক্লাব অ্যাডমিন চাইলে পুরোনো টুর্নামেন্টের নির্দিষ্ট পোস্ট, ছবি বা রিল এখানে হাইলাইট কার্ড হিসেবে পিন করতে পারবেন।"
+                  "Want specific old posts pinned right here?",
+                  "নির্দিষ্ট পুরোনো পোস্ট এখানে পিন করতে চান?"
                 )}
               </p>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <a
-                  href={FB_PAGE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#1877F2] text-white hover:bg-[#1464D0] transition-colors"
-                >
-                  {t("Browse Old Posts on FB", "ফেসবুকে পুরোনো পোস্ট দেখুন")}
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                {t(
+                  "In Admin → Facebook Posts, paste any individual Facebook post, photo, or reel URL (not just the profile link) and it will render as an embedded card here.",
+                  "Admin → Facebook Posts ট্যাবে যেকোনো নির্দিষ্ট ফেসবুক পোস্ট, ছবি বা রিলের লিংক দিলে সেটি এখানে এমবেড কার্ড হিসেবে দেখাবে।"
+                )}
+              </p>
+              <div>
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[var(--bg-muted)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#7AC143] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#135604] text-white hover:bg-[#0B3502] transition-colors"
                 >
                   {t("Pin Old Post in Admin", "অ্যাডমিনে পোস্ট যোগ করুন")}
                 </Link>
