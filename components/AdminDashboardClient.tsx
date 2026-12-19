@@ -86,7 +86,7 @@ export default function AdminDashboardClient({
     initialFields[0]?._id || ""
   );
   const [fieldPhotoCaption, setFieldPhotoCaption] = useState("");
-  const [fieldPhotoFile, setFieldPhotoFile] = useState<File | null>(null);
+  const [fieldPhotoFiles, setFieldPhotoFiles] = useState<File[]>([]);
   const [fieldCompressInfo, setFieldCompressInfo] = useState("");
   const [fieldUploading, setFieldUploading] = useState(false);
 
@@ -110,7 +110,7 @@ export default function AdminDashboardClient({
   const [gYear, setGYear] = useState(String(new Date().getFullYear()));
   const [gSport, setGSport] = useState<SportCategory>("Cricket");
   const [gCaption, setGCaption] = useState("");
-  const [gFile, setGFile] = useState<File | null>(null);
+  const [gFiles, setGFiles] = useState<File[]>([]);
   const [gCompressInfo, setGCompressInfo] = useState<string>("");
   const [gSubmitting, setGSubmitting] = useState(false);
 
@@ -209,19 +209,23 @@ export default function AdminDashboardClient({
     return (await res.json()) as { url: string; publicId: string };
   };
 
-  const handleSelectGalleryFile = async (file: File | null) => {
-    if (!file) {
-      setGFile(null);
+  const handleSelectGalleryFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) {
+      setGFiles([]);
       setGCompressInfo("");
       return;
     }
-    const res = await compressImageFile(file, {
-      maxDimension: 1280,
-      quality: 0.78,
-    });
-    setGFile(res.file);
+    const picked = Array.from(fileList).slice(0, 5);
+    const results = await Promise.all(
+      picked.map((f) =>
+        compressImageFile(f, { maxDimension: 1280, quality: 0.78 })
+      )
+    );
+    const origTotal = results.reduce((s, r) => s + r.originalBytes, 0);
+    const compTotal = results.reduce((s, r) => s + r.compressedBytes, 0);
+    setGFiles(results.map((r) => r.file));
     setGCompressInfo(
-      `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+      `${results.length} image(s) ready: ${formatBytes(origTotal)} → ${formatBytes(compTotal)}`
     );
   };
 
@@ -243,37 +247,47 @@ export default function AdminDashboardClient({
 
   const handleGallerySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!gFile) {
-      notify("err", "Please select an image file to upload.");
+    if (gFiles.length === 0) {
+      notify("err", "Please select 1 to 5 image files to upload.");
       return;
     }
     setGSubmitting(true);
     try {
-      const uploaded = await uploadFile(gFile, "gallery");
-      const res = await fetch("/api/gallery", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: gTitle,
-          titleBn: gTitleBn,
-          event: gEvent || "Club Archive",
-          year: Number(gYear) || new Date().getFullYear(),
-          sport: gSport,
-          caption: gCaption,
-          imageUrl: uploaded.url,
-          publicId: uploaded.publicId,
-        }),
-      });
-      if (!res.ok) throw new Error("Failed to save gallery entry.");
-      const data = await res.json();
-      setGallery((prev) => [data.image, ...prev]);
+      const created: GalleryImage[] = [];
+      for (let i = 0; i < gFiles.length; i++) {
+        const uploaded = await uploadFile(gFiles[i], "gallery");
+        const titleForItem =
+          gFiles.length > 1 ? `${gTitle} (${i + 1}/${gFiles.length})` : gTitle;
+        const res = await fetch("/api/gallery", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: titleForItem,
+            titleBn: gTitleBn
+              ? gFiles.length > 1
+                ? `${gTitleBn} (${i + 1}/${gFiles.length})`
+                : gTitleBn
+              : "",
+            event: gEvent || "Club Archive",
+            year: Number(gYear) || new Date().getFullYear(),
+            sport: gSport,
+            caption: gCaption,
+            imageUrl: uploaded.url,
+            publicId: uploaded.publicId,
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to save gallery entry.");
+        const data = await res.json();
+        created.push(data.image);
+      }
+      setGallery((prev) => [...created.reverse(), ...prev]);
       setGTitle("");
       setGTitleBn("");
       setGEvent("");
       setGCaption("");
-      setGFile(null);
+      setGFiles([]);
       setGCompressInfo("");
-      notify("ok", "Photo compressed, uploaded to Cloudinary & saved!");
+      notify("ok", `${created.length} photo(s) compressed, uploaded & saved!`);
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Upload failed.");
     } finally {
@@ -522,61 +536,66 @@ export default function AdminDashboardClient({
     }
   };
 
-  const handleSelectFieldPhoto = async (file: File | null) => {
-    if (!file) {
-      setFieldPhotoFile(null);
+  const handleSelectFieldPhotos = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) {
+      setFieldPhotoFiles([]);
       setFieldCompressInfo("");
       return;
     }
-    const res = await compressImageFile(file, {
-      maxDimension: 1280,
-      quality: 0.78,
-    });
-    setFieldPhotoFile(res.file);
+    const picked = Array.from(fileList).slice(0, 5);
+    const results = await Promise.all(
+      picked.map((f) =>
+        compressImageFile(f, { maxDimension: 1280, quality: 0.78 })
+      )
+    );
+    const origTotal = results.reduce((s, r) => s + r.originalBytes, 0);
+    const compTotal = results.reduce((s, r) => s + r.compressedBytes, 0);
+    setFieldPhotoFiles(results.map((r) => r.file));
     setFieldCompressInfo(
-      `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
+      `${results.length} image(s) ready: ${formatBytes(origTotal)} → ${formatBytes(compTotal)}`
     );
   };
 
   const handleUploadFieldPhoto = async (e: React.FormEvent) => {
     e.preventDefault();
     const targetId = selectedFieldId || fields[0]?._id;
-    if (!targetId || !fieldPhotoFile) {
-      notify("err", "Select a field and an image file.");
+    if (!targetId || fieldPhotoFiles.length === 0) {
+      notify("err", "Select a field and 1 to 5 image files.");
       return;
     }
     setFieldUploading(true);
     try {
-      const uploaded = await uploadFile(fieldPhotoFile, "fields");
-      const res = await fetch(`/api/fields/${targetId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          addPhoto: { url: uploaded.url, caption: fieldPhotoCaption },
-        }),
-      });
-      if (!res.ok) throw new Error("Failed to attach photo to field.");
+      const addedPhotos: { url: string; caption: string; uploadedAt: string }[] = [];
+      for (const file of fieldPhotoFiles) {
+        const uploaded = await uploadFile(file, "fields");
+        const res = await fetch(`/api/fields/${targetId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            addPhoto: { url: uploaded.url, caption: fieldPhotoCaption },
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to attach photo to field.");
+        addedPhotos.push({
+          url: uploaded.url,
+          caption: fieldPhotoCaption,
+          uploadedAt: new Date().toISOString(),
+        });
+      }
       setFields((prev) =>
         prev.map((f) =>
           f._id === targetId
             ? {
                 ...f,
-                photos: [
-                  ...(f.photos || []),
-                  {
-                    url: uploaded.url,
-                    caption: fieldPhotoCaption,
-                    uploadedAt: new Date().toISOString(),
-                  },
-                ],
+                photos: [...(f.photos || []), ...addedPhotos],
               }
             : f
         )
       );
       setFieldPhotoCaption("");
-      setFieldPhotoFile(null);
+      setFieldPhotoFiles([]);
       setFieldCompressInfo("");
-      notify("ok", "Field / training photo uploaded!");
+      notify("ok", `${addedPhotos.length} field / training photo(s) uploaded!`);
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Upload failed.");
     } finally {
@@ -838,14 +857,16 @@ export default function AdminDashboardClient({
             />
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-              Choose Image File (auto-compressed before upload)
+              {t(
+                "Choose up to 5 Images (auto-compressed)",
+                "সর্বোচ্চ ৫টি ছবি নির্বাচন করুন (অটো-কমপ্রেসড)"
+              )}
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 required
-                onChange={(e) =>
-                  handleSelectGalleryFile(e.target.files?.[0] || null)
-                }
+                onChange={(e) => handleSelectGalleryFiles(e.target.files)}
                 className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
               />
               {gCompressInfo && (
@@ -860,7 +881,12 @@ export default function AdminDashboardClient({
               disabled={gSubmitting}
               className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
             >
-              {gSubmitting ? "Uploading..." : "Upload & Publish Photo"}
+              {gSubmitting
+                ? t("Uploading...", "আপলোড হচ্ছে...")
+                : t(
+                    `Upload & Publish (${gFiles.length || 1})`,
+                    `ছবি আপলোড ও প্রকাশ করুন (${gFiles.length || 1})`
+                  )}
             </button>
           </form>
 
@@ -1603,14 +1629,16 @@ export default function AdminDashboardClient({
             />
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-              Field / Training Photo (auto-compressed)
+              {t(
+                "Choose up to 5 Field / Training Photos (auto-compressed)",
+                "সর্বোচ্চ ৫টি মাঠ/অনুশীলনের ছবি নির্বাচন করুন (অটো-কমপ্রেসড)"
+              )}
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 required
-                onChange={(e) =>
-                  handleSelectFieldPhoto(e.target.files?.[0] || null)
-                }
+                onChange={(e) => handleSelectFieldPhotos(e.target.files)}
                 className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
               />
               {fieldCompressInfo && (
@@ -1625,7 +1653,12 @@ export default function AdminDashboardClient({
               disabled={fieldUploading}
               className="py-2.5 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] disabled:opacity-60"
             >
-              {fieldUploading ? "Uploading..." : "Upload Field Photo"}
+              {fieldUploading
+                ? t("Uploading...", "আপলোড হচ্ছে...")
+                : t(
+                    `Upload Field Photos (${fieldPhotoFiles.length || 1})`,
+                    `মাঠের ছবি আপলোড করুন (${fieldPhotoFiles.length || 1})`
+                  )}
             </button>
           </form>
 
