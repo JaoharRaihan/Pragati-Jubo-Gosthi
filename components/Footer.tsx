@@ -91,6 +91,52 @@ export default function Footer() {
         </div>
       </div>
 
+      {/* Hometown Gift & Dedication from Riza • Binary Club */}
+      <div className="border-t border-[#343B37] bg-[#191E1B] px-4 sm:px-6 py-6">
+        <div className="max-w-7xl mx-auto rounded-2xl bg-gradient-to-r from-[#0B3502]/60 via-[#135604]/35 to-[#22272A] border border-[#7AC143]/30 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <a
+              href="https://binary-poets.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative w-12 h-12 rounded-xl overflow-hidden bg-white/95 border border-[#7AC143]/50 shrink-0 p-1 hover:scale-105 transition-transform"
+              title="Binary Club"
+            >
+              <Image
+                src="/images/gallery/preload1.png"
+                alt="Binary Club Logo"
+                fill
+                className="object-contain p-1"
+                sizes="48px"
+              />
+            </a>
+            <div className="flex flex-col gap-1">
+              <p className="text-xs sm:text-sm text-[#ECF2ED] leading-relaxed">
+                {t(
+                  "With deep love and respect for my hometown people of Bauria, Sandwip, our respected elders, and the next generation of athletes — this platform is a heartfelt gift to Pragati Jubo Gosthi.",
+                  "প্রিয় জন্মভূমি বাউরিয়া, সন্দ্বীপের মানুষ, সম্মানিত মুরুব্বি ও আগামী প্রজন্মের খেলোয়াড়দের প্রতি গভীর ভালোবাসা ও শ্রদ্ধা জানিয়ে প্রগতি যুব গোষ্ঠীর জন্য এই ওয়েবসাইটটি ভালোবাসার উপহার।"
+                )}
+              </p>
+              <p className="text-xs font-semibold text-[#ACF771]">
+                {t(
+                  "— Gifted with pride by Riza • Binary Club",
+                  "— শ্রদ্ধা ও ভালোবাসায়, রিজা • বাইনারি ক্লাব (Binary Club)"
+                )}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="https://binary-poets.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="self-start md:self-center shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors"
+          >
+            {t("Visit Binary Club ↗", "Binary Club দেখুন ↗")}
+          </a>
+        </div>
+      </div>
+
       <div className="border-t border-[#343B37] py-4 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8B9384]">
           <p>
@@ -99,8 +145,8 @@ export default function Footer() {
           </p>
           <p>
             {t(
-              "Built for our society players & supporters.",
-              "আমাদের সমাজের খেলোয়াড় ও সমর্থকদের জন্য নির্মিত।"
+              "Built by Riza (Binary Club) for our hometown players & supporters.",
+              "নিজ জন্মভূমির খেলোয়াড় ও সমর্থকদের জন্য রিজা (Binary Club) কর্তৃক নির্মিত।"
             )}
           </p>
         </div>
