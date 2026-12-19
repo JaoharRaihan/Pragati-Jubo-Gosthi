@@ -48,6 +48,49 @@ const AGE_TRACKS: AgeTrack[] = [
   "Seniors (50+)",
 ];
 
+const ROLE_PRESETS: Record<
+  SportCategory,
+  { en: string; bn: string }[]
+> = {
+  Cricket: [
+    { en: "All-Rounder", bn: "অল-রাউন্ডার" },
+    { en: "Batsman", bn: "ব্যাটসম্যান" },
+    { en: "Bowler", bn: "বোলার" },
+    { en: "Wicketkeeper", bn: "উইকেটরক্ষক" },
+    { en: "Opening Batter", bn: "ওপেনিং ব্যাটার" },
+    { en: "Fast Bowler", bn: "ফাস্ট বোলার" },
+    { en: "Spin Bowler", bn: "স্পিন বোলার" },
+  ],
+  Football: [
+    { en: "Striker", bn: "স্ট্রাইকার" },
+    { en: "Midfielder", bn: "মিডফিল্ডার" },
+    { en: "Defender", bn: "ডিফেন্ডার" },
+    { en: "Goalkeeper", bn: "গোলরক্ষক" },
+    { en: "Winger", bn: "উইঙ্গার" },
+  ],
+  Badminton: [
+    { en: "Singles Specialist", bn: "সিঙ্গেলস স্পেশালিস্ট" },
+    { en: "Doubles Specialist", bn: "ডাবলস স্পেশালিস্ট" },
+    { en: "All-Round Player", bn: "অল-রাউন্ড খেলোয়াড়" },
+  ],
+  Volleyball: [
+    { en: "Outside Hitter", bn: "আউটসাইড হিটার" },
+    { en: "Setter", bn: "সেটার" },
+    { en: "Middle Blocker", bn: "মিডল ব্লকার" },
+    { en: "Libero", bn: "লিবেরো" },
+  ],
+  Hadudu: [
+    { en: "Raider", bn: "রেইডার" },
+    { en: "Defender", bn: "ডিফেন্ডার" },
+    { en: "All-Rounder", bn: "অল-রাউন্ডার" },
+  ],
+  "Multi-Sport": [
+    { en: "All-Rounder", bn: "অল-রাউন্ডার" },
+    { en: "Team Captain", bn: "দলের অধিনায়ক" },
+    { en: "Utility Player", bn: "ইউটিলিটি খেলোয়াড়" },
+  ],
+};
+
 interface AdminDashboardClientProps {
   initialAuthenticated: boolean;
   initialPlayers: Player[];
@@ -1568,6 +1611,38 @@ export default function AdminDashboardClient({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                {t(
+                  `Quick ${pSport} Positions (click to fill):`,
+                  `${pSport} পজিশন (ক্লিক করে বেছে নিন):`
+                )}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(ROLE_PRESETS[pSport] || []).map((preset) => {
+                  const active =
+                    pRole.trim().toLowerCase() === preset.en.toLowerCase();
+                  return (
+                    <button
+                      key={preset.en}
+                      type="button"
+                      onClick={() => {
+                        setPRole(preset.en);
+                        setPRoleBn(preset.bn);
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#135604] text-white border-[#7AC143]"
+                          : "bg-[var(--bg-surface-low)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[#7AC143]"
+                      }`}
+                    >
+                      {t(preset.en, preset.bn)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
