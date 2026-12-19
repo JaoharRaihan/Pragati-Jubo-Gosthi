@@ -31,6 +31,9 @@ export default function ClubMembersSection({
   const [showAllAdvisory, setShowAllAdvisory] = useState(showAllDefault);
   const [showAllCommittee, setShowAllCommittee] = useState(showAllDefault);
   const [showAllMembers, setShowAllMembers] = useState(showAllDefault);
+  const [rosterView, setRosterView] = useState<"table" | "cards">(
+    showAllDefault ? "table" : "cards"
+  );
   const INITIAL_COMMITTEE_LIMIT = 3;
   const INITIAL_MEMBER_LIMIT = 4;
 
@@ -233,7 +236,238 @@ export default function ClubMembersSection({
         </button>
       </div>
 
-      {/* 1. Club President */}
+      {/* Official View Mode Toggle on /members */}
+      {showAllDefault && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4">
+          <div className="flex items-center gap-3">
+            <div className="relative w-10 h-10 rounded-full overflow-hidden border border-[#7AC143]/60 shrink-0">
+              <Image
+                src="/icon.jpg"
+                alt="Pragati Jubo Gosthi"
+                fill
+                className="object-cover"
+                sizes="40px"
+              />
+            </div>
+            <div>
+              <p className="font-bold text-sm text-[var(--text-primary)]">
+                {t(
+                  "Pragati Jubo Gosthi • Official 2025–2026 Roster",
+                  "প্রগতি যুবগোষ্ঠী • অফিসিয়াল ২০২৫–২০২৬ তালিকা"
+                )}
+              </p>
+              <p className="text-xs text-[var(--text-muted)]">
+                {t(
+                  "Moulovi Bazar, Bauria, Sandwip, Chattogram • Est. 1993",
+                  "মৌলভীবাজার, বাউরিয়া, সন্দ্বীপ, চট্টগ্রাম • স্থাপিত ১৯৯৩"
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => setRosterView("table")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                rosterView === "table"
+                  ? "bg-[#135604] text-white"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {t("Official Roster", "অফিসিয়াল তালিকা")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRosterView("cards")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                rosterView === "cards"
+                  ? "bg-[#135604] text-white"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {t("Photo Cards", "ছবি কার্ড")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Official Letterhead Roster Tables (when on /members in table mode) */}
+      {showAllDefault && rosterView === "table" ? (
+        <div className="flex flex-col gap-8">
+          {/* Sheet 1: Executive Committee 2025-2026 */}
+          <div className="rounded-3xl overflow-hidden bg-[var(--bg-surface)] border-2 border-[#135604]/50 shadow-xl">
+            <div className="bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#1D6B08] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-[#ACF771] shrink-0 bg-white">
+                  <Image
+                    src="/icon.jpg"
+                    alt="Pragati Jubo Gosthi"
+                    fill
+                    className="object-cover"
+                    sizes="56px"
+                  />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold text-[#ACF771] tracking-wider">
+                    {t("Service • Unity • Progress", "সেবা • ঐক্য • প্রগতি")}
+                  </p>
+                  <h3 className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase text-2xl sm:text-3xl tracking-wide">
+                    {t("Executive Committee: 2025–2026", "নির্বাহী কমিটি: ২০২৫-২০২৬")}
+                  </h3>
+                  <p className="text-xs text-[#D6E2CB]">
+                    {t(
+                      "Moulovi Bazar, Bauria, Sandwip, Chattogram • Est. 1993",
+                      "ঠিকানা: মৌলভীবাজার, বাউরিয়া, সন্দ্বীপ, চট্টগ্রাম।"
+                    )}
+                  </p>
+                </div>
+              </div>
+              <div className="text-xs bg-black/30 border border-white/15 rounded-xl px-3.5 py-2.5 text-[#D6E2CB] space-y-0.5">
+                <p>
+                  <strong className="text-[#ACF771]">
+                    {t("Committee Term:", "কমিটির মেয়াদ:")}
+                  </strong>{" "}
+                  {t("2 Years", "২ বছর")}
+                </p>
+                <p>
+                  <strong className="text-[#ACF771]">
+                    {t("Approved Date:", "অনুমোদনের তারিখ:")}
+                  </strong>{" "}
+                  {t("10/01/2025", "১০/০১/২০২৫ ইং")}
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-3 px-4 w-16">{t("SL", "ক্র: নং")}</th>
+                    <th className="py-3 px-3 w-16">{t("Photo", "ছবি")}</th>
+                    <th className="py-3 px-4">{t("Designation", "পদবি")}</th>
+                    <th className="py-3 px-4">{t("Name", "নাম")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...presidents, ...committee].map((m, idx) => (
+                    <tr
+                      key={m._id || m.fullName}
+                      onClick={() => setSelectedMember(m)}
+                      className="border-b border-[var(--border-subtle)]/70 hover:bg-[#7AC143]/10 transition-colors cursor-pointer"
+                    >
+                      <td className="py-3 px-4 font-[family-name:var(--font-source-code-pro)] font-bold text-[#387200] dark:text-[#91DA59]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <div className="relative w-10 h-10 rounded-full overflow-hidden border border-[#7AC143]/60 bg-[#22272A]">
+                          <Image
+                            src={m.photoUrl}
+                            alt={m.fullName}
+                            fill
+                            className="object-cover object-top"
+                            sizes="40px"
+                          />
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
+                        {t(m.designation, m.designationBn || m.designation)}
+                      </td>
+                      <td className="py-3 px-4 font-bold text-[var(--text-primary)]">
+                        {t(m.fullName, m.fullNameBn || m.fullName)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Sheet 2: Respected Advisory Council */}
+          {advisory.length > 0 && (
+            <div className="rounded-3xl overflow-hidden bg-[var(--bg-surface)] border-2 border-amber-500/50 shadow-xl">
+              <div className="bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#1D6B08] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-amber-400 shrink-0 bg-white">
+                    <Image
+                      src="/icon.jpg"
+                      alt="Pragati Jubo Gosthi"
+                      fill
+                      className="object-cover"
+                      sizes="56px"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold text-amber-300 tracking-wider">
+                      {t("Service • Unity • Progress", "সেবা • ঐক্য • প্রগতি")}
+                    </p>
+                    <h3 className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase text-2xl sm:text-3xl tracking-wide">
+                      {t("Respected Advisory Council", "সম্মানিত উপদেষ্টা মণ্ডলী")}
+                    </h3>
+                    <p className="text-xs text-[#D6E2CB]">
+                      {t(
+                        "Moulovi Bazar, Bauria, Sandwip, Chattogram • Est. 1993",
+                        "ঠিকানা: মৌলভীবাজার, বাউরিয়া, সন্দ্বীপ, চট্টগ্রাম।"
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <span className="self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-[#183800]">
+                  {t(
+                    `${advisory.length} Respected Advisors`,
+                    `${advisory.length}জন সম্মানিত উপদেষ্টা`
+                  )}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="py-3 px-4 w-16">{t("SL", "ক্রমিক")}</th>
+                      <th className="py-3 px-3 w-16">{t("Photo", "ছবি")}</th>
+                      <th className="py-3 px-4">{t("Designation", "পদবি")}</th>
+                      <th className="py-3 px-4">{t("Name", "নাম")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {advisory.map((m, idx) => (
+                      <tr
+                        key={m._id || m.fullName}
+                        onClick={() => setSelectedMember(m)}
+                        className="border-b border-[var(--border-subtle)]/70 hover:bg-amber-400/10 transition-colors cursor-pointer"
+                      >
+                        <td className="py-3 px-4 font-[family-name:var(--font-source-code-pro)] font-bold text-amber-600 dark:text-amber-400">
+                          {String(idx + 1).padStart(2, "0")}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-400/70 bg-[#22272A]">
+                            <Image
+                              src={m.photoUrl}
+                              alt={m.fullName}
+                              fill
+                              className="object-cover object-top"
+                              sizes="40px"
+                            />
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
+                          {t(m.designation, m.designationBn || m.designation)}
+                        </td>
+                        <td className="py-3 px-4 font-bold text-[var(--text-primary)]">
+                          {t(m.fullName, m.fullNameBn || m.fullName)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* 1. Club President */}
       {presidents.length > 0 && (
         <div className="flex flex-col gap-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
@@ -400,53 +634,8 @@ export default function ClubMembersSection({
               </button>
             ))}
           </div>
-        </div>
-      )}
 
-      {/* 2. Respected Advisory Council */}
-      {advisory.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] flex items-center gap-1.5">
-            <Award className="w-4 h-4 text-amber-500" />
-            {t(
-              "Respected Advisory Council (সম্মানিত উপদেষ্টা পরিষদ)",
-              "সম্মানিত উপদেষ্টা পরিষদ"
-            )}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {visibleAdvisory.map((m) => (
-              <button
-                key={m._id || m.fullName}
-                type="button"
-                onClick={() => setSelectedMember(m)}
-                className="pjg-card-glow text-left rounded-2xl bg-[var(--bg-surface)] border border-amber-400/50 hover:border-[#7AC143] p-4 flex items-center gap-4 transition-all cursor-pointer"
-              >
-                <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-400/70 shrink-0 bg-[#22272A]">
-                  <Image
-                    src={m.photoUrl}
-                    alt={m.fullName}
-                    fill
-                    className="object-cover object-top"
-                    sizes="64px"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400 text-[#183800]">
-                    {t(m.designation, m.designationBn || m.designation)}
-                  </span>
-                  <h4 className="font-[family-name:var(--font-radio-canada)] font-bold text-base text-[var(--text-primary)] mt-1 truncate">
-                    {t(m.fullName, m.fullNameBn || m.fullName)}
-                  </h4>
-                  <p className="text-[11px] text-[var(--text-muted)] truncate">
-                    {m.serialNo} •{" "}
-                    {m.joinedYear || new Date(m.createdAt).getFullYear()}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          {advisory.length > INITIAL_COMMITTEE_LIMIT && (
+          {committee.length > INITIAL_COMMITTEE_LIMIT && (
             <div className="flex justify-center pt-1">
               {seeMoreHref ? (
                 <Link
@@ -454,27 +643,29 @@ export default function ClubMembersSection({
                   className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors"
                 >
                   {t(
-                    `See More Advisory Council (${advisory.length - INITIAL_COMMITTEE_LIMIT} more) →`,
-                    `আরও উপদেষ্টা দেখুন (${advisory.length - INITIAL_COMMITTEE_LIMIT}জন) →`
+                    `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more) →`,
+                    `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন) →`
                   )}
                 </Link>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setShowAllAdvisory((v) => !v)}
+                  onClick={() => setShowAllCommittee((v) => !v)}
                   className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
-                  {showAllAdvisory
+                  {showAllCommittee
                     ? t("Show Less", "কম দেখুন")
                     : t(
-                        `See More Advisory Council (${advisory.length - INITIAL_COMMITTEE_LIMIT} more)`,
-                        `আরও উপদেষ্টা দেখুন (${advisory.length - INITIAL_COMMITTEE_LIMIT}জন)`
+                        `See More Committee (${committee.length - INITIAL_COMMITTEE_LIMIT} more)`,
+                        `আরও কমিটি দেখুন (${committee.length - INITIAL_COMMITTEE_LIMIT}জন)`
                       )}
                 </button>
               )}
             </div>
           )}
         </div>
+      )}
+        </>
       )}
 
       {/* 3. Approved Club Members */}

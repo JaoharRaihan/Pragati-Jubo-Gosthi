@@ -404,10 +404,15 @@ export async function getApprovedMembers(): Promise<ClubMember[]> {
       })
       .sort({ createdAt: 1 })
       .toArray();
-    return docs.map((d) => ({
+    const mapped = docs.map((d) => ({
       ...(d as unknown as ClubMember),
       _id: d._id.toString(),
     }));
+    return mapped.sort((a, b) =>
+      (a.serialNo || "").localeCompare(b.serialNo || "", undefined, {
+        numeric: true,
+      })
+    );
   } catch (err) {
     console.error("getApprovedMembers fallback:", err);
     return FALLBACK_MEMBERS;
@@ -423,10 +428,15 @@ export async function getAllMembersAdmin(): Promise<ClubMember[]> {
       .find({})
       .sort({ status: -1, createdAt: -1 })
       .toArray();
-    return docs.map((d) => ({
+    const mapped = docs.map((d) => ({
       ...(d as unknown as ClubMember),
       _id: d._id.toString(),
     }));
+    return mapped.sort((a, b) =>
+      (a.serialNo || "").localeCompare(b.serialNo || "", undefined, {
+        numeric: true,
+      })
+    );
   } catch (err) {
     console.error("getAllMembersAdmin fallback:", err);
     return FALLBACK_MEMBERS;
