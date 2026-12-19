@@ -36,16 +36,19 @@ export default async function HomePage() {
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
       <section className="relative overflow-hidden bg-[#0B3502] text-white">
-        <div className="absolute inset-0 opacity-28">
-          <Image
-            src="/images/hero-club-squad.jpg"
-            alt="Pragati Jubo Gosthi Players on Home Ground"
-            fill
-            className="object-cover object-[50%_45%]"
-            priority
-          />
+        <div className="absolute inset-0 opacity-35">
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            poster="/images/hero-club-squad.jpg"
+            className="w-full h-full object-cover object-center"
+          >
+            <source src="/videos/hero-bg.mp4" type="video/mp4" />
+          </video>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/88 via-[#0F4803]/78 to-[#161F18]/88" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/84 via-[#0F4803]/74 to-[#161F18]/84" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
