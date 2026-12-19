@@ -1,7 +1,7 @@
 import { getMatches } from "@/lib/data";
 import MatchesClient from "@/components/MatchesClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export default async function MatchesPage() {
   const matches = await getMatches();

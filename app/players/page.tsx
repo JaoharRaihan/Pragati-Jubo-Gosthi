@@ -1,7 +1,7 @@
 import { getPlayers, getSquadBanner } from "@/lib/data";
 import PlayersClient from "@/components/PlayersClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export default async function PlayersPage() {
   const [players, squadBanner] = await Promise.all([

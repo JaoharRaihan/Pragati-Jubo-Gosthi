@@ -1,7 +1,7 @@
 import { getApprovedMembers } from "@/lib/data";
 import ClubMembersSection from "@/components/ClubMembersSection";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export default async function MembersPage() {
   const members = await getApprovedMembers();

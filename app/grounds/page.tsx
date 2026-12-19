@@ -1,7 +1,7 @@
 import { getFields } from "@/lib/data";
 import GroundExplorer from "@/components/GroundExplorer";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export default async function GroundsPage() {
   const fields = await getFields();

@@ -70,7 +70,7 @@ body {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
   .pjg-marquee-track,
   .pjg-blob-1,
   .pjg-blob-2,

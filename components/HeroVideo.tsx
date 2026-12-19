@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const HERO_VIDEO_SRC =
-  "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
+  "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_1280/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -64,7 +64,7 @@ export default function HeroVideo() {
       loop
       muted
       playsInline
-      preload="auto"
+      preload="metadata"
       poster="/images/hero-club-squad.jpg"
       aria-hidden="true"
       className="w-full h-full object-cover object-center pointer-events-none"

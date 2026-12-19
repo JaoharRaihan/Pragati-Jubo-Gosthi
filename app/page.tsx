@@ -22,7 +22,7 @@ import CoursesSection from "@/components/CoursesSection";
 import HeroVideo from "@/components/HeroVideo";
 import T from "@/components/T";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export default async function HomePage() {
   const [players, matches, gallery, members, fields, squadBanner] =
