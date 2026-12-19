@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, ExternalLink, ImagePlus, MapPin, Users, X, ZoomIn } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, ExternalLink, ImagePlus, MapPin, Users, X, ZoomIn } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import type { ClubField } from "@/lib/types";
 
@@ -20,10 +20,7 @@ export default function GroundExplorer({
   const [activeId, setActiveId] = useState<string>(
     fields[0]?._id || fields[0]?.name || ""
   );
-  const [zoomPhoto, setZoomPhoto] = useState<{
-    url: string;
-    caption?: string;
-  } | null>(null);
+  const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const [showAllPhotos, setShowAllPhotos] = useState(showAllDefault);
 
   const INITIAL_PHOTO_LIMIT = 3;
@@ -74,6 +71,7 @@ export default function GroundExplorer({
                 onClick={() => {
                   setActiveId(key);
                   setShowAllPhotos(false);
+                  setZoomIndex(null);
                 }}
                 className={`text-left rounded-2xl p-5 border transition-all cursor-pointer ${
                   isActive
@@ -198,7 +196,7 @@ export default function GroundExplorer({
                     <button
                       key={`${photo.url}-${i}`}
                       type="button"
-                      onClick={() => setZoomPhoto(photo)}
+                      onClick={() => setZoomIndex(i)}
                       className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/15 bg-black/40 cursor-pointer text-left"
                     >
                       <Image
@@ -258,36 +256,70 @@ export default function GroundExplorer({
       </div>
 
       {/* Field Photo Lightbox */}
-      {zoomPhoto && (
+      {zoomIndex !== null && active.photos[zoomIndex] && (
         <div
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setZoomPhoto(null)}
+          onClick={() => setZoomIndex(null)}
         >
           <div
             className="relative w-full max-w-4xl flex flex-col gap-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between text-white">
-              <p className="font-semibold text-sm sm:text-base">
-                {zoomPhoto.caption || active.name}
-              </p>
+            <div className="flex items-center justify-between gap-3 text-white">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <p className="font-semibold text-sm sm:text-base truncate">
+                  {active.photos[zoomIndex].caption || active.name}
+                </p>
+                {active.photos.length > 1 && (
+                  <span className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-[#ACF771] tabular-nums">
+                    {zoomIndex + 1} / {active.photos.length}
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
-                onClick={() => setZoomPhoto(null)}
+                onClick={() => setZoomIndex(null)}
                 aria-label="Close photo"
-                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="relative w-full h-[70vh] rounded-2xl overflow-hidden bg-black border border-white/15">
+            <div className="relative w-full h-[65vh] sm:h-[70vh] rounded-2xl overflow-hidden bg-black border border-white/15">
               <Image
-                src={zoomPhoto.url}
-                alt={zoomPhoto.caption || active.name}
+                src={active.photos[zoomIndex].url}
+                alt={active.photos[zoomIndex].caption || active.name}
                 fill
                 className="object-contain"
                 sizes="100vw"
               />
+              {active.photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoomIndex(
+                        (zoomIndex - 1 + active.photos.length) %
+                          active.photos.length
+                      )
+                    }
+                    aria-label="Previous photo"
+                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-black/70 hover:bg-[#135604] text-white border border-white/20 shadow-lg cursor-pointer transition-colors"
+                  >
+                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoomIndex((zoomIndex + 1) % active.photos.length)
+                    }
+                    aria-label="Next photo"
+                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-black/70 hover:bg-[#135604] text-white border border-white/20 shadow-lg cursor-pointer transition-colors"
+                  >
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
