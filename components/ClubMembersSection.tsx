@@ -41,6 +41,7 @@ export default function ClubMembersSection({
   >("Lifetime Member (আজীবন সদস্য)");
   const [agreed, setAgreed] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>("");
   const [compressInfo, setCompressInfo] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitMsg, setSubmitMsg] = useState<{
@@ -61,6 +62,7 @@ export default function ClubMembersSection({
   const handleSelectPhoto = async (file: File | null) => {
     if (!file) {
       setPhotoFile(null);
+      setPhotoPreview("");
       setCompressInfo("");
       return;
     }
@@ -69,6 +71,7 @@ export default function ClubMembersSection({
       quality: 0.78,
     });
     setPhotoFile(res.file);
+    setPhotoPreview(URL.createObjectURL(res.file));
     setCompressInfo(
       `Compressed: ${formatBytes(res.originalBytes)} → ${formatBytes(res.compressedBytes)}`
     );
@@ -183,7 +186,39 @@ export default function ClubMembersSection({
           className="inline-flex items-center gap-2 self-start px-5 py-3 rounded-full text-sm font-semibold bg-[#135604] text-white hover:bg-[#2E6F1E] transition-colors cursor-pointer min-h-[44px] shadow-md"
         >
           <UserPlus className="w-4 h-4 text-[#ACF771]" />
-          {t("Join Club (সদস্য ফরম)", "ক্লাবে যোগ দিন (সদস্য ফরম)")}
+          {t("Become a Member", "ক্লাবের সদস্য হোন")}
+        </button>
+      </div>
+
+      {/* Dedicated Become a Member Invitation Card */}
+      <div className="pjg-card-glow rounded-3xl bg-gradient-to-r from-[#135604] to-[#22272A] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border border-[#7AC143]/40">
+        <div className="flex flex-col gap-1.5 max-w-xl">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#ACF771]">
+            {t("Official Membership • Est. 1993", "অফিসিয়াল সদস্যপদ • প্রতিষ্ঠিত ১৯৯৩")}
+          </span>
+          <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl sm:text-3xl">
+            {t(
+              "Become a Member of Pragati Jubo Gosthi",
+              "প্রগতি যুব গোষ্ঠীর সদস্য হোন"
+            )}
+          </h3>
+          <p className="text-xs sm:text-sm text-[#DEE4DF] leading-relaxed">
+            {t(
+              "Fill out the official membership form (সদস্য ফরম). Your application goes directly to our Club Admin for review and appears under Club Members once approved.",
+              "অফিসিয়াল সদস্য ফরম পূরণ করুন। আপনার আবেদন সরাসরি অ্যাডমিন প্যানেলে জমা হবে এবং অনুমোদনের পর ক্লাব সদস্য তালিকায় যুক্ত হবে।"
+            )}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setJoinOpen(true);
+            setSubmitMsg(null);
+          }}
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors cursor-pointer shrink-0 min-h-[44px]"
+        >
+          <UserPlus className="w-4 h-4" />
+          {t("Open Membership Form", "সদস্য ফরম খুলুন")}
         </button>
       </div>
 
@@ -462,11 +497,17 @@ export default function ClubMembersSection({
                 </div>
               )}
 
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#135604] dark:text-[#91D87A]">
+                  {t("1. Personal Information", "১. ব্যক্তিগত তথ্য")}
+                </span>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="text"
                   required
-                  placeholder="Full Name (পূর্ণ নাম) *"
+                  placeholder={t("Full Name (পূর্ণ নাম) *", "পূর্ণ নাম *")}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -474,7 +515,10 @@ export default function ClubMembersSection({
                 <input
                   type="text"
                   required
-                  placeholder="Father's / Husband's Name (পিতা/স্বামীর নাম) *"
+                  placeholder={t(
+                    "Father's / Husband's Name (পিতা/স্বামীর নাম) *",
+                    "পিতা/স্বামীর নাম *"
+                  )}
                   value={fatherOrHusbandName}
                   onChange={(e) => setFatherOrHusbandName(e.target.value)}
                   className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -482,7 +526,7 @@ export default function ClubMembersSection({
                 <input
                   type="text"
                   required
-                  placeholder="Mother's Name (মাতার নাম) *"
+                  placeholder={t("Mother's Name (মাতার নাম) *", "মাতার নাম *")}
                   value={motherName}
                   onChange={(e) => setMotherName(e.target.value)}
                   className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -490,7 +534,10 @@ export default function ClubMembersSection({
                 <input
                   type="text"
                   required
-                  placeholder="Date of Birth (জন্ম তারিখ e.g. 18/11/2001) *"
+                  placeholder={t(
+                    "Date of Birth (e.g. 18/11/2001) *",
+                    "জন্ম তারিখ (যেমন: ১৮/১১/২০০১) *"
+                  )}
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
                   className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -498,7 +545,7 @@ export default function ClubMembersSection({
                 <input
                   type="text"
                   required
-                  placeholder="NID Number (জাতীয় পরিচয়পত্র নং) *"
+                  placeholder={t("NID Number (জাতীয় পরিচয়পত্র নং) *", "জাতীয় পরিচয়পত্র নং *")}
                   value={nidNumber}
                   onChange={(e) => setNidNumber(e.target.value)}
                   className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -506,7 +553,7 @@ export default function ClubMembersSection({
                 <input
                   type="tel"
                   required
-                  placeholder="Mobile Number (মোবাইল নম্বর) *"
+                  placeholder={t("Mobile Number (মোবাইল নম্বর) *", "মোবাইল নম্বর *")}
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
                   className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -516,7 +563,7 @@ export default function ClubMembersSection({
               <input
                 type="text"
                 required
-                placeholder="Permanent Address (স্থায়ী ঠিকানা) *"
+                placeholder={t("Permanent Address (স্থায়ী ঠিকানা) *", "স্থায়ী ঠিকানা *")}
                 value={permanentAddress}
                 onChange={(e) => setPermanentAddress(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
@@ -525,13 +572,17 @@ export default function ClubMembersSection({
               <input
                 type="text"
                 required
-                placeholder="Present Address (বর্তমান ঠিকানা) *"
+                placeholder={t("Present Address (বর্তমান ঠিকানা) *", "বর্তমান ঠিকানা *")}
                 value={presentAddress}
                 onChange={(e) => setPresentAddress(e.target.value)}
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#135604] dark:text-[#91D87A] pt-1">
+                {t("2. Membership Type & Photo", "২. সদস্যের ধরন ও ছবি")}
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                 <select
                   value={membershipType}
                   onChange={(e) =>
@@ -551,22 +602,34 @@ export default function ClubMembersSection({
                   </option>
                 </select>
 
-                <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)]">
-                  Passport Photo (auto-compressed)
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) =>
-                      handleSelectPhoto(e.target.files?.[0] || null)
-                    }
-                    className="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
-                  />
-                  {compressInfo && (
-                    <span className="text-[11px] text-[#135604] dark:text-[#91D87A]">
-                      {compressInfo}
-                    </span>
+                <div className="flex items-center gap-3">
+                  {photoPreview && (
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-[#7AC143] shrink-0">
+                      <Image
+                        src={photoPreview}
+                        alt="Photo preview"
+                        fill
+                        className="object-cover object-top"
+                      />
+                    </div>
                   )}
-                </label>
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)] min-w-0">
+                    {t("Passport Photo (auto-compressed)", "পাসপোর্ট ছবি (অটো-কমপ্রেসড)")}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) =>
+                        handleSelectPhoto(e.target.files?.[0] || null)
+                      }
+                      className="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
+                    />
+                    {compressInfo && (
+                      <span className="text-[11px] text-[#135604] dark:text-[#91D87A]">
+                        {compressInfo}
+                      </span>
+                    )}
+                  </label>
+                </div>
               </div>
 
               <label className="flex items-start gap-2.5 text-xs text-[var(--text-muted)] bg-[var(--bg-surface-low)] p-3 rounded-xl">
