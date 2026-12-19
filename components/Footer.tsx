@@ -104,11 +104,8 @@ export default function Footer() {
                 "প্রিয় বাউরিয়া, মৌলভীবাজার ও প্রগতি যুব গোষ্ঠীর প্রবীণ-নবীন সবার প্রতি ভালোবাসার উপহার"
               )}
             </p>
-            <a
-              href="https://binary-poets.github.io/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative w-7 h-7 rounded-lg overflow-hidden bg-white border border-[#7AC143]/50 shrink-0 hover:scale-105 transition-transform"
+            <div
+              className="relative w-7 h-7 rounded-lg overflow-hidden bg-white border border-[#7AC143]/50 shrink-0"
               title="Binary Poets"
             >
               <Image
@@ -118,7 +115,7 @@ export default function Footer() {
                 className="object-contain p-0.5"
                 sizes="28px"
               />
-            </a>
+            </div>
           </div>
         </div>
       </div>
