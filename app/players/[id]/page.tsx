@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
+  Crown,
   Share2,
   Shield,
   Trophy,
@@ -175,7 +176,13 @@ export default async function PlayerProfilePage({
               <T en="Back to Club Squad" bn="ক্লাব স্কোয়াডে ফিরুন" />
             </Link>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              {player.isLegend && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-amber-300 to-yellow-500 text-[#183800] shadow">
+                  <Crown className="w-3.5 h-3.5" />
+                  <T en="Club Legend" bn="ক্লাব কিংবদন্তি" />
+                </span>
+              )}
               {player.isCaptain && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-[#183800]">
                   <UserCheck className="w-3.5 h-3.5" />

@@ -57,6 +57,7 @@ export async function POST(req: NextRequest) {
       roleBn: body.roleBn ? String(body.roleBn).trim() : "",
       ageTrack: body.ageTrack || "Adults (20–49)",
       isCaptain: Boolean(body.isCaptain),
+      isLegend: Boolean(body.isLegend),
       matchesPlayed: Number(body.matchesPlayed) || 0,
       joinedYear: Number(body.joinedYear) || new Date().getFullYear(),
       highlights: String(body.highlights || "").trim(),

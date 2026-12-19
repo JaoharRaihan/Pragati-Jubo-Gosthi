@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
+  Crown,
   Search,
   UserCheck,
   X,
@@ -46,6 +47,7 @@ export default function PlayersClient({
   const { lang, t } = useLanguage();
   const [sportFilter, setSportFilter] = useState("All");
   const [ageFilter, setAgeFilter] = useState("All Ages");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "legend">("all");
   const [search, setSearch] = useState("");
   const [zoomSquad, setZoomSquad] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -55,14 +57,20 @@ export default function PlayersClient({
     return players.filter((p) => {
       const matchSport = sportFilter === "All" || p.sport === sportFilter;
       const matchAge = ageFilter === "All Ages" || p.ageTrack === ageFilter;
+      const matchStatus =
+        statusFilter === "all"
+          ? true
+          : statusFilter === "legend"
+          ? Boolean(p.isLegend)
+          : !p.isLegend;
       const matchSearch =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.role.toLowerCase().includes(q) ||
         String(p.jerseyNumber).includes(q);
-      return matchSport && matchAge && matchSearch;
+      return matchSport && matchAge && matchStatus && matchSearch;
     });
-  }, [players, sportFilter, ageFilter, search]);
+  }, [players, sportFilter, ageFilter, statusFilter, search]);
 
   const scrollCarousel = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -166,24 +174,52 @@ export default function PlayersClient({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--border-subtle)]">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
-            {t("Age Track:", "বয়স বিভাগ:")}
-          </span>
-          {AGE_TRACKS.map((track) => (
-            <button
-              key={track}
-              type="button"
-              onClick={() => setAgeFilter(track)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-                ageFilter === track
-                  ? "bg-[#7AC143] text-[#183800]"
-                  : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {translateFilter(track, lang)}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+              {t("Age Track:", "বয়স বিভাগ:")}
+            </span>
+            {AGE_TRACKS.map((track) => (
+              <button
+                key={track}
+                type="button"
+                onClick={() => setAgeFilter(track)}
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                  ageFilter === track
+                    ? "bg-[#7AC143] text-[#183800]"
+                    : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {translateFilter(track, lang)}
+              </button>
+            ))}
+          </div>
+
+          {/* Active vs Club Legends Filter */}
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+            {(
+              [
+                { id: "all", en: "All", bn: "সবাই" },
+                { id: "active", en: "Active", bn: "সক্রিয়" },
+                { id: "legend", en: "Legends ⭐", bn: "কিংবদন্তি ⭐" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStatusFilter(opt.id)}
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                  statusFilter === opt.id
+                    ? opt.id === "legend"
+                      ? "bg-amber-400 text-[#183800]"
+                      : "bg-[#135604] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {t(opt.en, opt.bn)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -228,12 +264,20 @@ export default function PlayersClient({
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/55 backdrop-blur-sm text-[#ACF771] border border-[#7AC143]/40">
                       {translateFilter(player.sport, lang)}
                     </span>
-                    {player.isCaptain && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
-                        <UserCheck className="w-3 h-3" />
-                        {t("CPT", "অধিনায়ক")}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1">
+                      {player.isLegend && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-amber-300 to-yellow-500 text-[#183800] shadow">
+                          <Crown className="w-3 h-3" />
+                          {t("LEGEND", "কিংবদন্তি")}
+                        </span>
+                      )}
+                      {player.isCaptain && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
+                          <UserCheck className="w-3 h-3" />
+                          {t("CPT", "অধিনায়ক")}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Player Portrait */}

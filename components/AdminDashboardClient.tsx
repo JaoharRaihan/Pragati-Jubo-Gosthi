@@ -242,6 +242,7 @@ export default function AdminDashboardClient({
   const [pRoleBn, setPRoleBn] = useState("");
   const [pAgeTrack, setPAgeTrack] = useState<AgeTrack>("Adults (20–49)");
   const [pIsCaptain, setPIsCaptain] = useState(false);
+  const [pIsLegend, setPIsLegend] = useState(false);
   const [pMatches, setPMatches] = useState("0");
   const [pJoinedYear, setPJoinedYear] = useState(
     String(new Date().getFullYear())
@@ -671,6 +672,7 @@ export default function AdminDashboardClient({
     setPRoleBn(p.roleBn || "");
     setPAgeTrack(p.ageTrack || "Adults (20–49)");
     setPIsCaptain(Boolean(p.isCaptain));
+    setPIsLegend(Boolean(p.isLegend));
     setPMatches(String(p.baseMatchesPlayed ?? p.matchesPlayed ?? 0));
     setPJoinedYear(
       String(p.joinedYear || new Date(p.createdAt).getFullYear())
@@ -700,6 +702,7 @@ export default function AdminDashboardClient({
     setPFile(null);
     setPCompressInfo("");
     setPIsCaptain(false);
+    setPIsLegend(false);
   };
 
   const handlePlayerSubmit = async (e: React.FormEvent) => {
@@ -725,6 +728,7 @@ export default function AdminDashboardClient({
             roleBn: pRoleBn,
             ageTrack: pAgeTrack,
             isCaptain: pIsCaptain,
+            isLegend: pIsLegend,
             matchesPlayed: Number(pMatches) || 0,
             joinedYear: Number(pJoinedYear) || new Date().getFullYear(),
             highlights: pHighlights,
@@ -761,6 +765,7 @@ export default function AdminDashboardClient({
           roleBn: pRoleBn,
           ageTrack: pAgeTrack,
           isCaptain: pIsCaptain,
+          isLegend: pIsLegend,
           matchesPlayed: Number(pMatches) || 0,
           joinedYear: Number(pJoinedYear) || new Date().getFullYear(),
           highlights: pHighlights,
@@ -789,6 +794,7 @@ export default function AdminDashboardClient({
       setPFile(null);
       setPCompressInfo("");
       setPIsCaptain(false);
+      setPIsLegend(false);
       notify("ok", "Player added to club squad!");
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Failed to add player.");
@@ -2191,15 +2197,27 @@ export default function AdminDashboardClient({
               />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-sm text-[var(--text-primary)]">
-              <input
-                type="checkbox"
-                checked={pIsCaptain}
-                onChange={(e) => setPIsCaptain(e.target.checked)}
-                className="rounded"
-              />
-              Mark as Team Captain / Vice-Captain
-            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="inline-flex items-center gap-2 text-sm text-[var(--text-primary)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={pIsCaptain}
+                  onChange={(e) => setPIsCaptain(e.target.checked)}
+                  className="rounded"
+                />
+                {t("Team Captain / Vice-Captain", "দলের অধিনায়ক / সহ-অধিনায়ক")}
+              </label>
+
+              <label className="inline-flex items-center gap-2 text-sm font-semibold text-amber-600 dark:text-amber-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={pIsLegend}
+                  onChange={(e) => setPIsLegend(e.target.checked)}
+                  className="rounded"
+                />
+                {t("Club Legend ⭐", "ক্লাব কিংবদন্তি ⭐")}
+              </label>
+            </div>
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               Player Photo (optional, auto-compressed)
@@ -2260,7 +2278,7 @@ export default function AdminDashboardClient({
                   </div>
                   <div>
                     <p className="font-semibold text-sm text-[var(--text-primary)]">
-                      #{p.jerseyNumber} {p.name}
+                      #{p.jerseyNumber} {p.name} {p.isLegend ? "⭐" : ""}
                     </p>
                     <p className="text-xs text-[var(--text-muted)]">
                       {p.sport} • {p.role}

@@ -47,6 +47,7 @@ export interface Player {
   roleBn?: string;
   ageTrack: AgeTrack;
   isCaptain?: boolean;
+  isLegend?: boolean;
   matchesPlayed: number;
   baseMatchesPlayed?: number;
   matchStats?: PlayerMatchStats;

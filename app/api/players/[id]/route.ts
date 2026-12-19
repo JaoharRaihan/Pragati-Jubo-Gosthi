@@ -29,6 +29,7 @@ export async function PATCH(
       "roleBn",
       "ageTrack",
       "isCaptain",
+      "isLegend",
       "matchesPlayed",
       "joinedYear",
       "highlights",
