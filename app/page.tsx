@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Calendar, ExternalLink, MapPin, Star, UserPlus, Users } from "lucide-react";
 import {
   getApprovedMembers,
-  getFacebookPosts,
+  // getFacebookPosts, // Hidden until Social & Live Updates is resumed
   getFields,
   getGalleryImages,
   getMatches,
@@ -17,22 +17,20 @@ import HeritageTimeline from "@/components/HeritageTimeline";
 import GroundExplorer from "@/components/GroundExplorer";
 import ClubMembersSection from "@/components/ClubMembersSection";
 import CoursesSection from "@/components/CoursesSection";
-import FacebookHub from "@/components/FacebookHub";
+// import FacebookHub from "@/components/FacebookHub"; // Hidden until Social & Live Updates is resumed
 import HeroVideo from "@/components/HeroVideo";
 import T from "@/components/T";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [players, matches, gallery, members, fields, facebookPosts] =
-    await Promise.all([
-      getPlayers(),
-      getMatches(),
-      getGalleryImages(),
-      getApprovedMembers(),
-      getFields(),
-      getFacebookPosts(),
-    ]);
+  const [players, matches, gallery, members, fields] = await Promise.all([
+    getPlayers(),
+    getMatches(),
+    getGalleryImages(),
+    getApprovedMembers(),
+    getFields(),
+  ]);
 
   const upcomingMatches = matches.filter((m) => m.status === "upcoming");
   const nextMatch = upcomingMatches[0];
@@ -245,13 +243,14 @@ export default async function HomePage() {
         <CoursesSection />
       </section>
 
-      {/* 6. Pragati on Facebook (Live Feed + Featured Posts/Reels) */}
+      {/* 6. Pragati on Facebook (Hidden for future work)
       <section
         id="facebook"
         className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 border-t border-[var(--border-subtle)]/60"
       >
         <FacebookHub posts={facebookPosts} />
       </section>
+      */}
 
       {/* Subtle Admin Link */}
       <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 flex items-center justify-between gap-4 flex-wrap text-sm text-[var(--text-muted)]">
