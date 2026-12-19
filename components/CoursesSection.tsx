@@ -1370,7 +1370,7 @@ export default function CoursesSection({
   showAllDefault?: boolean;
 }) {
   const { t } = useLanguage();
-  const [kindTab, setKindTab] = useState<"video" | "course" | "olympics">("video");
+  const [kindTab, setKindTab] = useState<"video" | "course" | "olympics">("olympics");
   const [sportTab, setSportTab] = useState<"football" | "cricket">("football");
   const [olympicCat, setOlympicCat] = useState<
     "all" | "track" | "team" | "combat" | "strength" | "endurance"
@@ -1410,14 +1410,28 @@ export default function CoursesSection({
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
             {t(
-              "Online Courses, Videos & Olympic Sports",
-              "অনলাইন কোর্স, ভিডিও ও অলিম্পিক ক্রীড়া"
+              "Olympic Sports, Videos & Online Courses",
+              "অলিম্পিক ক্রীড়া, ভিডিও ও অনলাইন কোর্স"
             )}
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => {
+                setKindTab("olympics");
+                setShowAll(showAllDefault);
+              }}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                kindTab === "olympics"
+                  ? "bg-[#135604] text-white"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              {t("Olympic Sports 🏅", "অলিম্পিক ক্রীড়া 🏅")}
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -1445,20 +1459,6 @@ export default function CoursesSection({
               }`}
             >
               {t("Courses", "কোর্স")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setKindTab("olympics");
-                setShowAll(showAllDefault);
-              }}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                kindTab === "olympics"
-                  ? "bg-[#135604] text-white"
-                  : "text-[var(--text-muted)]"
-              }`}
-            >
-              {t("Olympic Sports 🏅", "অলিম্পিক ক্রীড়া 🏅")}
             </button>
           </div>
 
