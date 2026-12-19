@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import type { GalleryImage } from "@/lib/types";
 import { useLanguage } from "./LanguageProvider";
 import { translateFilter } from "@/lib/translateLabel";
@@ -21,9 +21,53 @@ export default function GalleryClient({
   const [yearFilter, setYearFilter] = useState<string>("All");
   const [sportFilter, setSportFilter] = useState<string>("All");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [activePhotoIndex, setActivePhotoIndex] = useState<number>(0);
   const [showAll, setShowAll] = useState(showAllDefault);
 
   const INITIAL_LIMIT = 4;
+
+  // Group both new multi-image posts (imageUrls[]) and legacy "(i/N)" batch uploads into single memory cards
+  const groupedImages = useMemo(() => {
+    type GroupedGalleryItem = GalleryImage & { allPhotos: string[] };
+    const result: GroupedGalleryItem[] = [];
+    const batchMap = new Map<string, GroupedGalleryItem>();
+
+    for (const img of images) {
+      const photos =
+        img.imageUrls && img.imageUrls.length > 0
+          ? img.imageUrls
+          : [img.imageUrl];
+
+      const batchMatch = img.title.match(/^(.*)\s+\(\d+\/\d+\)$/);
+      if (batchMatch && photos.length === 1) {
+        const baseTitle = batchMatch[1].trim();
+        const baseTitleBn = (img.titleBn || "")
+          .replace(/\s+\(\d+\/\d+\)$/, "")
+          .trim();
+        const key = `${baseTitle}__${img.year}__${img.event}__${img.sport}`;
+        const existing = batchMap.get(key);
+        if (existing) {
+          existing.allPhotos.push(photos[0]);
+          continue;
+        }
+        const entry: GroupedGalleryItem = {
+          ...img,
+          title: baseTitle,
+          titleBn: baseTitleBn || img.titleBn,
+          allPhotos: [...photos],
+        };
+        batchMap.set(key, entry);
+        result.push(entry);
+      } else {
+        result.push({
+          ...img,
+          allPhotos: photos,
+        });
+      }
+    }
+
+    return result;
+  }, [images]);
 
   const years = useMemo(() => {
     const set = Array.from(new Set(images.map((i) => String(i.year)))).sort(
@@ -38,33 +82,50 @@ export default function GalleryClient({
   }, [images]);
 
   const filtered = useMemo(() => {
-    return images.filter((img) => {
+    return groupedImages.filter((img) => {
       const matchYear = yearFilter === "All" || String(img.year) === yearFilter;
       const matchSport = sportFilter === "All" || img.sport === sportFilter;
       return matchYear && matchSport;
     });
-  }, [images, yearFilter, sportFilter]);
+  }, [groupedImages, yearFilter, sportFilter]);
 
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
+
+  const activeItem = activeIndex !== null ? filtered[activeIndex] : null;
+  const activePhotos = activeItem?.allPhotos || [];
+  const currentPhotoSrc =
+    activePhotos[activePhotoIndex] || activeItem?.imageUrl || "";
 
   useEffect(() => {
     if (activeIndex === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveIndex(null);
-      if (e.key === "ArrowRight")
-        setActiveIndex((idx) =>
-          idx === null ? null : (idx + 1) % filtered.length
-        );
-      if (e.key === "ArrowLeft")
-        setActiveIndex((idx) =>
-          idx === null ? null : (idx - 1 + filtered.length) % filtered.length
-        );
+      if (e.key === "ArrowRight") {
+        if (activePhotos.length > 1) {
+          setActivePhotoIndex((p) => (p + 1) % activePhotos.length);
+        } else {
+          setActiveIndex((idx) =>
+            idx === null ? null : (idx + 1) % filtered.length
+          );
+          setActivePhotoIndex(0);
+        }
+      }
+      if (e.key === "ArrowLeft") {
+        if (activePhotos.length > 1) {
+          setActivePhotoIndex(
+            (p) => (p - 1 + activePhotos.length) % activePhotos.length
+          );
+        } else {
+          setActiveIndex((idx) =>
+            idx === null ? null : (idx - 1 + filtered.length) % filtered.length
+          );
+          setActivePhotoIndex(0);
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeIndex, filtered.length]);
-
-  const activeItem = activeIndex !== null ? filtered[activeIndex] : null;
+  }, [activeIndex, filtered.length, activePhotos.length]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -132,8 +193,11 @@ export default function GalleryClient({
             <button
               key={item._id || item.title}
               type="button"
-              onClick={() => setActiveIndex(idx)}
-              className="pjg-card-glow group text-left rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] transition-all flex flex-col"
+              onClick={() => {
+                setActiveIndex(idx);
+                setActivePhotoIndex(0);
+              }}
+              className="pjg-card-glow group text-left rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#7AC143] transition-all flex flex-col cursor-pointer"
             >
               <div className="relative h-60 w-full bg-[#22272A] overflow-hidden">
                 <Image
@@ -151,6 +215,12 @@ export default function GalleryClient({
                     {item.sport}
                   </span>
                 </div>
+                {item.allPhotos.length > 1 && (
+                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-black/75 text-white border border-[#7AC143]/50">
+                    <Images className="w-3.5 h-3.5 text-[#ACF771]" />
+                    {item.allPhotos.length}
+                  </span>
+                )}
               </div>
               <div className="p-4 flex flex-col gap-1.5">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] inline-flex items-center gap-1">
@@ -229,25 +299,29 @@ export default function GalleryClient({
               </button>
             </div>
 
-            <div className="relative w-full h-[55vh] sm:h-[65vh] rounded-2xl overflow-hidden bg-black border border-white/15">
+            <div className="relative w-full h-[48vh] sm:h-[58vh] rounded-2xl overflow-hidden bg-black border border-white/15">
               <Image
-                src={activeItem.imageUrl}
+                src={currentPhotoSrc}
                 alt={activeItem.title}
                 fill
                 className="object-contain"
                 sizes="100vw"
               />
-              {filtered.length > 1 && (
+              {activePhotos.length > 1 && (
                 <>
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-black/70 text-[#ACF771] border border-white/15">
+                    {activePhotoIndex + 1} / {activePhotos.length}
+                  </span>
                   <button
                     type="button"
                     aria-label="Previous photo"
                     onClick={() =>
-                      setActiveIndex(
-                        (activeIndex - 1 + filtered.length) % filtered.length
+                      setActivePhotoIndex(
+                        (activePhotoIndex - 1 + activePhotos.length) %
+                          activePhotos.length
                       )
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/60 hover:bg-black text-white"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/60 hover:bg-black text-white cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -255,9 +329,11 @@ export default function GalleryClient({
                     type="button"
                     aria-label="Next photo"
                     onClick={() =>
-                      setActiveIndex((activeIndex + 1) % filtered.length)
+                      setActivePhotoIndex(
+                        (activePhotoIndex + 1) % activePhotos.length
+                      )
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/60 hover:bg-black text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/60 hover:bg-black text-white cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -265,9 +341,34 @@ export default function GalleryClient({
               )}
             </div>
 
-            {activeItem.caption && (
+            {activePhotos.length > 1 && (
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-28 overflow-y-auto p-1">
+                {activePhotos.map((src, pIdx) => (
+                  <button
+                    key={`${src}-${pIdx}`}
+                    type="button"
+                    onClick={() => setActivePhotoIndex(pIdx)}
+                    className={`relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                      pIdx === activePhotoIndex
+                        ? "border-[#7AC143] scale-[1.03]"
+                        : "border-white/15 opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={src}
+                      alt={`${activeItem.title} ${pIdx + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="140px"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {(activeItem.caption || activeItem.captionBn) && (
               <p className="text-sm text-[#DEE4DF] text-center">
-                {activeItem.caption}
+                {t(activeItem.caption, activeItem.captionBn || activeItem.caption)}
               </p>
             )}
           </div>

@@ -88,6 +88,7 @@ export interface GalleryImage {
   year: number;
   sport: SportCategory;
   imageUrl: string;
+  imageUrls?: string[];
   publicId?: string;
   createdAt: string;
 }

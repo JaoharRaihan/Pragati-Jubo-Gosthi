@@ -32,9 +32,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    if (!body?.title || !body?.imageUrl) {
+    const incomingUrls: string[] = Array.isArray(body?.imageUrls)
+      ? body.imageUrls.map((u: unknown) => String(u).trim()).filter(Boolean)
+      : [];
+    const primaryUrl = incomingUrls[0] || String(body?.imageUrl || "").trim();
+
+    if (!body?.title || !primaryUrl) {
       return NextResponse.json(
-        { error: "Title and image URL are required." },
+        { error: "Title and at least one image are required." },
         { status: 400 }
       );
     }
@@ -47,7 +52,8 @@ export async function POST(req: NextRequest) {
       event: String(body.event || "Club Archive").trim(),
       year: Number(body.year) || new Date().getFullYear(),
       sport: body.sport || "Multi-Sport",
-      imageUrl: String(body.imageUrl).trim(),
+      imageUrl: primaryUrl,
+      imageUrls: incomingUrls.length > 0 ? incomingUrls : [primaryUrl],
       publicId: body.publicId ? String(body.publicId) : undefined,
       createdAt: new Date().toISOString(),
     };

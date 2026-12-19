@@ -313,10 +313,12 @@ export default function AdminDashboardClient({
     setGSubmitting(true);
     try {
       if (editingGalleryId) {
-        let imageUrl: string | undefined;
+        let uploadedUrls: string[] = [];
         if (gFiles.length > 0) {
-          const uploaded = await uploadFile(gFiles[0], "gallery");
-          imageUrl = uploaded.url;
+          for (const f of gFiles) {
+            const uploaded = await uploadFile(f, "gallery");
+            uploadedUrls.push(uploaded.url);
+          }
         }
         const res = await fetch(`/api/gallery/${editingGalleryId}`, {
           method: "PATCH",
@@ -328,7 +330,7 @@ export default function AdminDashboardClient({
             year: Number(gYear) || new Date().getFullYear(),
             sport: gSport,
             caption: gCaption,
-            ...(imageUrl ? { imageUrl } : {}),
+            ...(uploadedUrls.length > 0 ? { imageUrls: uploadedUrls } : {}),
           }),
         });
         if (!res.ok) throw new Error("Failed to update gallery entry.");
@@ -343,41 +345,40 @@ export default function AdminDashboardClient({
         return;
       }
 
-      const created: GalleryImage[] = [];
-      for (let i = 0; i < gFiles.length; i++) {
-        const uploaded = await uploadFile(gFiles[i], "gallery");
-        const titleForItem =
-          gFiles.length > 1 ? `${gTitle} (${i + 1}/${gFiles.length})` : gTitle;
-        const res = await fetch("/api/gallery", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: titleForItem,
-            titleBn: gTitleBn
-              ? gFiles.length > 1
-                ? `${gTitleBn} (${i + 1}/${gFiles.length})`
-                : gTitleBn
-              : "",
-            event: gEvent || "Club Archive",
-            year: Number(gYear) || new Date().getFullYear(),
-            sport: gSport,
-            caption: gCaption,
-            imageUrl: uploaded.url,
-            publicId: uploaded.publicId,
-          }),
-        });
-        if (!res.ok) throw new Error("Failed to save gallery entry.");
-        const data = await res.json();
-        created.push(data.image);
+      const uploadedItems: { url: string; publicId?: string }[] = [];
+      for (const f of gFiles) {
+        const uploaded = await uploadFile(f, "gallery");
+        uploadedItems.push(uploaded);
       }
-      setGallery((prev) => [...created.reverse(), ...prev]);
+
+      const res = await fetch("/api/gallery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: gTitle,
+          titleBn: gTitleBn || "",
+          event: gEvent || "Club Archive",
+          year: Number(gYear) || new Date().getFullYear(),
+          sport: gSport,
+          caption: gCaption,
+          imageUrl: uploadedItems[0].url,
+          imageUrls: uploadedItems.map((u) => u.url),
+          publicId: uploadedItems[0].publicId,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to save gallery entry.");
+      const data = await res.json();
+      setGallery((prev) => [data.image, ...prev]);
       setGTitle("");
       setGTitleBn("");
       setGEvent("");
       setGCaption("");
       setGFiles([]);
       setGCompressInfo("");
-      notify("ok", `${created.length} photo(s) compressed, uploaded & saved!`);
+      notify(
+        "ok",
+        `Saved 1 memory post with ${uploadedItems.length} photo(s)!`
+      );
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Upload failed.");
     } finally {
@@ -1146,8 +1147,8 @@ export default function AdminDashboardClient({
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               {t(
-                "Choose up to 5 Images (auto-compressed)",
-                "সর্বোচ্চ ৫টি ছবি নির্বাচন করুন (অটো-কমপ্রেসড)"
+                "Choose up to 15 Images (auto-compressed)",
+                "সর্বোচ্চ ১৫টি ছবি নির্বাচন করুন (অটো-কমপ্রেসড)"
               )}
               <input
                 type="file"

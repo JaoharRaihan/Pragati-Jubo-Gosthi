@@ -28,7 +28,17 @@ export async function PATCH(
     if (body.event !== undefined) update.event = String(body.event).trim();
     if (body.year !== undefined) update.year = Number(body.year) || new Date().getFullYear();
     if (body.sport !== undefined) update.sport = body.sport;
-    if (body.imageUrl !== undefined) update.imageUrl = String(body.imageUrl).trim();
+    if (Array.isArray(body.imageUrls) && body.imageUrls.length > 0) {
+      const cleaned = body.imageUrls
+        .map((u: unknown) => String(u).trim())
+        .filter(Boolean);
+      if (cleaned.length > 0) {
+        update.imageUrls = cleaned;
+        update.imageUrl = cleaned[0];
+      }
+    } else if (body.imageUrl !== undefined) {
+      update.imageUrl = String(body.imageUrl).trim();
+    }
 
     const db = await getDb();
     const result = await db
