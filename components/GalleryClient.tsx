@@ -38,13 +38,14 @@ export default function GalleryClient({
           ? img.imageUrls
           : [img.imageUrl];
 
-      const batchMatch = img.title.match(/^(.*)\s+\(\d+\/\d+\)$/);
-      if (batchMatch && photos.length === 1) {
-        const baseTitle = batchMatch[1].trim();
-        const baseTitleBn = (img.titleBn || "")
-          .replace(/\s+\(\d+\/\d+\)$/, "")
-          .trim();
-        const key = `${baseTitle}__${img.year}__${img.event}__${img.sport}`;
+      const batchRegex = /\s*\(\d+\/\d+\)\s*$/;
+      const titleHasBatch = batchRegex.test(img.title || "");
+      const titleBnHasBatch = batchRegex.test(img.titleBn || "");
+
+      if ((titleHasBatch || titleBnHasBatch) && photos.length === 1) {
+        const baseTitle = (img.title || "").replace(batchRegex, "").trim();
+        const baseTitleBn = (img.titleBn || "").replace(batchRegex, "").trim();
+        const key = `${baseTitle}__${baseTitleBn}__${img.year}__${img.event}__${img.sport}`;
         const existing = batchMap.get(key);
         if (existing) {
           existing.allPhotos.push(photos[0]);
