@@ -36,7 +36,7 @@ export default async function HomePage() {
     <div className="flex flex-col">
       {/* Clean, Mobile-First Hero */}
       <section className="relative overflow-hidden bg-[#0B3502] text-white">
-        <div className="absolute inset-0 opacity-35">
+        <div className="absolute inset-0 opacity-90">
           <video
             autoPlay
             loop
@@ -48,7 +48,7 @@ export default async function HomePage() {
             <source src="/videos/hero-bg.mp4" type="video/mp4" />
           </video>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/84 via-[#0F4803]/74 to-[#161F18]/84" />
+        <div className="absolute inset-0 bg-[#082901]/10" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
