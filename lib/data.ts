@@ -152,22 +152,33 @@ const FALLBACK_GALLERY: GalleryImage[] = [
   },
 ];
 
+function sortPlayersList(list: Player[]): Player[] {
+  return [...list].sort((a, b) => {
+    const capDiff = Number(Boolean(b.isCaptain)) - Number(Boolean(a.isCaptain));
+    if (capDiff !== 0) return capDiff;
+    const yearA = a.joinedYear || new Date(a.createdAt).getFullYear();
+    const yearB = b.joinedYear || new Date(b.createdAt).getFullYear();
+    if (yearA !== yearB) return yearA - yearB;
+    const timeDiff =
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    if (timeDiff !== 0) return timeDiff;
+    return (a.jerseyNumber || 0) - (b.jerseyNumber || 0);
+  });
+}
+
 export async function getPlayers(): Promise<Player[]> {
   try {
     await ensureSeedData();
     const db = await getDb();
-    const docs = await db
-      .collection("players")
-      .find({})
-      .sort({ isCaptain: -1, jerseyNumber: 1 })
-      .toArray();
-    return docs.map((d) => ({
+    const docs = await db.collection("players").find({}).toArray();
+    const mapped = docs.map((d) => ({
       ...(d as unknown as Player),
       _id: d._id.toString(),
     }));
+    return sortPlayersList(mapped);
   } catch (err) {
     console.error("getPlayers fallback:", err);
-    return FALLBACK_PLAYERS;
+    return sortPlayersList(FALLBACK_PLAYERS);
   }
 }
 

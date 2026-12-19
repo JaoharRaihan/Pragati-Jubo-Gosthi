@@ -7,13 +7,22 @@ export async function GET() {
   try {
     await ensureSeedData();
     const db = await getDb();
-    const docs = await db
-      .collection("players")
-      .find({})
-      .sort({ isCaptain: -1, jerseyNumber: 1 })
-      .toArray();
+    const docs = await db.collection("players").find({}).toArray();
 
-    const players = docs.map((d) => ({ ...d, _id: d._id.toString() }));
+    const players = docs
+      .map((d) => ({ ...(d as unknown as Player), _id: d._id.toString() }))
+      .sort((a, b) => {
+        const capDiff =
+          Number(Boolean(b.isCaptain)) - Number(Boolean(a.isCaptain));
+        if (capDiff !== 0) return capDiff;
+        const yearA = a.joinedYear || new Date(a.createdAt).getFullYear();
+        const yearB = b.joinedYear || new Date(b.createdAt).getFullYear();
+        if (yearA !== yearB) return yearA - yearB;
+        const timeDiff =
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        if (timeDiff !== 0) return timeDiff;
+        return (a.jerseyNumber || 0) - (b.jerseyNumber || 0);
+      });
     return NextResponse.json({ players });
   } catch (err) {
     console.error("GET /api/players error:", err);
