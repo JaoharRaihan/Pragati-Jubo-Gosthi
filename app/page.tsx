@@ -16,6 +16,7 @@ import HeritageTimeline from "@/components/HeritageTimeline";
 import GroundExplorer from "@/components/GroundExplorer";
 import ClubMembersSection from "@/components/ClubMembersSection";
 import CoursesSection from "@/components/CoursesSection";
+import HeroVideo from "@/components/HeroVideo";
 import T from "@/components/T";
 
 export const dynamic = "force-dynamic";
@@ -37,23 +38,11 @@ export default async function HomePage() {
       {/* Clean, Mobile-First Hero */}
       <section className="relative overflow-hidden bg-[#0B3502] text-white">
         <div className="absolute inset-0 opacity-100">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/images/hero-club-squad.jpg"
-            className="w-full h-full object-cover object-center"
-          >
-            <source
-              src="https://res.cloudinary.com/x8b058cz/video/upload/q_auto,vc_auto/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4"
-              type="video/mp4"
-            />
-          </video>
+          <HeroVideo />
         </div>
         <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/75 via-[#0F4803]/75 to-[#161F18]/78" />
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-5">
             <span className="inline-flex flex-wrap items-center justify-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-black/30 border border-[#7AC143]/50 text-[11px] sm:text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
               <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
