@@ -45,7 +45,10 @@ export default async function HomePage() {
             poster="/images/hero-club-squad.jpg"
             className="w-full h-full object-cover object-center"
           >
-            <source src="/videos/hero-bg.mp4" type="video/mp4" />
+            <source
+              src="https://res.cloudinary.com/x8b058cz/video/upload/q_auto,vc_auto/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4"
+              type="video/mp4"
+            />
           </video>
         </div>
         <div className="absolute inset-0 bg-gradient-to-br from-[#082901]/55 via-[#0F4803]/55 to-[#161F18]/60" />
