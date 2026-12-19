@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { ensureSeedData, getDb } from "./mongodb";
-import { getPlayerSlug } from "./playerSlug";
+import { getMemberSlug, getPlayerSlug } from "./playerSlug";
 import type {
   ClubField,
   ClubMember,
@@ -416,6 +416,68 @@ export async function getApprovedMembers(): Promise<ClubMember[]> {
   } catch (err) {
     console.error("getApprovedMembers fallback:", err);
     return FALLBACK_MEMBERS;
+  }
+}
+
+const PUBLIC_MEMBER_PROJECTION = {
+  nidNumber: 0,
+  mobileNumber: 0,
+  fatherOrHusbandName: 0,
+  motherName: 0,
+  permanentAddress: 0,
+  presentAddress: 0,
+  dateOfBirth: 0,
+} as const;
+
+export async function getMemberById(
+  idOrSlug: string
+): Promise<ClubMember | null> {
+  const normalized = idOrSlug.trim().toLowerCase();
+  const seedMatch = FALLBACK_MEMBERS.find(
+    (m) =>
+      m._id === idOrSlug ||
+      getMemberSlug(m.fullName, m._id) === normalized
+  );
+  if (seedMatch) return seedMatch;
+
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+
+    if (ObjectId.isValid(idOrSlug)) {
+      const doc = await db
+        .collection("members")
+        .findOne(
+          { _id: new ObjectId(idOrSlug), status: "approved" },
+          { projection: PUBLIC_MEMBER_PROJECTION }
+        );
+      if (doc) {
+        return {
+          ...(doc as unknown as ClubMember),
+          _id: doc._id.toString(),
+        };
+      }
+    }
+
+    const allDocs = await db
+      .collection("members")
+      .find({ status: "approved" }, { projection: PUBLIC_MEMBER_PROJECTION })
+      .toArray();
+    const slugMatch = allDocs.find((d) => {
+      const m = d as unknown as ClubMember;
+      return getMemberSlug(m.fullName, d._id.toString()) === normalized;
+    });
+    if (slugMatch) {
+      return {
+        ...(slugMatch as unknown as ClubMember),
+        _id: slugMatch._id.toString(),
+      };
+    }
+
+    return null;
+  } catch (err) {
+    console.error("getMemberById fallback:", err);
+    return null;
   }
 }
 

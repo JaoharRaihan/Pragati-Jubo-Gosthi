@@ -158,6 +158,9 @@ export interface ClubMember {
   designationBn?: string;
   status: MemberStatus;
   joinedYear?: number;
+  bio?: string;
+  facebookUrl?: string;
+  whatsappUrl?: string;
   photoUrl: string;
   createdAt: string;
 }

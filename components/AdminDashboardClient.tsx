@@ -196,6 +196,9 @@ export default function AdminDashboardClient({
   const [memType, setMemType] = useState<
     "Lifetime Member (আজীবন সদস্য)" | "General Member (সাধারণ সদস্য)"
   >("Lifetime Member (আজীবন সদস্য)");
+  const [memBio, setMemBio] = useState("");
+  const [memFacebookUrl, setMemFacebookUrl] = useState("");
+  const [memWhatsappUrl, setMemWhatsappUrl] = useState("");
   const [memFile, setMemFile] = useState<File | null>(null);
   const [memCompressInfo, setMemCompressInfo] = useState("");
   const [memSubmitting, setMemSubmitting] = useState(false);
@@ -851,6 +854,9 @@ export default function AdminDashboardClient({
     setMemDesignation(m.designation || "");
     setMemDesignationBn(m.designationBn || "");
     setMemType(m.membershipType || "Lifetime Member (আজীবন সদস্য)");
+    setMemBio(m.bio || "");
+    setMemFacebookUrl(m.facebookUrl || "");
+    setMemWhatsappUrl(m.whatsappUrl || "");
     setMemFile(null);
     setMemCompressInfo("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -862,6 +868,9 @@ export default function AdminDashboardClient({
     setMemNameBn("");
     setMemDesignation("");
     setMemDesignationBn("");
+    setMemBio("");
+    setMemFacebookUrl("");
+    setMemWhatsappUrl("");
     setMemFile(null);
     setMemCompressInfo("");
   };
@@ -895,6 +904,9 @@ export default function AdminDashboardClient({
                 : memType),
             designationBn: memDesignationBn,
             membershipType: memType,
+            bio: memBio,
+            facebookUrl: memFacebookUrl,
+            whatsappUrl: memWhatsappUrl,
             ...(uploadedUrl ? { photoUrl: uploadedUrl } : {}),
           }),
         });
@@ -927,6 +939,9 @@ export default function AdminDashboardClient({
               : memType),
           designationBn: memDesignationBn,
           membershipType: memType,
+          bio: memBio,
+          facebookUrl: memFacebookUrl,
+          whatsappUrl: memWhatsappUrl,
           status: "approved",
           photoUrl,
         }),
@@ -938,6 +953,9 @@ export default function AdminDashboardClient({
       setMemNameBn("");
       setMemDesignation("");
       setMemDesignationBn("");
+      setMemBio("");
+      setMemFacebookUrl("");
+      setMemWhatsappUrl("");
       setMemFile(null);
       setMemCompressInfo("");
       notify("ok", "Member added & published!");
@@ -2538,6 +2556,37 @@ export default function AdminDashboardClient({
                 </div>
               </div>
             )}
+
+            <textarea
+              rows={2}
+              value={memBio}
+              onChange={(e) => setMemBio(e.target.value)}
+              placeholder={t(
+                "Short Bio (optional) — e.g. Serving Pragati Jubo Gosthi since 2015...",
+                "সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)..."
+              )}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+            <input
+              type="url"
+              value={memFacebookUrl}
+              onChange={(e) => setMemFacebookUrl(e.target.value)}
+              placeholder={t(
+                "Facebook Profile URL (optional)",
+                "ফেসবুক প্রোফাইল লিংক (ঐচ্ছিক)"
+              )}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
+            <input
+              type="text"
+              value={memWhatsappUrl}
+              onChange={(e) => setMemWhatsappUrl(e.target.value)}
+              placeholder={t(
+                "WhatsApp Number or Link (optional)",
+                "হোয়াটসঅ্যাপ নম্বর বা লিংক (ঐচ্ছিক)"
+              )}
+              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+            />
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               Photo (optional, auto-compressed)

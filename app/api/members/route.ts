@@ -89,6 +89,11 @@ export async function POST(req: NextRequest) {
           ? "General Member (সাধারণ সদস্য)"
           : "Lifetime Member (আজীবন সদস্য)",
       designationBn: body.designationBn ? String(body.designationBn).trim() : "",
+      bio: isAdminCreate && body.bio ? String(body.bio).trim() : "",
+      facebookUrl:
+        isAdminCreate && body.facebookUrl ? String(body.facebookUrl).trim() : "",
+      whatsappUrl:
+        isAdminCreate && body.whatsappUrl ? String(body.whatsappUrl).trim() : "",
       status: isAdminCreate ? "approved" : "pending",
       photoUrl: String(body.photoUrl || "/images/gallery/image_5.png").trim(),
       createdAt: new Date().toISOString(),

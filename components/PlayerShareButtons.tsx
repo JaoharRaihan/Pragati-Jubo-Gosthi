@@ -8,6 +8,7 @@ const SITE_URL = "https://pragatijubogosthi.vercel.app";
 
 interface PlayerShareButtonsProps {
   playerSlug: string;
+  basePath?: "players" | "members";
   facebookUrl?: string;
   whatsappUrl?: string;
 }
@@ -25,6 +26,7 @@ function normalizeWhatsAppHref(raw?: string): string | null {
 
 export default function PlayerShareButtons({
   playerSlug,
+  basePath = "players",
   facebookUrl,
   whatsappUrl,
 }: PlayerShareButtonsProps) {
@@ -35,7 +37,7 @@ export default function PlayerShareButtons({
     typeof window !== "undefined" && window.location?.origin
       ? window.location.origin
       : SITE_URL;
-  const profileUrl = `${origin}/players/${playerSlug}`;
+  const profileUrl = `${origin}/${basePath}/${playerSlug}`;
 
   const fbHref =
     facebookUrl && /^https?:\/\//i.test(facebookUrl.trim())
