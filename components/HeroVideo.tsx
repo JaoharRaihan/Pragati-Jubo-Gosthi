@@ -1,33 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 const HERO_VIDEO_DESKTOP =
   "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_1280/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
 const HERO_VIDEO_MOBILE =
   "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_720/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
 
+function subscribeToViewport(callback: () => void) {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+}
+
+function getHeroVideoSnapshot(): string | null {
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  const conn = nav.connection;
+  if (
+    conn?.saveData ||
+    conn?.effectiveType === "slow-2g" ||
+    conn?.effectiveType === "2g"
+  ) {
+    return null;
+  }
+  return window.innerWidth >= 768 ? HERO_VIDEO_DESKTOP : HERO_VIDEO_MOBILE;
+}
+
+function getHeroVideoServerSnapshot(): string | null {
+  return HERO_VIDEO_MOBILE;
+}
+
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [videoSrc, setVideoSrc] = useState<string | null>(HERO_VIDEO_MOBILE);
-
-  useEffect(() => {
-    const nav = navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    };
-    const conn = nav.connection;
-    if (
-      conn?.saveData ||
-      conn?.effectiveType === "slow-2g" ||
-      conn?.effectiveType === "2g"
-    ) {
-      setVideoSrc(null);
-      return;
-    }
-    setVideoSrc(
-      window.innerWidth >= 768 ? HERO_VIDEO_DESKTOP : HERO_VIDEO_MOBILE
-    );
-  }, []);
+  const videoSrc = useSyncExternalStore(
+    subscribeToViewport,
+    getHeroVideoSnapshot,
+    getHeroVideoServerSnapshot
+  );
 
   useEffect(() => {
     const video = videoRef.current;
