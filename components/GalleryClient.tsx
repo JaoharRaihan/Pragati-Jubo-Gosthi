@@ -130,7 +130,8 @@ export default function GalleryClient({
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Filters */}
+      {/* Filters — shown only on dedicated /gallery screen */}
+      {!seeMoreHref && (
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
@@ -180,6 +181,7 @@ export default function GalleryClient({
           ))}
         </div>
       </div>
+      )}
 
       {/* Gallery Grid */}
       {filtered.length === 0 ? (

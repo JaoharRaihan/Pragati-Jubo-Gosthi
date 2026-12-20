@@ -107,6 +107,7 @@ export default function MatchesClient({
 
   return (
     <div className="flex flex-col gap-6">
+      {!seeMoreHref && (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
         <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] self-start max-w-full">
           <button
@@ -159,6 +160,7 @@ export default function MatchesClient({
           ))}
         </div>
       </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="text-center py-16 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]">
