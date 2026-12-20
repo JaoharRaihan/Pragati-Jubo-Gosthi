@@ -145,7 +145,7 @@ export default function PlayersClient({
 
         {/* Bottom Name, Role & 3-Col Stat Strip */}
         <div className="relative z-10 px-4 pb-4 pt-6 text-center flex flex-col items-center">
-          <span className="text-[11px] font-[family-name:var(--font-source-code-pro)] font-bold text-[#ACF771] tracking-widest">
+          <span className="text-[11px] font-[family-name:var(--font-source-code-pro)] font-bold text-[#FDE047] tracking-widest">
             #{player.jerseyNumber}
           </span>
           <h3 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wide text-2xl text-white leading-tight line-clamp-1">
@@ -161,7 +161,7 @@ export default function PlayersClient({
               <span className="block text-[9px] uppercase tracking-wider text-white/60">
                 {t("Matches", "ম্যাচ")}
               </span>
-              <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#ACF771] tabular-nums leading-tight">
+              <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#FDE047] tabular-nums leading-tight">
                 {player.matchesPlayed}
               </span>
             </div>
@@ -169,7 +169,7 @@ export default function PlayersClient({
               <span className="block text-[9px] uppercase tracking-wider text-white/60">
                 {t("Since", "যোগদান")}
               </span>
-              <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#ACF771] tabular-nums leading-tight">
+              <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#FDE047] tabular-nums leading-tight">
                 {joinedYear}
               </span>
             </div>
