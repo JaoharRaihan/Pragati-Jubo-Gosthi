@@ -76,8 +76,8 @@ export default async function HomePage() {
 
             <p className="text-sm sm:text-lg text-[#E4EAE5] max-w-xl leading-relaxed">
               <T
-                en="Where every generation plays — check upcoming match deadlines, our squad players, and old club memories all in one place."
-                bn="যেখানে প্রতিটি প্রজন্ম খেলে — আসন্ন খেলার সময়সীমা, আমাদের খেলোয়াড়দের তালিকা এবং ক্লাবের পুরোনো স্মৃতি একসাথে দেখুন।"
+                en="One club for every generation — upcoming matches, players, and memories."
+                bn="সব প্রজন্মের প্রিয় ক্লাব — খেলা, খেলোয়াড় ও ক্লাবের স্মৃতি একসাথে।"
               />
             </p>
 
@@ -87,7 +87,7 @@ export default async function HomePage() {
                 className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors min-h-[42px]"
               >
                 <Calendar className="w-4 h-4 shrink-0" />
-                <T en="Match Deadlines" bn="খেলার সময়সীমা" />
+                <T en="Match Schedule" bn="খেলার সময়সূচী" />
               </a>
               <a
                 href="#players"

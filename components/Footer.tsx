@@ -50,7 +50,7 @@ export default function Footer() {
               {t("Squad Roster", "খেলোয়াড়")}
             </Link>
             <Link href="/#matches" className="hover:text-white transition-colors">
-              {t("Match Deadlines", "খেলার সময়সূচী")}
+              {t("Match Schedule", "খেলার সময়সূচী")}
             </Link>
             <Link href="/#gallery" className="hover:text-white transition-colors">
               {t("Old Memories", "পুরোনো স্মৃতি")}
