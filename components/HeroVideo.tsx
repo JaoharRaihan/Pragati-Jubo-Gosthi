@@ -80,15 +80,7 @@ export default function HeroVideo() {
   }, [videoSrc]);
 
   if (!videoSrc) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src="/images/hero-club-squad.jpg"
-        alt=""
-        aria-hidden="true"
-        className="w-full h-full object-cover object-center pointer-events-none"
-      />
-    );
+    return null;
   }
 
   return (
@@ -99,8 +91,7 @@ export default function HeroVideo() {
       loop
       muted
       playsInline
-      preload="metadata"
-      poster="/images/hero-club-squad.jpg"
+      preload="auto"
       aria-hidden="true"
       className="w-full h-full object-cover object-center pointer-events-none"
     >
