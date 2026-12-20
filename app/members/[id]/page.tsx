@@ -174,7 +174,7 @@ export default async function MemberProfilePage({
           )}
         </div>
 
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
           {/* Top Nav Bar */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <Link
@@ -317,7 +317,7 @@ export default async function MemberProfilePage({
       </section>
 
       {/* 2. Overlapping Bio Sheet + Personal Details + Share Link */}
-      <div className="relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 -mt-8">
+      <div className="relative z-20 max-w-6xl mx-auto w-full px-4 sm:px-6 -mt-8">
         <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl p-5 sm:p-10 flex flex-col gap-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
             <div className="lg:col-span-8 flex flex-col gap-3">

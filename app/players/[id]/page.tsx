@@ -165,7 +165,7 @@ export default async function PlayerProfilePage({
           )}
         </div>
 
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
           {/* Top Nav Bar */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <Link
@@ -285,7 +285,7 @@ export default async function PlayerProfilePage({
       </section>
 
       {/* 2. FCB-Style Overlapping Bio Sheet + Personal Details + Honours */}
-      <div className="relative z-20 max-w-5xl mx-auto w-full px-4 sm:px-6 -mt-8">
+      <div className="relative z-20 max-w-6xl mx-auto w-full px-4 sm:px-6 -mt-8">
         <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl p-5 sm:p-10 flex flex-col gap-8">
           {/* Clean Full-Width Bio + Contact Card (Single Hero Image Above) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">

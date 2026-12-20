@@ -402,7 +402,7 @@ export default function MatchCenterClient({
   };
 
   return (
-    <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-6">
+    <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-6">
       {/* Top Back + Share Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
