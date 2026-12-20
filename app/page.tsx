@@ -70,7 +70,7 @@ export default async function HomePage() {
               </span>
             </span>
 
-            <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-3xl sm:text-6xl leading-[1.04] tracking-tight">
+            <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-3xl sm:text-6xl leading-[1.04] tracking-tight text-[#FDE047] drop-shadow-sm">
               <T en="Pragati Jubo Gosthi" bn="প্রগতি যুব গোষ্ঠী" />
             </h1>
 
@@ -153,7 +153,7 @@ export default async function HomePage() {
                       </span>
                     </div>
 
-                    <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#FDE047] to-[#F59E0B] text-[#183800] font-[family-name:var(--font-barlow-condensed)] font-black text-xs tracking-wider flex items-center justify-center shrink-0 shadow">
+                    <span className="w-8 h-8 rounded-full bg-[#7AC143] text-[#183800] font-[family-name:var(--font-barlow-condensed)] font-black text-xs tracking-wider flex items-center justify-center shrink-0">
                       VS
                     </span>
 
