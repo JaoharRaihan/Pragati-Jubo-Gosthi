@@ -1464,18 +1464,6 @@ export default function AdminDashboardClient({
           <MapPin className="w-4 h-4" />
           {t(`Fields & Training (${fields.length})`, `মাঠ ও অনুশীলন (${fields.length})`)}
         </button>
-        <button
-          type="button"
-          onClick={() => setTab("facebook")}
-          className={`shrink-0 inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
-            tab === "facebook"
-              ? "bg-[#1877F2] text-white"
-              : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
-          }`}
-        >
-          <Globe className="w-4 h-4" />
-          {t(`Facebook Posts (${facebookPosts.length})`, `ফেসবুক পোস্ট (${facebookPosts.length})`)}
-        </button>
       </div>
 
       {/* TAB 1: GALLERY UPLOAD */}
@@ -1483,7 +1471,7 @@ export default function AdminDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handleGallerySubmit}
-            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
               {t("Upload Club Photo", "ক্লাবের ছবি আপলোড করুন")}
@@ -1706,7 +1694,7 @@ export default function AdminDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handleMatchSubmit}
-            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
               {t("Post Match & Deadline", "নতুন খেলা ও সময়সীমা পোস্ট করুন")}
@@ -2875,7 +2863,7 @@ export default function AdminDashboardClient({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handlePlayerSubmit}
-            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
               {t("Add Club Player", "ক্লাব খেলোয়াড় যোগ করুন")}
@@ -3089,45 +3077,6 @@ export default function AdminDashboardClient({
               </label>
             </div>
 
-            {editingGalleryId && gExistingUrls.length > 0 && (
-              <div className="flex flex-col gap-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3">
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  {t(
-                    `Current Photos (${gExistingUrls.length}) — click 🗑 to remove wrong photo`,
-                    `বর্তমান ছবি (${gExistingUrls.length}টি) — ভুল ছবি সরাতে 🗑 ক্লিক করুন`
-                  )}
-                </span>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {gExistingUrls.map((url, idx) => (
-                    <div
-                      key={`${url}-${idx}`}
-                      className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
-                    >
-                      <Image
-                        src={url}
-                        alt={`Photo ${idx + 1}`}
-                        fill
-                        className="object-cover"
-                        sizes="120px"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGExistingUrls((prev) =>
-                            prev.filter((_, i) => i !== idx)
-                          )
-                        }
-                        aria-label="Remove photo from post"
-                        className="absolute top-1 right-1 p-1 rounded-full bg-[#BA1A1A] text-white hover:bg-red-700 shadow cursor-pointer"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               Player Photo (optional, auto-compressed)
               <input
@@ -3227,7 +3176,7 @@ export default function AdminDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handleMemberSubmit}
-            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)] flex items-center gap-2">
               <Crown className="w-5 h-5 text-[#7AC143]" />
@@ -3312,45 +3261,6 @@ export default function AdminDashboardClient({
               onChange={(e) => setMemDesignationBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
-
-            {editingGalleryId && gExistingUrls.length > 0 && (
-              <div className="flex flex-col gap-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3">
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  {t(
-                    `Current Photos (${gExistingUrls.length}) — click 🗑 to remove wrong photo`,
-                    `বর্তমান ছবি (${gExistingUrls.length}টি) — ভুল ছবি সরাতে 🗑 ক্লিক করুন`
-                  )}
-                </span>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {gExistingUrls.map((url, idx) => (
-                    <div
-                      key={`${url}-${idx}`}
-                      className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
-                    >
-                      <Image
-                        src={url}
-                        alt={`Photo ${idx + 1}`}
-                        fill
-                        className="object-cover"
-                        sizes="120px"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGExistingUrls((prev) =>
-                            prev.filter((_, i) => i !== idx)
-                          )
-                        }
-                        aria-label="Remove photo from post"
-                        className="absolute top-1 right-1 p-1 rounded-full bg-[#BA1A1A] text-white hover:bg-red-700 shadow cursor-pointer"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             <textarea
               rows={2}
@@ -3600,7 +3510,7 @@ export default function AdminDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handleUploadFieldPhoto}
-            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)] flex items-center gap-2">
               <MapPin className="w-5 h-5 text-[#7AC143]" />
@@ -3629,45 +3539,6 @@ export default function AdminDashboardClient({
               onChange={(e) => setFieldPhotoCaption(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
-
-            {editingGalleryId && gExistingUrls.length > 0 && (
-              <div className="flex flex-col gap-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3">
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  {t(
-                    `Current Photos (${gExistingUrls.length}) — click 🗑 to remove wrong photo`,
-                    `বর্তমান ছবি (${gExistingUrls.length}টি) — ভুল ছবি সরাতে 🗑 ক্লিক করুন`
-                  )}
-                </span>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {gExistingUrls.map((url, idx) => (
-                    <div
-                      key={`${url}-${idx}`}
-                      className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[#22272A]"
-                    >
-                      <Image
-                        src={url}
-                        alt={`Photo ${idx + 1}`}
-                        fill
-                        className="object-cover"
-                        sizes="120px"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGExistingUrls((prev) =>
-                            prev.filter((_, i) => i !== idx)
-                          )
-                        }
-                        aria-label="Remove photo from post"
-                        className="absolute top-1 right-1 p-1 rounded-full bg-[#BA1A1A] text-white hover:bg-red-700 shadow cursor-pointer"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
               {t(
@@ -3815,7 +3686,7 @@ export default function AdminDashboardClient({
                 setFbSaving(false);
               }
             }}
-            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col gap-4 self-start"
+            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-2xl text-[var(--text-primary)]">
               {t("Pin Facebook Post / Reel", "ফেসবুক পোস্ট / রিল যোগ করুন")}
