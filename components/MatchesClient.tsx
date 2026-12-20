@@ -208,17 +208,17 @@ export default function MatchesClient({
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] line-clamp-1">
                       {t(m.title, m.titleBn || m.title)}
                     </p>
 
-                    {/* Athletic VS Face-Off Card (Dark Green + Subtle Wave) */}
-                    <div className="pjg-vs-wave relative overflow-hidden mt-3 rounded-2xl bg-gradient-to-br from-[#07260D] via-[#0B3314] to-[#081E12] border border-[#4ADE80]/60 p-4 sm:p-5 flex flex-col gap-3 shadow-lg">
-                      <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+                    {/* Athletic VS Face-Off Card (Fixed Height for Uniform Alignment) */}
+                    <div className="pjg-vs-wave relative overflow-hidden mt-3 rounded-2xl bg-gradient-to-br from-[#07260D] via-[#0B3314] to-[#081E12] border border-[#4ADE80]/60 px-4 py-4 min-h-[128px] sm:min-h-[136px] flex flex-col justify-center gap-3 shadow-lg">
+                      <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-3">
                         {/* Home Club */}
                         <div className="flex flex-col items-center text-center gap-2 min-w-0">
                           <TeamLogo name="Pragati Jubo Gosthi" isHome size="lg" />
-                          <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-base sm:text-lg leading-tight text-white line-clamp-2">
+                          <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-base sm:text-lg leading-tight text-white line-clamp-2 min-h-[2.3rem] flex items-center justify-center">
                             {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
                           </span>
                           {(m.teamScore || m.status === "live") && (
@@ -230,7 +230,7 @@ export default function MatchesClient({
                         </div>
 
                         {/* Center Glowing VS Badge */}
-                        <div className="flex flex-col items-center justify-center px-1">
+                        <div className="flex flex-col items-center justify-center px-1 pt-2">
                           <span className="w-10 h-10 rounded-full bg-[#135604] text-white font-[family-name:var(--font-barlow-condensed)] font-black text-sm tracking-wider flex items-center justify-center border border-[#7AC143]/80 shadow-[0_0_18px_rgba(122,193,67,0.45)]">
                             VS
                           </span>
@@ -243,7 +243,7 @@ export default function MatchesClient({
                             logoUrl={m.opponentLogoUrl}
                             size="lg"
                           />
-                          <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-base sm:text-lg leading-tight text-white line-clamp-2">
+                          <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-base sm:text-lg leading-tight text-white line-clamp-2 min-h-[2.3rem] flex items-center justify-center">
                             {t(m.opponent, m.opponentBn || m.opponent)}
                           </span>
                           {(m.opponentScore || m.status === "live") && (
