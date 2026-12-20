@@ -131,12 +131,12 @@ export default async function PlayerProfilePage({
         />
         <div className="absolute inset-0 bg-gradient-to-br from-[#062408]/90 via-[#0E4014]/82 to-[#091A0D]/92 pointer-events-none" />
 
-        {/* Giant Yellow Watermark Name + Jersey */}
+        {/* Giant Subtle White Watermark Name + Jersey */}
         <div
           aria-hidden="true"
           className="pointer-events-none select-none absolute inset-x-0 top-6 sm:top-8 flex justify-center overflow-hidden"
         >
-          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[20vw] sm:text-[13vw] leading-none text-[#FDE047]/[0.16] whitespace-nowrap">
+          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[20vw] sm:text-[13vw] leading-none text-white/[0.08] whitespace-nowrap">
             #{player.jerseyNumber} {watermarkWord}
           </span>
         </div>
@@ -283,8 +283,8 @@ export default async function PlayerProfilePage({
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#ACF771]">
                     <T en={player.role} bn={player.roleBn || player.role} />
                   </p>
-                  <p className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-2xl text-white tracking-wide">
-                    <span className="text-[#ACF771] mr-1.5">
+                  <p className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-2xl text-[#FDE047] tracking-wide">
+                    <span className="text-[#FDE047] mr-1.5">
                       #{player.jerseyNumber}
                     </span>
                     <T en={player.name} bn={player.nameBn || player.name} />
