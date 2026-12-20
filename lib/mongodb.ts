@@ -19,7 +19,12 @@ function getClientPromise(): Promise<MongoClient> {
   }
 
   if (!globalForMongo._mongoClientPromise) {
-    const client = new MongoClient(uri);
+    const client = new MongoClient(uri, {
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+      socketTimeoutMS: 8000,
+      maxPoolSize: 10,
+    });
     globalForMongo._mongoClientPromise = client.connect();
   }
   return globalForMongo._mongoClientPromise;

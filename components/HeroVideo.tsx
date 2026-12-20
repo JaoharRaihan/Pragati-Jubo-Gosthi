@@ -1,18 +1,38 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const HERO_VIDEO_SRC =
+const HERO_VIDEO_DESKTOP =
   "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_1280/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
+const HERO_VIDEO_MOBILE =
+  "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_720/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoSrc, setVideoSrc] = useState<string | null>(HERO_VIDEO_MOBILE);
+
+  useEffect(() => {
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    const conn = nav.connection;
+    if (
+      conn?.saveData ||
+      conn?.effectiveType === "slow-2g" ||
+      conn?.effectiveType === "2g"
+    ) {
+      setVideoSrc(null);
+      return;
+    }
+    setVideoSrc(
+      window.innerWidth >= 768 ? HERO_VIDEO_DESKTOP : HERO_VIDEO_MOBILE
+    );
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !videoSrc) return;
 
-    // Ensure mobile Safari / Chrome autoplay policy attributes are set on the DOM node.
     video.muted = true;
     video.defaultMuted = true;
     video.setAttribute("muted", "");
@@ -25,7 +45,7 @@ export default function HeroVideo() {
       const playPromise = videoRef.current.play();
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(() => {
-          // Autoplay may be blocked (e.g., iOS Low Power Mode) until first user interaction.
+          // Autoplay may be blocked until first user interaction.
         });
       }
     };
@@ -46,7 +66,9 @@ export default function HeroVideo() {
 
     video.addEventListener("canplay", tryPlay);
     document.addEventListener("visibilitychange", handleVisibility);
-    window.addEventListener("touchstart", handleFirstInteraction, { passive: true });
+    window.addEventListener("touchstart", handleFirstInteraction, {
+      passive: true,
+    });
     window.addEventListener("click", handleFirstInteraction, { passive: true });
 
     return () => {
@@ -55,11 +77,24 @@ export default function HeroVideo() {
       window.removeEventListener("touchstart", handleFirstInteraction);
       window.removeEventListener("click", handleFirstInteraction);
     };
-  }, []);
+  }, [videoSrc]);
+
+  if (!videoSrc) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/images/hero-club-squad.jpg"
+        alt=""
+        aria-hidden="true"
+        className="w-full h-full object-cover object-center pointer-events-none"
+      />
+    );
+  }
 
   return (
     <video
       ref={videoRef}
+      key={videoSrc}
       autoPlay
       loop
       muted
@@ -69,7 +104,7 @@ export default function HeroVideo() {
       aria-hidden="true"
       className="w-full h-full object-cover object-center pointer-events-none"
     >
-      <source src={HERO_VIDEO_SRC} type="video/mp4" />
+      <source src={videoSrc} type="video/mp4" />
     </video>
   );
 }
