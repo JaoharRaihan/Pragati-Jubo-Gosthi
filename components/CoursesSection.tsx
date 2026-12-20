@@ -1398,7 +1398,7 @@ export default function CoursesSection({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59] inline-flex items-center gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15] inline-flex items-center gap-1.5">
             {kindTab === "olympics" ? (
               <Award className="w-3.5 h-3.5" />
             ) : kindTab === "course" ? (

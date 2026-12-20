@@ -49,7 +49,7 @@ export default function GroundExplorer({
     <section className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 flex flex-col gap-5 sm:gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15]">
             {t(
               "Our Fields & Club Room • Sandwip, Chattogram",
               "আমাদের মাঠ ও ক্লাব রুম • সন্দ্বীপ, চট্টগ্রাম"

@@ -174,7 +174,7 @@ export default function ClubMembersSection({
       {/* Header + Join CTA */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15]">
             {t(
               "Leadership & Membership • Unity, Service, Progress",
               "নেতৃত্ব ও সদস্যপদ • ঐক্য, সেবা, প্রগতি"

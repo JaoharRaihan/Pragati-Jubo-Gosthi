@@ -101,7 +101,7 @@ export default async function HomePage() {
               </a>
               <a
                 href="#members"
-                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-white border border-[#7AC143]/60 hover:bg-[#7AC143] hover:text-[#183800] transition-colors min-h-[42px]"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold bg-[#FACC15] text-[#183800] hover:bg-[#FDE047] transition-colors min-h-[42px] shadow-md"
               >
                 <UserPlus className="w-4 h-4 shrink-0" />
                 <T en="Become a Member" bn="সদস্য হোন" />
@@ -246,7 +246,7 @@ export default async function HomePage() {
         className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 flex flex-col gap-5 sm:gap-6"
       >
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15]">
             <T en="Schedule & Deadlines" bn="সময়সূচী ও শেষ তারিখ" />
           </span>
           <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
@@ -264,7 +264,7 @@ export default async function HomePage() {
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15]">
               <T en="Club Squad" bn="ক্লাব স্কোয়াড" />
             </span>
             <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">
@@ -295,7 +295,7 @@ export default async function HomePage() {
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15]">
               <T en="Club Archive" bn="ক্লাব আর্কাইভ" />
             </span>
             <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-3xl sm:text-4xl text-[var(--text-primary)] mt-0.5">

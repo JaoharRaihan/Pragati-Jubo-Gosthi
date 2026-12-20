@@ -10,7 +10,7 @@ export default async function GalleryPage() {
   return (
     <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-12 flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15]">
           Heritage &amp; Memories
         </span>
         <h1 className="font-[family-name:var(--font-radio-canada)] font-bold text-3xl sm:text-4xl text-[var(--text-primary)]">

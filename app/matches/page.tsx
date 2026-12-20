@@ -10,7 +10,7 @@ export default async function MatchesPage() {
   return (
     <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-12 flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#B47B00] dark:text-[#FACC15]">
           <T
             en="Fixtures, Deadlines & Results"
             bn="খেলার সময়সূচি, শেষ সময় ও ফলাফল"

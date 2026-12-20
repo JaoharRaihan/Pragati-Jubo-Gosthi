@@ -88,7 +88,7 @@ export default function CountdownTimer({
         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tabular-nums font-[family-name:var(--font-source-code-pro)] ${
           isUrgent
             ? "bg-[#FFDAD6] text-[#93000A]"
-            : "bg-[#ACF771] text-[#183800]"
+            : "bg-[#FDE047] text-[#183800] border border-[#FACC15]"
         }`}
       >
         <Clock className="w-3.5 h-3.5 shrink-0" />
