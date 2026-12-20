@@ -47,6 +47,7 @@ export async function PATCH(
       "sport",
       "opponent",
       "opponentBn",
+      "opponentLogoUrl",
       "venue",
       "venueBn",
       "matchDate",

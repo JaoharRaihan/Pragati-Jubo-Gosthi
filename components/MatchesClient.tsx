@@ -19,6 +19,7 @@ import {
 import type { Match } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
 import CountdownTimer from "./CountdownTimer";
+import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
 import { translateFilter } from "@/lib/translateLabel";
 
@@ -208,36 +209,50 @@ export default function MatchesClient({
                     <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       {t(m.title, m.titleBn || m.title)}
                     </p>
-                    <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl text-[var(--text-primary)] mt-0.5 flex items-center gap-2">
-                      <Swords className="w-5 h-5 text-[#7AC143] shrink-0" />
-                      {t("Pragati Jubo Gosthi vs.", "প্রগতি যুব গোষ্ঠী বনাম")}{" "}
-                      {t(m.opponent, m.opponentBn || m.opponent)}
-                    </h3>
-                  </div>
 
-                  {m.status === "live" && (m.teamScore || m.opponentScore || m.liveNote) && (
-                    <div className="rounded-2xl bg-gradient-to-r from-[#0B3502] to-[#17211B] text-white border border-[#7AC143]/50 px-4 py-3 flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
-                        <span>{t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}</span>
-                        <span className="font-[family-name:var(--font-source-code-pro)] text-[#ACF771] tabular-nums">
-                          {m.teamScore || "—"}{" "}
-                          {m.teamOvers ? `(${m.teamOvers})` : ""}
-                        </span>
+                    {/* Cricbuzz-style Two-Team Rows with Club Logos */}
+                    <div className="mt-2.5 flex flex-col gap-2 rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]/70 p-3">
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <TeamLogo name="Pragati Jubo Gosthi" isHome size="sm" />
+                          <span className="font-[family-name:var(--font-radio-canada)] font-bold text-sm sm:text-base text-[var(--text-primary)] truncate">
+                            {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
+                          </span>
+                        </div>
+                        {(m.teamScore || m.status === "live") && (
+                          <span className="font-[family-name:var(--font-source-code-pro)] text-xs sm:text-sm font-bold text-[#135604] dark:text-[#91DA59] tabular-nums shrink-0">
+                            {m.teamScore || "—"}{" "}
+                            {m.teamOvers ? `(${m.teamOvers})` : ""}
+                          </span>
+                        )}
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
-                        <span>{t(m.opponent, m.opponentBn || m.opponent)}</span>
-                        <span className="font-[family-name:var(--font-source-code-pro)] text-white tabular-nums">
-                          {m.opponentScore || "—"}{" "}
-                          {m.opponentOvers ? `(${m.opponentOvers})` : ""}
-                        </span>
+
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <TeamLogo
+                            name={m.opponent}
+                            logoUrl={m.opponentLogoUrl}
+                            size="sm"
+                          />
+                          <span className="font-[family-name:var(--font-radio-canada)] font-bold text-sm sm:text-base text-[var(--text-primary)] truncate">
+                            {t(m.opponent, m.opponentBn || m.opponent)}
+                          </span>
+                        </div>
+                        {(m.opponentScore || m.status === "live") && (
+                          <span className="font-[family-name:var(--font-source-code-pro)] text-xs sm:text-sm font-bold text-[var(--text-primary)] tabular-nums shrink-0">
+                            {m.opponentScore || "—"}{" "}
+                            {m.opponentOvers ? `(${m.opponentOvers})` : ""}
+                          </span>
+                        )}
                       </div>
-                      {m.liveNote && (
-                        <p className="text-[11px] text-[#ACF771] pt-1 border-t border-white/10">
+
+                      {m.liveNote && m.status === "live" && (
+                        <p className="text-[11px] font-semibold text-[#135604] dark:text-[#ACF771] pt-1 border-t border-[var(--border-subtle)]/60">
                           {m.liveNote}
                         </p>
                       )}
                     </div>
-                  )}
+                  </div>
 
                   {m.status === "completed" && m.scoreSummary && (
                     <div className="rounded-xl bg-[var(--bg-surface-low)] px-4 py-3 font-[family-name:var(--font-source-code-pro)] text-sm font-semibold text-[#135604] dark:text-[#91D87A]">

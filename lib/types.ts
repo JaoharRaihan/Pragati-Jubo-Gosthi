@@ -115,6 +115,7 @@ export interface Match {
   sport: SportCategory;
   opponent: string;
   opponentBn?: string;
+  opponentLogoUrl?: string;
   venue: string;
   venueBn?: string;
   matchDate: string; // ISO string

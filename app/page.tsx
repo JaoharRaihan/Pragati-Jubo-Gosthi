@@ -20,6 +20,7 @@ import ClubMembersSection from "@/components/ClubMembersSection";
 import CoursesSection from "@/components/CoursesSection";
 // import FacebookHub from "@/components/FacebookHub"; // Hidden until Social & Live Updates is resumed
 import HeroVideo from "@/components/HeroVideo";
+import TeamLogo from "@/components/TeamLogo";
 import T from "@/components/T";
 
 export const revalidate = 30;
@@ -144,13 +145,27 @@ export default async function HomePage() {
                       bn={nextMatch.titleBn || nextMatch.title}
                     />
                   </p>
-                  <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-2xl sm:text-3xl text-white mt-0.5">
-                    <T en="Pragati XI vs." bn="প্রগতি একাদশ বনাম" />{" "}
-                    <T
-                      en={nextMatch.opponent}
-                      bn={nextMatch.opponentBn || nextMatch.opponent}
-                    />
-                  </h2>
+                  <div className="mt-2 flex flex-col gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <TeamLogo name="Pragati Jubo Gosthi" isHome size="sm" />
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-white">
+                        <T en="Pragati Jubo Gosthi" bn="প্রগতি যুব গোষ্ঠী" />
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <TeamLogo
+                        name={nextMatch.opponent}
+                        logoUrl={nextMatch.opponentLogoUrl}
+                        size="sm"
+                      />
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-[#ACF771]">
+                        <T
+                          en={nextMatch.opponent}
+                          bn={nextMatch.opponentBn || nextMatch.opponent}
+                        />
+                      </span>
+                    </div>
+                  </div>
                   <p className="text-xs text-[#C1C9B8] mt-1 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#7AC143]" />
                     {nextMatch.venue}

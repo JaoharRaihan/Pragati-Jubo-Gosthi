@@ -223,6 +223,8 @@ export default function AdminDashboardClient({
   const [mSport, setMSport] = useState<SportCategory>("Cricket");
   const [mOpponent, setMOpponent] = useState("");
   const [mOpponentBn, setMOpponentBn] = useState("");
+  const [mOpponentLogoUrl, setMOpponentLogoUrl] = useState("");
+  const [mOpponentLogoFile, setMOpponentLogoFile] = useState<File | null>(null);
   const [mVenue, setMVenue] = useState("Bauria Golam Khalek Academy Field");
   const [mDate, setMDate] = useState("");
   const [mDeadline, setMDeadline] = useState("");
@@ -509,6 +511,8 @@ export default function AdminDashboardClient({
     setMSport(m.sport || "Cricket");
     setMOpponent(m.opponent || "");
     setMOpponentBn(m.opponentBn || "");
+    setMOpponentLogoUrl(m.opponentLogoUrl || "");
+    setMOpponentLogoFile(null);
     setMVenue(m.venue || "Bauria Golam Khalek Academy Field");
     setMDate(toLocalDateTimeInput(m.matchDate));
     setMDeadline(toLocalDateTimeInput(m.deadlineDate));
@@ -523,6 +527,8 @@ export default function AdminDashboardClient({
     setMTitleBn("");
     setMOpponent("");
     setMOpponentBn("");
+    setMOpponentLogoUrl("");
+    setMOpponentLogoFile(null);
     setMDate("");
     setMDeadline("");
     setMNotes("");
@@ -557,6 +563,16 @@ export default function AdminDashboardClient({
     e.preventDefault();
     setMSubmitting(true);
     try {
+      let opponentLogoUrl = mOpponentLogoUrl;
+      if (mOpponentLogoFile) {
+        const compressed = await compressImageFile(mOpponentLogoFile, {
+          maxDimension: 400,
+          quality: 0.8,
+        });
+        const uploaded = await uploadFile(compressed.file, "matches");
+        opponentLogoUrl = uploaded.url;
+      }
+
       if (editingMatchId) {
         const res = await fetch(`/api/matches/${editingMatchId}`, {
           method: "PATCH",
@@ -567,6 +583,7 @@ export default function AdminDashboardClient({
             sport: mSport,
             opponent: mOpponent,
             opponentBn: mOpponentBn,
+            opponentLogoUrl,
             venue: mVenue,
             matchDate: mDate,
             deadlineDate: mDeadline,
@@ -596,6 +613,7 @@ export default function AdminDashboardClient({
           sport: mSport,
           opponent: mOpponent,
           opponentBn: mOpponentBn,
+          opponentLogoUrl,
           venue: mVenue,
           matchDate: mDate,
           deadlineDate: mDeadline,
@@ -614,6 +632,8 @@ export default function AdminDashboardClient({
       setMTitleBn("");
       setMOpponent("");
       setMOpponentBn("");
+      setMOpponentLogoUrl("");
+      setMOpponentLogoFile(null);
       setMDate("");
       setMDeadline("");
       setMNotes("");
@@ -1580,6 +1600,31 @@ export default function AdminDashboardClient({
               onChange={(e) => setMOpponentBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            <label className="flex flex-col gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
+              {t(
+                "Opponent Club Logo (optional)",
+                "প্রতিপক্ষ ক্লাবের লোগো (ঐচ্ছিক)"
+              )}
+              <div className="flex items-center gap-2">
+                {mOpponentLogoUrl && !mOpponentLogoFile && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={mOpponentLogoUrl}
+                    alt="Opponent logo"
+                    className="w-8 h-8 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
+                  />
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    setMOpponentLogoFile(e.target.files?.[0] || null)
+                  }
+                  className="text-xs file:mr-2.5 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#7AC143] file:text-[#183800]"
+                />
+              </div>
+            </label>
 
             <div>
               <input

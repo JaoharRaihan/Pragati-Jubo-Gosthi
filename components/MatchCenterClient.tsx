@@ -17,6 +17,7 @@ import {
 import type { Match } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
 import CountdownTimer from "./CountdownTimer";
+import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
 
 function formatDate(iso: string) {
@@ -196,13 +197,16 @@ export default function MatchCenterClient({
         {/* Two-Team Scoreboard */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div className="rounded-2xl bg-black/35 border border-white/15 p-4 flex items-center justify-between gap-3">
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-[#ACF771] font-bold block">
-                {t("Home Club", "স্বাগতিক ক্লাব")}
-              </span>
-              <h1 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-white">
-                {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
-              </h1>
+            <div className="flex items-center gap-3 min-w-0">
+              <TeamLogo name="Pragati Jubo Gosthi" isHome size="lg" />
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase tracking-wider text-[#ACF771] font-bold block">
+                  {t("Home Club", "স্বাগতিক ক্লাব")}
+                </span>
+                <h1 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-white truncate">
+                  {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
+                </h1>
+              </div>
             </div>
             <div className="text-right">
               <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-[#ACF771] tabular-nums">
@@ -220,13 +224,20 @@ export default function MatchCenterClient({
           </div>
 
           <div className="rounded-2xl bg-black/35 border border-white/15 p-4 flex items-center justify-between gap-3">
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-white/60 font-bold block">
-                {t("Opponent", "প্রতিপক্ষ")}
-              </span>
-              <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-white">
-                {t(match.opponent, match.opponentBn || match.opponent)}
-              </h2>
+            <div className="flex items-center gap-3 min-w-0">
+              <TeamLogo
+                name={match.opponent}
+                logoUrl={match.opponentLogoUrl}
+                size="lg"
+              />
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase tracking-wider text-white/60 font-bold block">
+                  {t("Opponent", "প্রতিপক্ষ")}
+                </span>
+                <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-white truncate">
+                  {t(match.opponent, match.opponentBn || match.opponent)}
+                </h2>
+              </div>
             </div>
             <div className="text-right">
               <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-white tabular-nums">

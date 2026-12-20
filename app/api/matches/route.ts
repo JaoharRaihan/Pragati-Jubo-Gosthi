@@ -69,6 +69,9 @@ export async function POST(req: NextRequest) {
       sport: body.sport || "Cricket",
       opponent: String(body.opponent).trim(),
       opponentBn: body.opponentBn ? String(body.opponentBn).trim() : "",
+      opponentLogoUrl: body.opponentLogoUrl
+        ? String(body.opponentLogoUrl).trim()
+        : "",
       venue: String(body.venue || "Pragati Central Turf Ground").trim(),
       venueBn: body.venueBn ? String(body.venueBn).trim() : "",
       matchDate: new Date(body.matchDate).toISOString(),
