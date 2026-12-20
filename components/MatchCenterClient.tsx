@@ -48,6 +48,18 @@ function calcEconomy(runsConceded = 0, oversStr = ""): string {
   return (runsConceded / totalOvers).toFixed(2);
 }
 
+function calcRunRate(scoreStr = "", oversStr = ""): string | null {
+  const runs = Number.parseInt((scoreStr || "").split("/")[0] || "0", 10);
+  const cleanOvers = (oversStr || "").replace(/[^\d.]/g, "");
+  const parsed = Number.parseFloat(cleanOvers);
+  if (!runs || !parsed || parsed <= 0) return null;
+  const wholeOvers = Math.floor(parsed);
+  const balls = Math.round((parsed - wholeOvers) * 10);
+  const totalOvers = wholeOvers + balls / 6;
+  if (totalOvers <= 0) return null;
+  return (runs / totalOvers).toFixed(2);
+}
+
 export default function MatchCenterClient({
   initialMatch,
 }: {
@@ -526,6 +538,81 @@ export default function MatchCenterClient({
             </div>
           </div>
         </div>
+
+        {/* Live At-the-Crease, CRR & Recent Balls Strip */}
+        {match.status === "live" &&
+          (match.strikerName ||
+            match.bowlerName ||
+            (match.recentBalls && match.recentBalls.length > 0) ||
+            calcRunRate(
+              match.battingTeam === "opponent"
+                ? match.opponentScore
+                : match.teamScore,
+              match.battingTeam === "opponent"
+                ? match.opponentOvers
+                : match.teamOvers
+            )) && (
+            <div className="rounded-xl bg-black/40 border border-[#7AC143]/40 px-4 py-3 flex flex-col gap-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-3 text-white">
+                  {match.strikerName && (
+                    <span className="font-semibold text-[#ACF771]">
+                      🏏 {match.strikerName}*
+                    </span>
+                  )}
+                  {match.nonStrikerName && (
+                    <span className="text-[#D6E2CB]">
+                      {match.nonStrikerName}
+                    </span>
+                  )}
+                  {match.bowlerName && (
+                    <span className="text-white/90">
+                      ⚾ {match.bowlerName}
+                    </span>
+                  )}
+                </div>
+                {(() => {
+                  const crr = calcRunRate(
+                    match.battingTeam === "opponent"
+                      ? match.opponentScore
+                      : match.teamScore,
+                    match.battingTeam === "opponent"
+                      ? match.opponentOvers
+                      : match.teamOvers
+                  );
+                  return crr ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#ACF771] font-[family-name:var(--font-source-code-pro)] font-bold">
+                      CRR: {crr}
+                    </span>
+                  ) : null;
+                })()}
+              </div>
+
+              {match.recentBalls && match.recentBalls.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/10">
+                  <span className="text-[10px] uppercase tracking-wider text-white/60 font-bold mr-1">
+                    {t("Recent Balls:", "সাম্প্রতিক বল:")}
+                  </span>
+                  {match.recentBalls.map((ball, i) => (
+                    <span
+                      key={`${ball}-${i}`}
+                      className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                        ball === "W"
+                          ? "bg-red-600 text-white"
+                          : ball === "4" || ball === "6"
+                          ? "bg-[#7AC143] text-[#183800]"
+                          : ball === "WD" || ball === "NB"
+                          ? "bg-amber-400 text-[#183800]"
+                          : "bg-white/15 text-white"
+                      }`}
+                    >
+                      {ball}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
         {/* Toss / Live Equation / Result Summary */}
         {(match.tossInfo || match.liveNote || match.scoreSummary || match.notes) && (

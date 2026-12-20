@@ -129,6 +129,11 @@ export interface Match {
   opponentExtras?: number;
   tossInfo?: string;
   liveNote?: string;
+  battingTeam?: "pragati" | "opponent";
+  strikerName?: string;
+  nonStrikerName?: string;
+  bowlerName?: string;
+  recentBalls?: string[];
   scoreSummary?: string;
   resultBadge?: string;
   notes?: string;

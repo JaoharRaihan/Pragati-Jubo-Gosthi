@@ -245,6 +245,11 @@ export default function AdminDashboardClient({
   const [liveOppExtras, setLiveOppExtras] = useState("0");
   const [liveTossInfo, setLiveTossInfo] = useState("");
   const [liveNote, setLiveNote] = useState("");
+  const [liveBattingTeam, setLiveBattingTeam] = useState<"pragati" | "opponent">("pragati");
+  const [liveStrikerId, setLiveStrikerId] = useState("");
+  const [liveNonStrikerId, setLiveNonStrikerId] = useState("");
+  const [liveBowlerId, setLiveBowlerId] = useState("");
+  const [liveRecentBalls, setLiveRecentBalls] = useState<string[]>([]);
   const [completingSquad, setCompletingSquad] = useState<MatchPlayerStat[]>([]);
   const [completingOppSquad, setCompletingOppSquad] = useState<MatchPlayerStat[]>([]);
   const [newOppPlayerName, setNewOppPlayerName] = useState("");
@@ -662,15 +667,158 @@ export default function AdminDashboardClient({
     setLiveOppExtras(String(m.opponentExtras ?? 0));
     setLiveTossInfo(m.tossInfo || "");
     setLiveNote(m.liveNote || "");
+    setLiveBattingTeam(m.battingTeam || "pragati");
+    setLiveRecentBalls(m.recentBalls || []);
     setCompletingSquad(m.playingSquad || []);
     setCompletingOppSquad(m.opponentSquad || []);
+    setLiveStrikerId(m.playingSquad?.[0]?.playerId || "");
+    setLiveNonStrikerId(m.playingSquad?.[1]?.playerId || "");
+    setLiveBowlerId(m.opponentSquad?.[0]?.playerId || "");
     setNewOppPlayerName("");
+  };
+
+  const parseScorePair = (scoreStr: string) => {
+    const [r, w] = (scoreStr || "0/0").split("/");
+    return {
+      runs: Math.max(0, Number.parseInt(r || "0", 10) || 0),
+      wickets: Math.max(0, Number.parseInt(w || "0", 10) || 0),
+    };
+  };
+
+  const incrementOvers = (oversStr: string) => {
+    const clean = (oversStr || "0.0").replace(/[^\d.]/g, "");
+    const parts = clean.split(".");
+    let whole = Number.parseInt(parts[0] || "0", 10) || 0;
+    let balls = Number.parseInt(parts[1] || "0", 10) || 0;
+    balls += 1;
+    if (balls >= 6) {
+      whole += 1;
+      balls = 0;
+    }
+    return `${whole}.${balls}`;
+  };
+
+  const recordLiveBall = (
+    ballType: "0" | "1" | "2" | "3" | "4" | "6" | "W" | "WD" | "NB"
+  ) => {
+    const isLegal = ballType !== "WD" && ballType !== "NB";
+    const runsToAdd =
+      ballType === "W" || ballType === "0"
+        ? 0
+        : ballType === "WD" || ballType === "NB"
+        ? 1
+        : Number(ballType);
+
+    if (liveBattingTeam === "pragati") {
+      const cur = parseScorePair(liveTeamScore);
+      const nextRuns = cur.runs + runsToAdd;
+      const nextWkts = cur.wickets + (ballType === "W" ? 1 : 0);
+      setLiveTeamScore(`${nextRuns}/${nextWkts}`);
+      if (isLegal) {
+        setLiveTeamOvers((prev) => `${incrementOvers(prev)} Ov`);
+      } else {
+        setLiveTeamExtras((prev) => String((Number(prev) || 0) + 1));
+      }
+      if (liveStrikerId) {
+        setCompletingSquad((prev) =>
+          prev.map((p) =>
+            p.playerId === liveStrikerId
+              ? {
+                  ...p,
+                  runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
+                  ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
+                  fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
+                  sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
+                  isOut: ballType === "W" ? true : p.isOut,
+                }
+              : p
+          )
+        );
+      }
+      if (liveBowlerId) {
+        setCompletingOppSquad((prev) =>
+          prev.map((p) =>
+            p.playerId === liveBowlerId
+              ? {
+                  ...p,
+                  oversBowled: isLegal
+                    ? incrementOvers(p.oversBowled || "0.0")
+                    : p.oversBowled || "0.0",
+                  runsConceded: (p.runsConceded || 0) + runsToAdd,
+                  wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
+                }
+              : p
+          )
+        );
+      }
+    } else {
+      const cur = parseScorePair(liveOppScore);
+      const nextRuns = cur.runs + runsToAdd;
+      const nextWkts = cur.wickets + (ballType === "W" ? 1 : 0);
+      setLiveOppScore(`${nextRuns}/${nextWkts}`);
+      if (isLegal) {
+        setLiveOppOvers((prev) => `${incrementOvers(prev)} Ov`);
+      } else {
+        setLiveOppExtras((prev) => String((Number(prev) || 0) + 1));
+      }
+      if (liveStrikerId) {
+        setCompletingOppSquad((prev) =>
+          prev.map((p) =>
+            p.playerId === liveStrikerId
+              ? {
+                  ...p,
+                  runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
+                  ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
+                  fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
+                  sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
+                  isOut: ballType === "W" ? true : p.isOut,
+                }
+              : p
+          )
+        );
+      }
+      if (liveBowlerId) {
+        setCompletingSquad((prev) =>
+          prev.map((p) =>
+            p.playerId === liveBowlerId
+              ? {
+                  ...p,
+                  oversBowled: isLegal
+                    ? incrementOvers(p.oversBowled || "0.0")
+                    : p.oversBowled || "0.0",
+                  runsConceded: (p.runsConceded || 0) + runsToAdd,
+                  wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
+                }
+              : p
+          )
+        );
+      }
+    }
+
+    if ((ballType === "1" || ballType === "3") && liveStrikerId && liveNonStrikerId) {
+      const prevStriker = liveStrikerId;
+      setLiveStrikerId(liveNonStrikerId);
+      setLiveNonStrikerId(prevStriker);
+    }
+
+    setLiveRecentBalls((prev) => [...prev.slice(-11), ballType]);
   };
 
   const handleSaveMatchScore = async (
     id: string,
     targetStatus: "live" | "completed"
   ) => {
+    const batList =
+      liveBattingTeam === "pragati" ? completingSquad : completingOppSquad;
+    const bowlList =
+      liveBattingTeam === "pragati" ? completingOppSquad : completingSquad;
+    const strikerName =
+      batList.find((p) => p.playerId === liveStrikerId)?.playerName || "";
+    const nonStrikerName =
+      batList.find((p) => p.playerId === liveNonStrikerId)?.playerName || "";
+    const bowlerName =
+      bowlList.find((p) => p.playerId === liveBowlerId)?.playerName || "";
+
     const res = await fetch(`/api/matches/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -684,6 +832,11 @@ export default function AdminDashboardClient({
         opponentExtras: Number(liveOppExtras) || 0,
         tossInfo: liveTossInfo,
         liveNote,
+        battingTeam: liveBattingTeam,
+        strikerName,
+        nonStrikerName,
+        bowlerName,
+        recentBalls: liveRecentBalls,
         scoreSummary,
         resultBadge,
         playingSquad: completingSquad,
@@ -1918,6 +2071,155 @@ export default function AdminDashboardClient({
                           className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
                         />
                       </div>
+
+                      {/* One-Tap Ball-by-Ball Live Scorer */}
+                      {m.sport === "Cricket" && (
+                        <div className="mt-1 pt-2.5 border-t border-[var(--border-subtle)]/70 flex flex-col gap-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-[var(--text-primary)]">
+                              {t("One-Tap Live Scorer", "এক ক্লিকে লাইভ স্কোর")}
+                            </span>
+                            <div className="inline-flex p-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-semibold">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setLiveBattingTeam("pragati");
+                                  setLiveStrikerId(completingSquad[0]?.playerId || "");
+                                  setLiveNonStrikerId(completingSquad[1]?.playerId || "");
+                                  setLiveBowlerId(completingOppSquad[0]?.playerId || "");
+                                }}
+                                className={`px-2.5 py-1 rounded-full cursor-pointer ${
+                                  liveBattingTeam === "pragati"
+                                    ? "bg-[#135604] text-white"
+                                    : "text-[var(--text-muted)]"
+                                }`}
+                              >
+                                {t("Pragati Batting", "প্রগতি ব্যাটিং")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setLiveBattingTeam("opponent");
+                                  setLiveStrikerId(completingOppSquad[0]?.playerId || "");
+                                  setLiveNonStrikerId(completingOppSquad[1]?.playerId || "");
+                                  setLiveBowlerId(completingSquad[0]?.playerId || "");
+                                }}
+                                className={`px-2.5 py-1 rounded-full cursor-pointer ${
+                                  liveBattingTeam === "opponent"
+                                    ? "bg-[#135604] text-white"
+                                    : "text-[var(--text-muted)]"
+                                }`}
+                              >
+                                {m.opponent} {t("Batting", "ব্যাটিং")}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <select
+                              value={liveStrikerId}
+                              onChange={(e) => setLiveStrikerId(e.target.value)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            >
+                              <option value="">{t("Select Striker *", "স্ট্রাইকার নির্বাচন *")}</option>
+                              {(liveBattingTeam === "pragati"
+                                ? completingSquad
+                                : completingOppSquad
+                              ).map((p) => (
+                                <option key={`st-${p.playerId}`} value={p.playerId}>
+                                  🏏 {p.playerName} ({p.runs ?? 0})
+                                </option>
+                              ))}
+                            </select>
+
+                            <select
+                              value={liveNonStrikerId}
+                              onChange={(e) => setLiveNonStrikerId(e.target.value)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            >
+                              <option value="">{t("Non-Striker", "নন-স্ট্রাইকার")}</option>
+                              {(liveBattingTeam === "pragati"
+                                ? completingSquad
+                                : completingOppSquad
+                              ).map((p) => (
+                                <option key={`ns-${p.playerId}`} value={p.playerId}>
+                                  {p.playerName} ({p.runs ?? 0})
+                                </option>
+                              ))}
+                            </select>
+
+                            <select
+                              value={liveBowlerId}
+                              onChange={(e) => setLiveBowlerId(e.target.value)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            >
+                              <option value="">{t("Select Bowler", "বোলার নির্বাচন")}</option>
+                              {(liveBattingTeam === "pragati"
+                                ? completingOppSquad
+                                : completingSquad
+                              ).map((p) => (
+                                <option key={`bw-${p.playerId}`} value={p.playerId}>
+                                  ⚾ {p.playerName} ({p.wickets ?? 0}W)
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {(
+                              ["0", "1", "2", "3", "4", "6", "W", "WD", "NB"] as const
+                            ).map((b) => (
+                              <button
+                                key={b}
+                                type="button"
+                                onClick={() => recordLiveBall(b)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                                  b === "W"
+                                    ? "bg-red-600 text-white hover:bg-red-700"
+                                    : b === "4" || b === "6"
+                                    ? "bg-[#135604] text-[#ACF771] hover:bg-[#2E6F1E]"
+                                    : b === "WD" || b === "NB"
+                                    ? "bg-amber-400 text-[#183800] hover:bg-amber-300"
+                                    : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#7AC143]"
+                                }`}
+                              >
+                                {b === "0" ? "Dot (0)" : b}
+                              </button>
+                            ))}
+                            {liveRecentBalls.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setLiveRecentBalls([])}
+                                className="ml-auto text-[11px] text-[var(--text-muted)] hover:underline cursor-pointer"
+                              >
+                                {t("Clear balls", "বল মুছুন")}
+                              </button>
+                            )}
+                          </div>
+
+                          {liveRecentBalls.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                                {t("Recent:", "সাম্প্রতিক:")}
+                              </span>
+                              {liveRecentBalls.map((ball, i) => (
+                                <span
+                                  key={`${ball}-${i}`}
+                                  className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                                    ball === "W"
+                                      ? "bg-red-600 text-white"
+                                      : ball === "4" || ball === "6"
+                                      ? "bg-[#7AC143] text-[#183800]"
+                                      : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                  }`}
+                                >
+                                  {ball}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex flex-col sm:flex-row gap-2">
