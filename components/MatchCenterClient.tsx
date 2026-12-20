@@ -14,7 +14,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
-import type { Match } from "@/lib/types";
+import type { Match, MatchPlayerStat } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
 import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
@@ -55,7 +55,7 @@ export default function MatchCenterClient({
 }) {
   const { t } = useLanguage();
   const [match, setMatch] = useState<Match>(initialMatch);
-  const [tab, setTab] = useState<"scorecard" | "squad">("scorecard");
+  const [tab, setTab] = useState<"pragati" | "opponent" | "squad">("pragati");
   const [copied, setCopied] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -99,13 +99,297 @@ export default function MatchCenterClient({
   };
 
   const squad = match.playingSquad || [];
+  const oppSquad = match.opponentSquad || [];
   const isCricket = match.sport === "Cricket";
-  const bowlers = squad.filter(
-    (p) =>
-      Boolean(p.oversBowled && p.oversBowled.trim()) ||
-      (p.wickets || 0) > 0 ||
-      (p.runsConceded || 0) > 0
-  );
+
+  const renderInningsScorecard = ({
+    teamName,
+    playersList,
+    teamScoreText,
+    teamOversText,
+    extras = 0,
+    isHomeTeam,
+    bowlingSourceList,
+    bowlingTeamName,
+  }: {
+    teamName: string;
+    playersList: MatchPlayerStat[];
+    teamScoreText?: string;
+    teamOversText?: string;
+    extras?: number;
+    isHomeTeam: boolean;
+    bowlingSourceList: MatchPlayerStat[];
+    bowlingTeamName: string;
+  }) => {
+    const batRuns = playersList.reduce((sum, p) => sum + (p.runs || 0), 0);
+    const totalRuns = batRuns + (extras || 0);
+    const bowlers = bowlingSourceList.filter(
+      (p) =>
+        Boolean(p.oversBowled && p.oversBowled.trim()) ||
+        (p.wickets || 0) > 0 ||
+        (p.runsConceded || 0) > 0
+    );
+
+    return (
+      <div className="flex flex-col gap-6">
+        {/* Innings Total Banner */}
+        <div className="rounded-2xl bg-gradient-to-r from-[#0B3502] to-[#17211B] text-white border border-[#7AC143]/40 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <TeamLogo
+              name={teamName}
+              logoUrl={isHomeTeam ? undefined : match.opponentLogoUrl}
+              isHome={isHomeTeam}
+              size="sm"
+            />
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-[#ACF771] font-bold">
+                {t("Innings Total", "দলীয় মোট রান")}
+              </p>
+              <p className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-lg sm:text-xl">
+                {teamName}
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-[#ACF771] tabular-nums">
+              {teamScoreText || `${totalRuns}`}
+              {teamOversText ? ` (${teamOversText})` : ""}
+            </p>
+            {isCricket && extras > 0 && (
+              <p className="text-[11px] text-[#D6E2CB]">
+                {t(`Extras: ${extras}`, `অতিরিক্ত: ${extras}`)}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {playersList.length === 0 ? (
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 text-center text-sm text-[var(--text-muted)]">
+            {t(
+              `Player batting & bowling stats for ${teamName} will appear here once updated by the Club Admin.`,
+              `${teamName}-এর খেলোয়াড়দের ব্যাটিং ও বোলিং পরিসংখ্যান অ্যাডমিন আপডেট করলে এখানে দেখা যাবে।`
+            )}
+          </div>
+        ) : (
+          <div className="rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
+            <div className="px-4 py-3 bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-[var(--text-primary)]">
+                {isCricket
+                  ? t(
+                      `${teamName} — Batting & Fielding`,
+                      `${teamName} — ব্যাটিং ও ফিল্ডিং`
+                    )
+                  : t(
+                      `${teamName} — Player Contributions`,
+                      `${teamName} — খেলোয়াড়দের অবদান`
+                    )}
+              </h3>
+              {isHomeTeam && (
+                <span className="text-xs text-[var(--text-muted)]">
+                  {t("Click player for profile", "প্রোফাইল দেখতে ক্লিক করুন")}
+                </span>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 px-3 sm:px-4">
+                      {t("Player", "খেলোয়াড়")}
+                    </th>
+                    {isCricket ? (
+                      <>
+                        <th className="py-2.5 px-2.5 text-right">R</th>
+                        <th className="py-2.5 px-2.5 text-right">B</th>
+                        <th className="py-2.5 px-2.5 text-right">4s</th>
+                        <th className="py-2.5 px-2.5 text-right">6s</th>
+                        <th className="py-2.5 px-2.5 text-right">SR</th>
+                        <th className="py-2.5 px-3 text-right">
+                          {t("Catches", "ক্যাচ")}
+                        </th>
+                      </>
+                    ) : (
+                      <>
+                        <th className="py-2.5 px-3 text-right">
+                          {t("Goals", "গোল")}
+                        </th>
+                        <th className="py-2.5 px-3 text-right">
+                          {t("Assists", "অ্যাসিস্ট")}
+                        </th>
+                      </>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {playersList.map((p) => (
+                    <tr
+                      key={`${p.playerId}-${p.playerName}`}
+                      className="border-b border-[var(--border-subtle)]/60 hover:bg-[var(--bg-surface-low)] transition-colors"
+                    >
+                      <td className="py-2.5 px-3 sm:px-4 font-semibold text-[var(--text-primary)]">
+                        {isHomeTeam ? (
+                          <Link
+                            href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
+                            className="inline-flex items-center gap-1.5 hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
+                          >
+                            <span className="font-[family-name:var(--font-source-code-pro)] text-[11px] text-[#387200] dark:text-[#91DA59]">
+                              #{p.jerseyNumber}
+                            </span>
+                            <span>{p.playerName}</span>
+                            {p.isOut === false &&
+                              isCricket &&
+                              (p.runs || 0) > 0 && (
+                                <span className="text-[#387200] dark:text-[#91DA59]">
+                                  *
+                                </span>
+                              )}
+                            {p.isMotm && (
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
+                                <Star className="w-2.5 h-2.5 fill-current" />
+                                MOTM
+                              </span>
+                            )}
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5">
+                            <span>{p.playerName}</span>
+                            {p.isMotm && (
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
+                                <Star className="w-2.5 h-2.5 fill-current" />
+                                MOTM
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </td>
+                      {isCricket ? (
+                        <>
+                          <td className="py-2.5 px-2.5 text-right font-bold tabular-nums text-[var(--text-primary)]">
+                            {p.runs ?? 0}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                            {p.ballsFaced ?? 0}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                            {p.fours ?? 0}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                            {p.sixes ?? 0}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                            {calcStrikeRate(p.runs, p.ballsFaced)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
+                            {p.catches ?? 0}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="py-2.5 px-3 text-right font-bold tabular-nums text-[var(--text-primary)]">
+                            {p.goals ?? 0}
+                          </td>
+                          <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
+                            {p.assists ?? 0}
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                  {isCricket && (
+                    <tr className="bg-[var(--bg-surface-low)] font-bold text-[var(--text-primary)]">
+                      <td className="py-2.5 px-3 sm:px-4">
+                        {t("Total", "মোট")}
+                        {extras > 0 ? ` (${t("Extras", "অতিরিক্ত")}: ${extras})` : ""}
+                      </td>
+                      <td
+                        colSpan={6}
+                        className="py-2.5 px-3 text-right font-[family-name:var(--font-source-code-pro)] text-[#135604] dark:text-[#91DA59]"
+                      >
+                        {teamScoreText || `${totalRuns} ${t("Runs", "রান")}`}
+                        {teamOversText ? ` (${teamOversText})` : ""}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Bowling Figures (Always visible for Cricket) */}
+        {isCricket && (
+          <div className="rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
+            <div className="px-4 py-3 bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-[var(--text-primary)]">
+                {t(
+                  `${bowlingTeamName} — Bowling & Wickets`,
+                  `${bowlingTeamName} — বোলিং ও উইকেট`
+                )}
+              </h3>
+            </div>
+            {bowlers.length === 0 ? (
+              <p className="p-4 text-xs sm:text-sm text-[var(--text-muted)]">
+                {t(
+                  `Bowler overs & wickets for ${bowlingTeamName} will appear here once updated in Admin.`,
+                  `${bowlingTeamName}-এর বোলারদের ওভার ও উইকেট অ্যাডমিন আপডেট করলে এখানে দেখা যাবে।`
+                )}
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="py-2.5 px-3 sm:px-4">
+                        {t("Bowler", "বোলার")}
+                      </th>
+                      <th className="py-2.5 px-2.5 text-right">O</th>
+                      <th className="py-2.5 px-2.5 text-right">R</th>
+                      <th className="py-2.5 px-2.5 text-right">W</th>
+                      <th className="py-2.5 px-3 text-right">ECO</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bowlers.map((p) => (
+                      <tr
+                        key={`bowl-${p.playerId}-${p.playerName}`}
+                        className="border-b border-[var(--border-subtle)]/60 hover:bg-[var(--bg-surface-low)] transition-colors"
+                      >
+                        <td className="py-2.5 px-3 sm:px-4 font-semibold text-[var(--text-primary)]">
+                          {!isHomeTeam ? (
+                            <Link
+                              href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
+                              className="hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
+                            >
+                              #{p.jerseyNumber} {p.playerName}
+                            </Link>
+                          ) : (
+                            <span>{p.playerName}</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                          {p.oversBowled || "0"}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                          {p.runsConceded ?? 0}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right font-bold tabular-nums text-[#387200] dark:text-[#91DA59]">
+                          {p.wickets ?? 0}
+                        </td>
+                        <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
+                          {calcEconomy(p.runsConceded, p.oversBowled)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-6">
@@ -208,18 +492,13 @@ export default function MatchCenterClient({
                 </h1>
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-right shrink-0">
               <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-[#ACF771] tabular-nums">
-                {match.teamScore ||
-                  (match.status === "upcoming"
-                    ? t("Scheduled", "নির্ধারিত")
-                    : "—")}
+                {match.teamScore || "0/0"}
               </p>
-              {match.teamOvers && (
-                <p className="text-xs text-[#D6E2CB] tabular-nums">
-                  ({match.teamOvers})
-                </p>
-              )}
+              <p className="text-xs text-[#D6E2CB] tabular-nums">
+                ({match.teamOvers || "0.0 Ov"})
+              </p>
             </div>
           </div>
 
@@ -239,18 +518,13 @@ export default function MatchCenterClient({
                 </h2>
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-right shrink-0">
               <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-white tabular-nums">
-                {match.opponentScore ||
-                  (match.status === "upcoming"
-                    ? t("Scheduled", "নির্ধারিত")
-                    : "—")}
+                {match.opponentScore || "0/0"}
               </p>
-              {match.opponentOvers && (
-                <p className="text-xs text-[#D6E2CB] tabular-nums">
-                  ({match.opponentOvers})
-                </p>
-              )}
+              <p className="text-xs text-[#D6E2CB] tabular-nums">
+                ({match.opponentOvers || "0.0 Ov"})
+              </p>
             </div>
           </div>
         </div>
@@ -283,23 +557,34 @@ export default function MatchCenterClient({
         )}
       </section>
 
-      {/* Cricbuzz Tabs: Scorecard | Playing XI */}
-      <div className="flex items-center gap-2 p-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] self-start">
+      {/* Cricbuzz Tabs: Pragati Innings | Opponent Innings | Playing XI */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl sm:rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] self-start max-w-full">
         <button
           type="button"
-          onClick={() => setTab("scorecard")}
-          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-            tab === "scorecard"
+          onClick={() => setTab("pragati")}
+          className={`px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            tab === "pragati"
               ? "bg-[#135604] text-white"
               : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           }`}
         >
-          {t("Scorecard & Contributions", "স্কোরকার্ড ও অবদান")}
+          {t("Pragati Innings", "প্রগতি ইনিংস")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("opponent")}
+          className={`px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            tab === "opponent"
+              ? "bg-[#135604] text-white"
+              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          {t(match.opponent, match.opponentBn || match.opponent)}
         </button>
         <button
           type="button"
           onClick={() => setTab("squad")}
-          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+          className={`px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
             tab === "squad"
               ? "bg-[#135604] text-white"
               : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -309,187 +594,29 @@ export default function MatchCenterClient({
         </button>
       </div>
 
-      {tab === "scorecard" ? (
-        <div className="flex flex-col gap-6">
-          {squad.length === 0 ? (
-            <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 text-center text-sm text-[var(--text-muted)]">
-              {t(
-                "Playing XI & live player stats will appear here once updated by the Club Admin.",
-                "ক্লাব অ্যাডমিন একাদশ ও লাইভ স্কোর আপডেট করলে এখানে খেলোয়াড়দের রান ও উইকেটের বিস্তারিত দেখা যাবে।"
-              )}
-            </div>
-          ) : (
-            <>
-              {/* Batting & Fielding Scorecard */}
-              <div className="rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
-                <div className="px-4 py-3 bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] flex items-center justify-between">
-                  <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-[var(--text-primary)]">
-                    {isCricket
-                      ? t(
-                          "Batting & Fielding Contributions",
-                          "ব্যাটিং ও ফিল্ডিং অবদান"
-                        )
-                      : t("Player Contributions", "খেলোয়াড়দের অবদান")}
-                  </h3>
-                  <span className="text-xs text-[var(--text-muted)]">
-                    {t("Click player for profile", "প্রোফাইল দেখতে ক্লিক করুন")}
-                  </span>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                    <thead>
-                      <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                        <th className="py-2.5 px-3 sm:px-4">
-                          {t("Player", "খেলোয়াড়")}
-                        </th>
-                        {isCricket ? (
-                          <>
-                            <th className="py-2.5 px-2.5 text-right">R</th>
-                            <th className="py-2.5 px-2.5 text-right">B</th>
-                            <th className="py-2.5 px-2.5 text-right">4s</th>
-                            <th className="py-2.5 px-2.5 text-right">6s</th>
-                            <th className="py-2.5 px-2.5 text-right">SR</th>
-                            <th className="py-2.5 px-3 text-right">
-                              {t("Catches", "ক্যাচ")}
-                            </th>
-                          </>
-                        ) : (
-                          <>
-                            <th className="py-2.5 px-3 text-right">
-                              {t("Goals", "গোল")}
-                            </th>
-                            <th className="py-2.5 px-3 text-right">
-                              {t("Assists", "অ্যাসিস্ট")}
-                            </th>
-                          </>
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {squad.map((p) => (
-                        <tr
-                          key={p.playerId}
-                          className="border-b border-[var(--border-subtle)]/60 hover:bg-[var(--bg-surface-low)] transition-colors"
-                        >
-                          <td className="py-2.5 px-3 sm:px-4 font-semibold text-[var(--text-primary)]">
-                            <Link
-                              href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
-                              className="inline-flex items-center gap-1.5 hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
-                            >
-                              <span className="font-[family-name:var(--font-source-code-pro)] text-[11px] text-[#387200] dark:text-[#91DA59]">
-                                #{p.jerseyNumber}
-                              </span>
-                              <span>{p.playerName}</span>
-                              {p.isOut === false && isCricket && (p.runs || 0) > 0 && (
-                                <span className="text-[#387200] dark:text-[#91DA59]">
-                                  *
-                                </span>
-                              )}
-                              {p.isMotm && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
-                                  <Star className="w-2.5 h-2.5 fill-current" />
-                                  MOTM
-                                </span>
-                              )}
-                            </Link>
-                          </td>
-                          {isCricket ? (
-                            <>
-                              <td className="py-2.5 px-2.5 text-right font-bold tabular-nums text-[var(--text-primary)]">
-                                {p.runs ?? 0}
-                              </td>
-                              <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
-                                {p.ballsFaced ?? 0}
-                              </td>
-                              <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
-                                {p.fours ?? 0}
-                              </td>
-                              <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
-                                {p.sixes ?? 0}
-                              </td>
-                              <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
-                                {calcStrikeRate(p.runs, p.ballsFaced)}
-                              </td>
-                              <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
-                                {p.catches ?? 0}
-                              </td>
-                            </>
-                          ) : (
-                            <>
-                              <td className="py-2.5 px-3 text-right font-bold tabular-nums text-[var(--text-primary)]">
-                                {p.goals ?? 0}
-                              </td>
-                              <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
-                                {p.assists ?? 0}
-                              </td>
-                            </>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Bowling Scorecard (Cricket) */}
-              {isCricket && bowlers.length > 0 && (
-                <div className="rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
-                  <div className="px-4 py-3 bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)]">
-                    <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-[var(--text-primary)]">
-                      {t("Bowling Figures", "বোলিং পরিসংখ্যান")}
-                    </h3>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                      <thead>
-                        <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                          <th className="py-2.5 px-3 sm:px-4">
-                            {t("Bowler", "বোলার")}
-                          </th>
-                          <th className="py-2.5 px-2.5 text-right">O</th>
-                          <th className="py-2.5 px-2.5 text-right">R</th>
-                          <th className="py-2.5 px-2.5 text-right">W</th>
-                          <th className="py-2.5 px-3 text-right">ECO</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {bowlers.map((p) => (
-                          <tr
-                            key={`bowl-${p.playerId}`}
-                            className="border-b border-[var(--border-subtle)]/60 hover:bg-[var(--bg-surface-low)] transition-colors"
-                          >
-                            <td className="py-2.5 px-3 sm:px-4 font-semibold text-[var(--text-primary)]">
-                              <Link
-                                href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
-                                className="hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
-                              >
-                                #{p.jerseyNumber} {p.playerName}
-                              </Link>
-                            </td>
-                            <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
-                              {p.oversBowled || "0"}
-                            </td>
-                            <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
-                              {p.runsConceded ?? 0}
-                            </td>
-                            <td className="py-2.5 px-2.5 text-right font-bold tabular-nums text-[#387200] dark:text-[#91DA59]">
-                              {p.wickets ?? 0}
-                            </td>
-                            <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
-                              {calcEconomy(p.runsConceded, p.oversBowled)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      ) : (
+      {tab === "pragati"
+        ? renderInningsScorecard({
+            teamName: t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী"),
+            playersList: squad,
+            teamScoreText: match.teamScore,
+            teamOversText: match.teamOvers,
+            extras: match.teamExtras,
+            isHomeTeam: true,
+            bowlingSourceList: oppSquad,
+            bowlingTeamName: t(match.opponent, match.opponentBn || match.opponent),
+          })
+        : tab === "opponent"
+        ? renderInningsScorecard({
+            teamName: t(match.opponent, match.opponentBn || match.opponent),
+            playersList: oppSquad,
+            teamScoreText: match.opponentScore,
+            teamOversText: match.opponentOvers,
+            extras: match.opponentExtras,
+            isHomeTeam: false,
+            bowlingSourceList: squad,
+            bowlingTeamName: t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী"),
+          })
+        : (
         <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 flex flex-col gap-4">
           <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-xl text-[var(--text-primary)] flex items-center gap-2">
             <Users className="w-5 h-5 text-[#7AC143]" />

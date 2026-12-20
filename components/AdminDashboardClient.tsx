@@ -239,11 +239,15 @@ export default function AdminDashboardClient({
   const [resultBadge, setResultBadge] = useState("");
   const [liveTeamScore, setLiveTeamScore] = useState("");
   const [liveTeamOvers, setLiveTeamOvers] = useState("");
+  const [liveTeamExtras, setLiveTeamExtras] = useState("0");
   const [liveOppScore, setLiveOppScore] = useState("");
   const [liveOppOvers, setLiveOppOvers] = useState("");
+  const [liveOppExtras, setLiveOppExtras] = useState("0");
   const [liveTossInfo, setLiveTossInfo] = useState("");
   const [liveNote, setLiveNote] = useState("");
   const [completingSquad, setCompletingSquad] = useState<MatchPlayerStat[]>([]);
+  const [completingOppSquad, setCompletingOppSquad] = useState<MatchPlayerStat[]>([]);
+  const [newOppPlayerName, setNewOppPlayerName] = useState("");
 
   // Player form state
   const [pName, setPName] = useState("");
@@ -652,11 +656,15 @@ export default function AdminDashboardClient({
     setResultBadge(m.resultBadge || "");
     setLiveTeamScore(m.teamScore || "");
     setLiveTeamOvers(m.teamOvers || "");
+    setLiveTeamExtras(String(m.teamExtras ?? 0));
     setLiveOppScore(m.opponentScore || "");
     setLiveOppOvers(m.opponentOvers || "");
+    setLiveOppExtras(String(m.opponentExtras ?? 0));
     setLiveTossInfo(m.tossInfo || "");
     setLiveNote(m.liveNote || "");
     setCompletingSquad(m.playingSquad || []);
+    setCompletingOppSquad(m.opponentSquad || []);
+    setNewOppPlayerName("");
   };
 
   const handleSaveMatchScore = async (
@@ -670,13 +678,16 @@ export default function AdminDashboardClient({
         status: targetStatus,
         teamScore: liveTeamScore,
         teamOvers: liveTeamOvers,
+        teamExtras: Number(liveTeamExtras) || 0,
         opponentScore: liveOppScore,
         opponentOvers: liveOppOvers,
+        opponentExtras: Number(liveOppExtras) || 0,
         tossInfo: liveTossInfo,
         liveNote,
         scoreSummary,
         resultBadge,
         playingSquad: completingSquad,
+        opponentSquad: completingOppSquad,
       }),
     });
     if (res.ok) {
@@ -689,13 +700,16 @@ export default function AdminDashboardClient({
                 status: targetStatus,
                 teamScore: liveTeamScore,
                 teamOvers: liveTeamOvers,
+                teamExtras: Number(liveTeamExtras) || 0,
                 opponentScore: liveOppScore,
                 opponentOvers: liveOppOvers,
+                opponentExtras: Number(liveOppExtras) || 0,
                 tossInfo: liveTossInfo,
                 liveNote,
                 scoreSummary,
                 resultBadge,
                 playingSquad: completingSquad,
+                opponentSquad: completingOppSquad,
               }
             : m
         )
@@ -706,11 +720,14 @@ export default function AdminDashboardClient({
         setResultBadge("");
         setLiveTeamScore("");
         setLiveTeamOvers("");
+        setLiveTeamExtras("0");
         setLiveOppScore("");
         setLiveOppOvers("");
+        setLiveOppExtras("0");
         setLiveTossInfo("");
         setLiveNote("");
         setCompletingSquad([]);
+        setCompletingOppSquad([]);
       }
       notify(
         "ok",
@@ -2196,6 +2213,194 @@ export default function AdminDashboardClient({
                                 type="button"
                                 onClick={() =>
                                   setCompletingSquad((prev) =>
+                                    prev.filter((_, i) => i !== idx)
+                                  )
+                                }
+                                className="text-[#BA1A1A] hover:underline text-[11px] cursor-pointer"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Opponent Team Batting & Bowling Scorecard */}
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--text-primary)]">
+                          {t(
+                            `${m.opponent} Scorecard (${completingOppSquad.length})`,
+                            `${m.opponent} স্কোরকার্ড (${completingOppSquad.length}জন)`
+                          )}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                            {t("Pragati Extras", "প্রগতি অতিরিক্ত")}
+                            <input
+                              type="number"
+                              min={0}
+                              value={liveTeamExtras}
+                              onChange={(e) => setLiveTeamExtras(e.target.value)}
+                              className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                            {t("Opp Extras", "প্রতিপক্ষ অতিরিক্ত")}
+                            <input
+                              type="number"
+                              min={0}
+                              value={liveOppExtras}
+                              onChange={(e) => setLiveOppExtras(e.target.value)}
+                              className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={newOppPlayerName}
+                          onChange={(e) => setNewOppPlayerName(e.target.value)}
+                          placeholder={t(
+                            `Add ${m.opponent} player name...`,
+                            `${m.opponent}-এর খেলোয়াড়ের নাম লিখুন...`
+                          )}
+                          className="flex-1 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const name = newOppPlayerName.trim();
+                            if (!name) return;
+                            setCompletingOppSquad((prev) => [
+                              ...prev,
+                              {
+                                playerId: `opp-${Date.now()}`,
+                                playerName: name,
+                                jerseyNumber: prev.length + 1,
+                                runs: 0,
+                                ballsFaced: 0,
+                                oversBowled: "",
+                                runsConceded: 0,
+                                wickets: 0,
+                                catches: 0,
+                                isMotm: false,
+                              },
+                            ]);
+                            setNewOppPlayerName("");
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#135604] text-white cursor-pointer"
+                        >
+                          {t("+ Add", "+ যোগ")}
+                        </button>
+                      </div>
+
+                      {completingOppSquad.length > 0 && (
+                        <div className="flex flex-col gap-2 max-h-52 overflow-y-auto pr-1">
+                          {completingOppSquad.map((entry, idx) => (
+                            <div
+                              key={entry.playerId}
+                              className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 flex flex-wrap items-center gap-2 text-xs"
+                            >
+                              <span className="font-bold text-[var(--text-primary)] min-w-[110px] flex-1">
+                                {entry.playerName}
+                              </span>
+                              <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                R
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={entry.runs ?? 0}
+                                  onChange={(e) => {
+                                    const v = Number(e.target.value) || 0;
+                                    setCompletingOppSquad((prev) =>
+                                      prev.map((s, i) =>
+                                        i === idx ? { ...s, runs: v } : s
+                                      )
+                                    );
+                                  }}
+                                  className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                />
+                              </label>
+                              <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                B
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={entry.ballsFaced ?? 0}
+                                  onChange={(e) => {
+                                    const v = Number(e.target.value) || 0;
+                                    setCompletingOppSquad((prev) =>
+                                      prev.map((s, i) =>
+                                        i === idx ? { ...s, ballsFaced: v } : s
+                                      )
+                                    );
+                                  }}
+                                  className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                />
+                              </label>
+                              <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                O
+                                <input
+                                  type="text"
+                                  placeholder="2.0"
+                                  value={entry.oversBowled ?? ""}
+                                  onChange={(e) => {
+                                    const v = e.target.value;
+                                    setCompletingOppSquad((prev) =>
+                                      prev.map((s, i) =>
+                                        i === idx
+                                          ? { ...s, oversBowled: v }
+                                          : s
+                                      )
+                                    );
+                                  }}
+                                  className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                />
+                              </label>
+                              <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                RC
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={entry.runsConceded ?? 0}
+                                  onChange={(e) => {
+                                    const v = Number(e.target.value) || 0;
+                                    setCompletingOppSquad((prev) =>
+                                      prev.map((s, i) =>
+                                        i === idx
+                                          ? { ...s, runsConceded: v }
+                                          : s
+                                      )
+                                    );
+                                  }}
+                                  className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                />
+                              </label>
+                              <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                W
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={entry.wickets ?? 0}
+                                  onChange={(e) => {
+                                    const v = Number(e.target.value) || 0;
+                                    setCompletingOppSquad((prev) =>
+                                      prev.map((s, i) =>
+                                        i === idx ? { ...s, wickets: v } : s
+                                      )
+                                    );
+                                  }}
+                                  className="w-11 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCompletingOppSquad((prev) =>
                                     prev.filter((_, i) => i !== idx)
                                   )
                                 }

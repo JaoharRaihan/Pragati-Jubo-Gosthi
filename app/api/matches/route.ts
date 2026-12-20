@@ -84,14 +84,17 @@ export async function POST(req: NextRequest) {
           : "upcoming",
       teamScore: body.teamScore ? String(body.teamScore).trim() : "",
       teamOvers: body.teamOvers ? String(body.teamOvers).trim() : "",
+      teamExtras: Math.max(0, Number(body.teamExtras) || 0),
       opponentScore: body.opponentScore ? String(body.opponentScore).trim() : "",
       opponentOvers: body.opponentOvers ? String(body.opponentOvers).trim() : "",
+      opponentExtras: Math.max(0, Number(body.opponentExtras) || 0),
       tossInfo: body.tossInfo ? String(body.tossInfo).trim() : "",
       liveNote: body.liveNote ? String(body.liveNote).trim() : "",
       scoreSummary: body.scoreSummary ? String(body.scoreSummary).trim() : "",
       resultBadge: body.resultBadge ? String(body.resultBadge).trim() : "",
       notes: body.notes ? String(body.notes).trim() : "",
       playingSquad: sanitizePlayingSquad(body.playingSquad),
+      opponentSquad: sanitizePlayingSquad(body.opponentSquad),
       createdAt: new Date().toISOString(),
     };
 

@@ -123,14 +123,17 @@ export interface Match {
   status: MatchStatus;
   teamScore?: string;
   teamOvers?: string;
+  teamExtras?: number;
   opponentScore?: string;
   opponentOvers?: string;
+  opponentExtras?: number;
   tossInfo?: string;
   liveNote?: string;
   scoreSummary?: string;
   resultBadge?: string;
   notes?: string;
   playingSquad?: MatchPlayerStat[];
+  opponentSquad?: MatchPlayerStat[];
   createdAt: string;
 }
 

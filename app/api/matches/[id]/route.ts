@@ -55,18 +55,24 @@ export async function PATCH(
       "status",
       "teamScore",
       "teamOvers",
+      "teamExtras",
       "opponentScore",
       "opponentOvers",
+      "opponentExtras",
       "tossInfo",
       "liveNote",
       "scoreSummary",
       "resultBadge",
       "notes",
       "playingSquad",
+      "opponentSquad",
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) {
-        if (key === "playingSquad" && Array.isArray(body[key])) {
+        if (
+          (key === "playingSquad" || key === "opponentSquad") &&
+          Array.isArray(body[key])
+        ) {
           updateFields[key] = body[key]
             .filter((item: unknown): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
             .map((item: Record<string, unknown>) => ({
