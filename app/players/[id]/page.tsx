@@ -119,24 +119,24 @@ export default async function PlayerProfilePage({
     <div className="flex flex-col pb-16">
       {/* 1. Stadium Floodlit Deep Green + Gold Hero */}
       <section className="relative overflow-hidden bg-[#051C00] text-white pt-6 pb-16 sm:pt-10 sm:pb-24">
-        {/* Floodlit Stadium Backdrop */}
+        {/* Messi & Ronaldo Floodlit Stadium Backdrop */}
         <Image
-          src="/images/hero-stadium-legends.jpg"
+          src="/images/hero-messi-ronaldo.jpg"
           alt=""
           fill
           priority
           aria-hidden="true"
-          className="object-cover object-center opacity-30 pointer-events-none"
+          className="object-cover object-center opacity-35 pointer-events-none"
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-[#062408]/90 via-[#0E4014]/82 to-[#091A0D]/92 pointer-events-none" />
 
-        {/* Giant Watermark Name + Jersey */}
+        {/* Giant Yellow Watermark Name + Jersey */}
         <div
           aria-hidden="true"
           className="pointer-events-none select-none absolute inset-x-0 top-6 sm:top-8 flex justify-center overflow-hidden"
         >
-          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[20vw] sm:text-[13vw] leading-none text-white/[0.06] whitespace-nowrap">
+          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[20vw] sm:text-[13vw] leading-none text-[#FDE047]/[0.16] whitespace-nowrap">
             #{player.jerseyNumber} {watermarkWord}
           </span>
         </div>
