@@ -10,11 +10,11 @@ import {
   Share2,
   Shield,
   Trophy,
-  UserCheck,
   Users,
 } from "lucide-react";
 import { getPlayerById, getPlayers } from "@/lib/data";
 import { getPlayerSlug } from "@/lib/playerSlug";
+import CaptainCapIcon from "@/components/CaptainCapIcon";
 import PlayerShareButtons from "@/components/PlayerShareButtons";
 import T from "@/components/T";
 
@@ -184,8 +184,8 @@ export default async function PlayerProfilePage({
                 </span>
               )}
               {player.isCaptain && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-[#183800]">
-                  <UserCheck className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-[#183800] shadow">
+                  <CaptainCapIcon className="w-4 h-4" />
                   <T en="Captain / Leader" bn="অধিনায়ক / লিডার" />
                 </span>
               )}

@@ -8,12 +8,12 @@ import {
   ChevronRight,
   Crown,
   Search,
-  UserCheck,
   X,
   ZoomIn,
 } from "lucide-react";
 import type { Player, SquadBanner } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
+import CaptainCapIcon from "./CaptainCapIcon";
 import { useLanguage } from "./LanguageProvider";
 import { translateFilter } from "@/lib/translateLabel";
 
@@ -116,8 +116,8 @@ export default function PlayersClient({
               </span>
             )}
             {player.isCaptain && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
-                <UserCheck className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800] shadow">
+                <CaptainCapIcon className="w-3.5 h-3.5" />
                 {t("CPT", "অধিনায়ক")}
               </span>
             )}
