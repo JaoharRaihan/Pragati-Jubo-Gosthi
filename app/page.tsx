@@ -51,11 +51,11 @@ export default async function HomePage() {
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5">
-            <span className="inline-flex items-center justify-center gap-1.5 self-start px-3 py-1 rounded-full bg-black/30 border border-[#7AC143]/50 text-[10px] sm:text-xs font-semibold text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
-              <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
-                <Star className="w-3 h-3 fill-[#7AC143]" />
-                <Star className="w-3 h-3 fill-[#7AC143]" />
-                <Star className="w-3 h-3 fill-[#7AC143]" />
+            <span className="inline-flex items-center justify-center gap-1.5 self-start px-3 py-1 rounded-full bg-black/35 border border-[#FACC15]/50 text-[10px] sm:text-xs font-semibold text-[#FDE047] font-[family-name:var(--font-source-code-pro)]">
+              <span className="inline-flex items-center gap-0.5 text-[#FACC15]">
+                <Star className="w-3 h-3 fill-[#FACC15]" />
+                <Star className="w-3 h-3 fill-[#FACC15]" />
+                <Star className="w-3 h-3 fill-[#FACC15]" />
               </span>
               <span>
                 <T
@@ -63,10 +63,10 @@ export default async function HomePage() {
                   bn="প্রতিষ্ঠিত ১৯৯৩ • সামাজিক ক্রীড়া সংঘ"
                 />
               </span>
-              <span className="inline-flex items-center gap-0.5 text-[#7AC143]">
-                <Star className="w-3 h-3 fill-[#7AC143]" />
-                <Star className="w-3 h-3 fill-[#7AC143]" />
-                <Star className="w-3 h-3 fill-[#7AC143]" />
+              <span className="inline-flex items-center gap-0.5 text-[#FACC15]">
+                <Star className="w-3 h-3 fill-[#FACC15]" />
+                <Star className="w-3 h-3 fill-[#FACC15]" />
+                <Star className="w-3 h-3 fill-[#FACC15]" />
               </span>
             </span>
 
@@ -121,7 +121,7 @@ export default async function HomePage() {
           {/* Single Clean Next Match Card */}
           <div className="lg:col-span-5">
             {nextMatch ? (
-              <div className="pjg-card-glow rounded-3xl bg-[#22272A]/95 border border-[#7AC143]/40 p-6 shadow-2xl flex flex-col gap-4">
+              <div className="pjg-card-glow rounded-3xl bg-[#22272A]/95 border border-[#FACC15]/45 p-6 shadow-2xl flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
                   {nextMatch.status === "live" ? (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white">
@@ -153,7 +153,7 @@ export default async function HomePage() {
                       </span>
                     </div>
 
-                    <span className="w-8 h-8 rounded-full bg-[#7AC143] text-[#183800] font-[family-name:var(--font-barlow-condensed)] font-black text-xs tracking-wider flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#FDE047] to-[#F59E0B] text-[#183800] font-[family-name:var(--font-barlow-condensed)] font-black text-xs tracking-wider flex items-center justify-center shrink-0 shadow">
                       VS
                     </span>
 

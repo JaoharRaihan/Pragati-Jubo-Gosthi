@@ -121,20 +121,16 @@ body {
 
 @keyframes pjg-glow-shift {
   0% {
-    box-shadow: -6px 8px 26px -6px rgba(122, 193, 67, 0.22),
-      6px -4px 24px -8px rgba(56, 189, 248, 0.16);
+    box-shadow: -6px 8px 26px -6px rgba(122, 193, 67, 0.24),
+      6px -4px 24px -8px rgba(250, 204, 21, 0.22);
   }
-  33% {
-    box-shadow: -6px 8px 26px -6px rgba(56, 189, 248, 0.22),
-      6px -4px 24px -8px rgba(251, 191, 36, 0.18);
-  }
-  66% {
-    box-shadow: -6px 8px 26px -6px rgba(251, 191, 36, 0.2),
-      6px -4px 24px -8px rgba(52, 211, 153, 0.2);
+  50% {
+    box-shadow: -6px 8px 26px -6px rgba(250, 204, 21, 0.26),
+      6px -4px 24px -8px rgba(52, 211, 153, 0.22);
   }
   100% {
-    box-shadow: -6px 8px 26px -6px rgba(122, 193, 67, 0.22),
-      6px -4px 24px -8px rgba(56, 189, 248, 0.16);
+    box-shadow: -6px 8px 26px -6px rgba(122, 193, 67, 0.24),
+      6px -4px 24px -8px rgba(250, 204, 21, 0.22);
   }
 }
 

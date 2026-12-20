@@ -448,7 +448,7 @@ export default function MatchCenterClient({
       </div>
 
       {/* Cricbuzz-Style Scoreboard Header */}
-      <section className="rounded-3xl overflow-hidden bg-gradient-to-br from-[#072202] via-[#103D05] to-[#171D1A] text-white border border-[#7AC143]/40 shadow-2xl p-5 sm:p-8 flex flex-col gap-5">
+      <section className="rounded-3xl overflow-hidden bg-gradient-to-br from-[#072202] via-[#103D05] to-[#171D1A] text-white border border-[#FACC15]/40 shadow-2xl p-5 sm:p-8 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             {match.status === "live" ? (

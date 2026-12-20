@@ -231,7 +231,7 @@ export default function MatchesClient({
 
                         {/* Center VS Badge */}
                         <div className="flex flex-col items-center justify-center px-1">
-                          <span className="w-9 h-9 rounded-full bg-[#135604] text-[#ACF771] font-[family-name:var(--font-barlow-condensed)] font-black text-sm tracking-wider flex items-center justify-center border border-[#7AC143]/60 shadow-sm">
+                          <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FDE047] to-[#F59E0B] text-[#183800] font-[family-name:var(--font-barlow-condensed)] font-black text-sm tracking-wider flex items-center justify-center border border-[#FDE047] shadow-md">
                             VS
                           </span>
                         </div>

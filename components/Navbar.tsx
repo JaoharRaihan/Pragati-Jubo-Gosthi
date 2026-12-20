@@ -52,7 +52,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 group min-w-0">
-          <div className="relative w-9 h-9 rounded-full overflow-hidden border-2 border-[#7AC143] shrink-0 bg-[#22272A]">
+          <div className="relative w-9 h-9 rounded-full overflow-hidden border-2 border-[#FACC15]/80 shrink-0 bg-[#22272A]">
             <Image
               src="/images/crest.jpg"
               alt="Pragati Jubo Gosthi Crest"
