@@ -152,8 +152,8 @@ export default function MatchCenterClient({
               size="sm"
             />
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-[#ACF771] font-bold">
-                {t("Innings Total", "দলীয় মোট রান")}
+              <p className="text-[10px] uppercase tracking-wider text-[#FDE047] font-bold">
+                {t("Innings Total", "দলীয় মোট রান")}
               </p>
               <p className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-lg sm:text-xl">
                 {teamName}
@@ -447,9 +447,9 @@ export default function MatchCenterClient({
         </div>
       </div>
 
-      {/* Cricbuzz-Style Scoreboard Header */}
-      <section className="rounded-3xl overflow-hidden bg-gradient-to-br from-[#072202] via-[#103D05] to-[#171D1A] text-white border border-[#FACC15]/40 shadow-2xl p-5 sm:p-8 flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Cricbuzz-Style Broadcast Scoreboard Header */}
+      <section className="pjg-vs-wave relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#06220A] via-[#0E3912] to-[#081A10] text-white border border-[#4ADE80]/50 shadow-2xl p-5 sm:p-8 flex flex-col gap-5">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             {match.status === "live" ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-600 text-white shadow">
@@ -478,8 +478,8 @@ export default function MatchCenterClient({
           </span>
         </div>
 
-        <div>
-          <p className="text-xs uppercase tracking-wider text-[#ACF771] font-semibold">
+        <div className="relative z-10">
+          <p className="text-xs uppercase tracking-wider text-[#FDE047] font-semibold">
             {t(match.title, match.titleBn || match.title)}
           </p>
           <p className="text-xs text-[#D6E2CB] mt-1 flex items-center gap-1.5">
@@ -488,14 +488,20 @@ export default function MatchCenterClient({
           </p>
         </div>
 
-        {/* Two-Team Scoreboard */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          <div className="rounded-2xl bg-black/35 border border-white/15 p-4 flex items-center justify-between gap-3">
+        {/* Two-Team VS Broadcast Scoreboard */}
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
+          <div className="rounded-2xl bg-black/40 border border-white/15 p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <TeamLogo name="Pragati Jubo Gosthi" isHome size="lg" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase tracking-wider text-[#ACF771] font-bold block">
+                <span className="text-[10px] uppercase tracking-wider text-[#ACF771] font-bold flex items-center gap-1.5">
                   {t("Home Club", "স্বাগতিক ক্লাব")}
+                  {match.status === "live" &&
+                    match.battingTeam !== "opponent" && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#7AC143] text-[#183800] text-[9px]">
+                        🏏 {t("Batting", "ব্যাটিং")}
+                      </span>
+                    )}
                 </span>
                 <h1 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-white truncate">
                   {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
@@ -503,7 +509,7 @@ export default function MatchCenterClient({
               </div>
             </div>
             <div className="text-right shrink-0">
-              <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-[#ACF771] tabular-nums">
+              <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-[#FDE047] tabular-nums">
                 {match.teamScore || "0/0"}
               </p>
               <p className="text-xs text-[#D6E2CB] tabular-nums">
@@ -512,7 +518,13 @@ export default function MatchCenterClient({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-black/35 border border-white/15 p-4 flex items-center justify-between gap-3">
+          <div className="hidden md:flex items-center justify-center">
+            <span className="w-11 h-11 rounded-full bg-[#135604] text-white font-sans font-black text-base tracking-wider flex items-center justify-center border-2 border-[#7AC143] shadow-[0_0_18px_rgba(122,193,67,0.5)]">
+              VS
+            </span>
+          </div>
+
+          <div className="rounded-2xl bg-black/40 border border-white/15 p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <TeamLogo
                 name={match.opponent}
@@ -520,8 +532,14 @@ export default function MatchCenterClient({
                 size="lg"
               />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase tracking-wider text-white/60 font-bold block">
+                <span className="text-[10px] uppercase tracking-wider text-white/65 font-bold flex items-center gap-1.5">
                   {t("Opponent", "প্রতিপক্ষ")}
+                  {match.status === "live" &&
+                    match.battingTeam === "opponent" && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#7AC143] text-[#183800] text-[9px]">
+                        🏏 {t("Batting", "ব্যাটিং")}
+                      </span>
+                    )}
                 </span>
                 <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-xl sm:text-2xl text-white truncate">
                   {t(match.opponent, match.opponentBn || match.opponent)}
