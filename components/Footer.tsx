@@ -103,8 +103,8 @@ export default function Footer() {
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-2.5 text-center md:text-right">
             <p className="text-[#D6E2CB] leading-relaxed">
               {t(
-                "A heartfelt gift to Moulovi Bazar & Pragati Jubo Gosthi",
-                "প্রিয় মৌলভীবাজার ও প্রগতি যুব গোষ্ঠীর প্রবীণ-নবীন সবার প্রতি ভালোবাসার উপহার"
+                "Developed with love and coffee by Binary Poets",
+                "ভালোবাসা ও কফির সাথে নির্মিত — বাইনারি পোয়েটস"
               )}
             </p>
             <div
