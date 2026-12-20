@@ -117,8 +117,20 @@ export default async function PlayerProfilePage({
 
   return (
     <div className="flex flex-col pb-16">
-      {/* 1. FCB-Style Full-Bleed Deep Green Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#051C00] via-[#0F4803] to-[#111913] text-white pt-6 pb-16 sm:pt-10 sm:pb-24">
+      {/* 1. Stadium Floodlit Deep Green + Gold Hero */}
+      <section className="relative overflow-hidden bg-[#051C00] text-white pt-6 pb-16 sm:pt-10 sm:pb-24">
+        {/* Floodlit Stadium Backdrop */}
+        <Image
+          src="/images/hero-stadium-legends.jpg"
+          alt=""
+          fill
+          priority
+          aria-hidden="true"
+          className="object-cover object-center opacity-30 pointer-events-none"
+          sizes="100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#062408]/90 via-[#0E4014]/82 to-[#091A0D]/92 pointer-events-none" />
+
         {/* Giant Watermark Name + Jersey */}
         <div
           aria-hidden="true"
@@ -189,7 +201,7 @@ export default async function PlayerProfilePage({
                   <T en="Captain / Leader" bn="অধিনায়ক / লিডার" />
                 </span>
               )}
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/40 border border-[#7AC143]/50 text-[#ACF771]">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/45 border border-[#FACC15]/50 text-[#FDE047]">
                 {player.sport} • {player.ageTrack}
               </span>
             </div>
@@ -204,7 +216,7 @@ export default async function PlayerProfilePage({
                   <span className="block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/65">
                     <T en="Appearances" bn="ম্যাচ" />
                   </span>
-                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#ACF771] tabular-nums leading-none mt-1 block">
+                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#FDE047] tabular-nums leading-none mt-1 block">
                     {player.matchesPlayed}
                   </span>
                   <span className="text-[10px] text-white/50 uppercase tracking-wider mt-1 block">
@@ -216,7 +228,7 @@ export default async function PlayerProfilePage({
                   <span className="block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/65">
                     <T en="Joined" bn="যোগদান" />
                   </span>
-                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#ACF771] tabular-nums leading-none mt-1 block">
+                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#FDE047] tabular-nums leading-none mt-1 block">
                     {joinedYear}
                   </span>
                   <span className="text-[10px] text-white/50 uppercase tracking-wider mt-1 block">
@@ -228,7 +240,7 @@ export default async function PlayerProfilePage({
                   <span className="block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/65">
                     <T en="Active" bn="সক্রিয়" />
                   </span>
-                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#ACF771] tabular-nums leading-none mt-1 block">
+                  <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-4xl sm:text-5xl text-[#FDE047] tabular-nums leading-none mt-1 block">
                     {yearsActive}
                   </span>
                   <span className="text-[10px] text-white/50 uppercase tracking-wider mt-1 block">
@@ -242,7 +254,7 @@ export default async function PlayerProfilePage({
               </div>
 
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#ACF771]">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#FDE047]">
                   <T en="Pragati Jubo Gosthi • Est. 1993" bn="প্রগতি যুব গোষ্ঠী • স্থাপিত ১৯৯৩" />
                 </p>
                 <h1 className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-wide text-4xl sm:text-6xl text-white leading-none mt-1">
@@ -256,8 +268,8 @@ export default async function PlayerProfilePage({
 
             {/* Right: Player Portrait + Dark Nameplate */}
             <div className="md:col-span-6 flex justify-center md:justify-end">
-              <div className="relative w-72 sm:w-80 h-[340px] sm:h-[390px] rounded-2xl overflow-hidden border border-[#7AC143]/50 shadow-2xl bg-[#0B2A03]">
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7AC143] via-[#ACF771] to-[#7AC143] z-20" />
+              <div className="relative w-72 sm:w-80 h-[340px] sm:h-[390px] rounded-2xl overflow-hidden border-2 border-[#FACC15]/80 shadow-2xl bg-[#0B2A03]">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#FACC15] via-[#FDE047] to-[#FACC15] z-20" />
                 <Image
                   src={player.photoUrl || "/images/gallery/image_2.png"}
                   alt={player.name}
