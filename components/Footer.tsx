@@ -103,8 +103,8 @@ export default function Footer() {
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-2.5 text-center md:text-right">
             <p className="text-[#D6E2CB] leading-relaxed">
               {t(
-                "Developed with love and coffee by Binary Poets",
-                "ভালোবাসা ও কফির সাথে নির্মিত — বাইনারি পোয়েটস"
+                "Developed with ❤️ and ☕ by Binary Poets",
+                "❤️ ভালোবাসা ও ☕ কফির সাথে নির্মিত — বাইনারি পোয়েটস"
               )}
             </p>
             <div
