@@ -166,39 +166,6 @@ async function runSeedOnce(): Promise<void> {
   if (matchCount === 0) {
     await matchesCol.insertMany([
       {
-        title: "Society Super Cup Quarterfinal",
-        sport: "Cricket",
-        opponent: "Town Strikers XI",
-        venue: "Pragati Central Turf Ground",
-        matchDate: addDays(5, 15),
-        deadlineDate: addDays(3, 20),
-        status: "upcoming",
-        notes: "20-over floodlight fixture. Squad confirmation & jersey check closes on deadline.",
-        createdAt: now.toISOString(),
-      },
-      {
-        title: "Neighborhood 7-a-Side Derby",
-        sport: "Football",
-        opponent: "Greenfield United",
-        venue: "Pragati North Pitch",
-        matchDate: addDays(9, 17),
-        deadlineDate: addDays(6, 18),
-        status: "upcoming",
-        notes: "Open for Youth & Adults squads. Report 45 minutes before kickoff.",
-        createdAt: now.toISOString(),
-      },
-      {
-        title: "Winter Floodlight Doubles",
-        sport: "Badminton",
-        opponent: "Shantinagar Shuttlers",
-        venue: "Pragati Court B (Covered)",
-        matchDate: addDays(14, 19),
-        deadlineDate: addDays(10, 21),
-        status: "upcoming",
-        notes: "Pairs registration closes on deadline. Feather shuttles provided by club.",
-        createdAt: now.toISOString(),
-      },
-      {
         title: "District Cricket Championship Final",
         sport: "Cricket",
         opponent: "Metro Challengers",
@@ -226,6 +193,14 @@ async function runSeedOnce(): Promise<void> {
       },
     ]);
   }
+
+  // Remove old dummy upcoming fixtures so only real club schedule shows
+  await matchesCol.deleteMany({
+    status: "upcoming",
+    opponent: {
+      $in: ["Town Strikers XI", "Greenfield United", "Shantinagar Shuttlers"],
+    },
+  });
 
   // Ensure the 2 Rahamatpur T10 Tournament matches are scheduled idempotently
   const t10Fixtures: Omit<Match, "_id">[] = [
