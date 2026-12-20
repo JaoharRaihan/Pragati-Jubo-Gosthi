@@ -1581,18 +1581,24 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
-            <select
-              value={mVenue}
-              onChange={(e) => setMVenue(e.target.value)}
-              className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
-            >
-              <option value="Bauria Golam Khalek Academy Field">
-                Bauria Golam Khalek Academy Field
-              </option>
-              <option value="Mustafizur Rahman Degree College Field">
-                Mustafizur Rahman Degree College Field
-              </option>
-            </select>
+            <div>
+              <input
+                type="text"
+                list="pjg-venue-list"
+                value={mVenue}
+                onChange={(e) => setMVenue(e.target.value)}
+                placeholder={t(
+                  "Venue (e.g. RPL Ground, Bauria Academy Field)",
+                  "মাঠের নাম (যেমন: আরপিএল গ্রাউন্ড)"
+                )}
+                className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              />
+              <datalist id="pjg-venue-list">
+                <option value="Bauria Golam Khalek Academy Field" />
+                <option value="Mustafizur Rahman Degree College Field" />
+                <option value="RPL Ground" />
+              </datalist>
+            </div>
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)]">
               Match Date &amp; Kickoff Time
@@ -1705,7 +1711,11 @@ export default function AdminDashboardClient({
                   <div>
                     <span className="text-xs font-semibold text-[#387200] dark:text-[#91DA59]">
                       {m.sport} •{" "}
-                      {m.status === "upcoming" ? "Upcoming" : "Completed"}
+                      {m.status === "live"
+                        ? "LIVE 🔴"
+                        : m.status === "upcoming"
+                        ? "Upcoming"
+                        : "Completed"}
                     </span>
                     <h3 className="font-[family-name:var(--font-radio-canada)] font-bold text-lg text-[var(--text-primary)]">
                       {m.title} — vs. {m.opponent}
