@@ -1321,7 +1321,7 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 placeholder={t(
@@ -1544,7 +1544,7 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
                 value={mSport}
                 onChange={(e) => setMSport(e.target.value as SportCategory)}
@@ -1732,12 +1732,13 @@ export default function AdminDashboardClient({
                         type="button"
                         onClick={() => openScorecardEditor(m)}
                         title={t(
-                          "Update Score & Player Stats",
-                          "স্কোর ও খেলোয়াড়ের অবদান যোগ করুন"
+                          "Update Live Score & Player Stats",
+                          "লাইভ স্কোর ও খেলোয়াড়ের অবদান"
                         )}
-                        className="p-2 rounded-lg text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#7AC143]/15 text-[#135604] dark:text-[#91D87A] hover:bg-[#7AC143]/30 cursor-pointer"
                       >
-                        <Trophy className="w-4 h-4" />
+                        <Trophy className="w-3.5 h-3.5" />
+                        <span>{t("Live / Score", "লাইভ / স্কোর")}</span>
                       </button>
                     )}
                     {m._id && (
@@ -2314,7 +2315,7 @@ export default function AdminDashboardClient({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 placeholder={t(
@@ -2337,7 +2338,7 @@ export default function AdminDashboardClient({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
                 value={pSport}
                 onChange={(e) => setPSport(e.target.value as SportCategory)}
@@ -2407,7 +2408,7 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
                 {t("Matches Played", "ম্যাচ সংখ্যা")}
                 <input
@@ -2667,7 +2668,7 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
                 value={memTier}
                 onChange={(e) => setMemTier(e.target.value as MemberTier)}
@@ -3252,7 +3253,7 @@ export default function AdminDashboardClient({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-semibold text-[var(--text-secondary)]">
                   {t("Type", "ধরন")}

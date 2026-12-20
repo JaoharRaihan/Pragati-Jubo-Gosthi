@@ -70,9 +70,12 @@ export default function Footer() {
           </h3>
           <p className="text-sm text-[#C1C9B8]">
             {t(
-              "Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattagram, Bangladesh 🇧🇩",
-              "মৌলভী বাজার, কুচিয়ামোড়া, বাউরিয়া, সন্দ্বীপ, চট্টগ্রাম, বাংলাদেশ 🇧🇩"
+              "Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattagram, ",
+              "মৌলভী বাজার, কুচিয়ামোড়া, বাউরিয়া, সন্দ্বীপ, চট্টগ্রাম, "
             )}
+            <span className="whitespace-nowrap">
+              {t("Bangladesh 🇧🇩", "বাংলাদেশ 🇧🇩")}
+            </span>
           </p>
           <p className="font-[family-name:var(--font-source-code-pro)] text-xs text-[#A8F08E]">
             {t(
