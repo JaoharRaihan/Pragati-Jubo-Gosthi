@@ -192,9 +192,9 @@ export default function MatchesClient({
                       </span>
                     ) : m.status === "upcoming" ? (
                       <CountdownTimer
-                        targetIso={m.deadlineDate}
-                        label="Squad Deadline"
-                        labelBn="দল নির্ধারণের শেষ সময়"
+                        targetIso={m.matchDate}
+                        label="Match Starts In"
+                        labelBn="খেলা শুরু হতে বাকি"
                         compact
                       />
                     ) : (

@@ -198,9 +198,9 @@ export default async function HomePage() {
                   </div>
                 ) : (
                   <CountdownTimer
-                    targetIso={nextMatch.deadlineDate}
-                    label="Squad / Entry Deadline"
-                    labelBn="দল নির্ধারণের শেষ সময়"
+                    targetIso={nextMatch.matchDate}
+                    label="Match Starts In"
+                    labelBn="খেলা শুরু হতে বাকি"
                   />
                 )}
 
