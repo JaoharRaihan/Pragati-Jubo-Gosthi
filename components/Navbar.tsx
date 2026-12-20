@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Languages, Menu, X, Sun, Moon } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
@@ -9,15 +10,16 @@ import { useLanguage } from "./LanguageProvider";
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const pathname = usePathname();
   const { lang, toggleLang, t } = useLanguage();
 
   const navLinks = [
-    { href: "/#matches", label: t("Matches", "খেলা") },
-    { href: "/#players", label: t("Players", "খেলোয়াড়") },
-    { href: "/#members", label: t("Committee", "কমিটি") },
-    { href: "/#gallery", label: t("Memories", "স্মৃতি") },
-    { href: "/#grounds", label: t("Grounds", "মাঠ") },
-    { href: "/#courses", label: t("Courses", "কোর্স") },
+    { href: "/matches", label: t("Matches", "খেলা") },
+    { href: "/players", label: t("Players", "খেলোয়াড়") },
+    { href: "/members", label: t("Committee", "কমিটি") },
+    { href: "/gallery", label: t("Memories", "স্মৃতি") },
+    { href: "/grounds", label: t("Grounds", "মাঠ") },
+    { href: "/courses", label: t("Courses", "কোর্স") },
   ];
 
   useEffect(() => {
@@ -75,15 +77,23 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-1"
         >
-          {navLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="px-4 py-2 rounded-full text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-low)] transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navLinks.map((item) => {
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
+                  active
+                    ? "bg-[#135604] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-low)]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
