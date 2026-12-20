@@ -73,6 +73,8 @@ export default function PlayersClient({
     });
   }, [players, sportFilter, ageFilter, statusFilter, search]);
 
+  const isHomePreview = Boolean(seeMoreHref);
+
   const scrollCarousel = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
     const step = Math.min(scrollRef.current.clientWidth * 0.85, 680);
@@ -81,6 +83,146 @@ export default function PlayersClient({
       behavior: "smooth",
     });
   };
+
+  const renderPlayerCard = (player: Player, fullWidth = false) => {
+    const displayName = t(player.name, player.nameBn || player.name);
+    const displayRole = t(player.role, player.roleBn || player.role);
+    const joinedYear =
+      player.joinedYear || new Date(player.createdAt).getFullYear();
+
+    return (
+      <Link
+        key={player._id || `${player.name}-${player.jerseyNumber}`}
+        href={`/players/${getPlayerSlug(player.name, player._id)}`}
+        className={`group relative rounded-2xl overflow-hidden bg-gradient-to-b from-[#082901] via-[#135604] to-[#0B140C] border border-[#7AC143]/30 hover:border-[#ACF771] shadow-lg transition-all duration-300 flex flex-col justify-end ${
+          fullWidth
+            ? "w-full h-[340px] sm:h-[370px]"
+            : "snap-start shrink-0 w-[225px] sm:w-[275px] h-[335px] sm:h-[380px]"
+        }`}
+      >
+        {/* Radial Club Glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(122,193,67,0.35),transparent_65%)] pointer-events-none" />
+
+        {/* Top Badges */}
+        <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/55 backdrop-blur-sm text-[#ACF771] border border-[#7AC143]/40">
+            {translateFilter(player.sport, lang)}
+          </span>
+          <div className="flex items-center gap-1">
+            {player.isLegend && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-amber-300 to-yellow-500 text-[#183800] shadow">
+                <Crown className="w-3 h-3" />
+                {t("LEGEND", "কিংবদন্তি")}
+              </span>
+            )}
+            {player.isCaptain && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
+                <UserCheck className="w-3 h-3" />
+                {t("CPT", "অধিনায়ক")}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Player Portrait */}
+        <div className="absolute inset-0">
+          <Image
+            src={player.photoUrl || "/images/gallery/image_2.png"}
+            alt={player.name}
+            fill
+            className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+            sizes="280px"
+          />
+        </div>
+
+        {/* FCB-style Smooth Bottom Dark Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070E08] via-[#070E08]/55 via-35% to-transparent" />
+
+        {/* Giant Faded Jersey Number Behind Name */}
+        <div className="absolute bottom-20 left-1/2 -translate-x-1/2 font-[family-name:var(--font-barlow-condensed)] font-black text-8xl leading-none text-white/15 select-none pointer-events-none tabular-nums">
+          {player.jerseyNumber}
+        </div>
+
+        {/* Bottom Name, Role & 3-Col Stat Strip */}
+        <div className="relative z-10 px-4 pb-4 pt-6 text-center flex flex-col items-center">
+          <span className="text-[11px] font-[family-name:var(--font-source-code-pro)] font-bold text-[#ACF771] tracking-widest">
+            #{player.jerseyNumber}
+          </span>
+          <h3 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wide text-2xl text-white leading-tight line-clamp-1">
+            {displayName}
+          </h3>
+          <p className="text-xs text-[#D6E2CB] line-clamp-1 mt-0.5">
+            {displayRole}
+          </p>
+
+          {/* 3-Column Mini Stat Strip */}
+          <div className="w-full mt-3 pt-2.5 border-t border-white/15 grid grid-cols-3 gap-1 text-center">
+            <div>
+              <span className="block text-[9px] uppercase tracking-wider text-white/60">
+                {t("Matches", "ম্যাচ")}
+              </span>
+              <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#ACF771] tabular-nums leading-tight">
+                {player.matchesPlayed}
+              </span>
+            </div>
+            <div className="border-x border-white/15">
+              <span className="block text-[9px] uppercase tracking-wider text-white/60">
+                {t("Since", "যোগদান")}
+              </span>
+              <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#ACF771] tabular-nums leading-tight">
+                {joinedYear}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[9px] uppercase tracking-wider text-white/60">
+                {t("Track", "বিভাগ")}
+              </span>
+              <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-sm text-white leading-tight block mt-0.5 truncate">
+                {player.ageTrack.split(" ")[0]}
+              </span>
+            </div>
+          </div>
+        </div>
+      </Link>
+    );
+  };
+
+  const playerGroups = useMemo(() => {
+    const active = filtered.filter((p) => !p.isLegend);
+    const legends = filtered.filter((p) => Boolean(p.isLegend));
+    return [
+      {
+        id: "adults",
+        title: t("Adults Team (20–49)", "সিনিয়র / অ্যাডাল্ট দল (২০–৪৯)"),
+        items: active.filter((p) => p.ageTrack === "Adults (20–49)"),
+        isLegend: false,
+      },
+      {
+        id: "youth",
+        title: t("Youth Team (13–19)", "যুব দল (১৩–১৯)"),
+        items: active.filter((p) => p.ageTrack === "Youth (13–19)"),
+        isLegend: false,
+      },
+      {
+        id: "kids",
+        title: t("Kids Team (6–12)", "শিশু-কিশোর দল (৬–১২)"),
+        items: active.filter((p) => p.ageTrack === "Kids (6–12)"),
+        isLegend: false,
+      },
+      {
+        id: "seniors",
+        title: t("Seniors Team (50+)", "প্রবীণ দল (৫০+)"),
+        items: active.filter((p) => p.ageTrack === "Seniors (50+)"),
+        isLegend: false,
+      },
+      {
+        id: "legends",
+        title: t("Club Legends ⭐", "ক্লাব কিংবদন্তি ⭐"),
+        items: legends,
+        isLegend: true,
+      },
+    ].filter((g) => g.items.length > 0);
+  }, [filtered, t]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -120,8 +262,9 @@ export default function PlayersClient({
         </button>
       )}
 
-      {/* Compact Filter Bar + Carousel Controls */}
-      <div className="flex flex-col gap-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-3 sm:p-4">
+      {/* Filter Bar — shown only on dedicated /players screen */}
+      {!isHomePreview && (
+        <div className="flex flex-col gap-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-3 sm:p-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {SPORTS.map((sport) => (
@@ -225,8 +368,9 @@ export default function PlayersClient({
           </div>
         </div>
       </div>
+      )}
 
-      {/* FCB-Style Horizontal Player Carousel */}
+      {/* Players View: Home Carousel vs /players Grouped Teams */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-10 text-center text-[var(--text-muted)]">
           {t(
@@ -234,121 +378,17 @@ export default function PlayersClient({
             "নির্বাচিত ফিল্টারে কোনো খেলোয়াড় পাওয়া যায়নি।"
           )}
         </div>
-      ) : (
+      ) : isHomePreview ? (
         <div className="relative">
           <div
             ref={scrollRef}
             className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth [scrollbar-width:thin]"
           >
-            {filtered.map((player) => {
-              const displayName = t(
-                player.name,
-                player.nameBn || player.name
-              );
-              const displayRole = t(
-                player.role,
-                player.roleBn || player.role
-              );
-              const joinedYear =
-                player.joinedYear ||
-                new Date(player.createdAt).getFullYear();
-
-              return (
-                <Link
-                  key={player._id || `${player.name}-${player.jerseyNumber}`}
-                  href={`/players/${getPlayerSlug(player.name, player._id)}`}
-                  className="group relative snap-start shrink-0 w-[225px] sm:w-[275px] h-[335px] sm:h-[380px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#082901] via-[#135604] to-[#0B140C] border border-[#7AC143]/30 hover:border-[#ACF771] shadow-lg transition-all duration-300 flex flex-col justify-end"
-                >
-                  {/* Radial Club Glow */}
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(122,193,67,0.35),transparent_65%)] pointer-events-none" />
-
-                  {/* Top Badges */}
-                  <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/55 backdrop-blur-sm text-[#ACF771] border border-[#7AC143]/40">
-                      {translateFilter(player.sport, lang)}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      {player.isLegend && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-amber-300 to-yellow-500 text-[#183800] shadow">
-                          <Crown className="w-3 h-3" />
-                          {t("LEGEND", "কিংবদন্তি")}
-                        </span>
-                      )}
-                      {player.isCaptain && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
-                          <UserCheck className="w-3 h-3" />
-                          {t("CPT", "অধিনায়ক")}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Player Portrait */}
-                  <div className="absolute inset-0">
-                    <Image
-                      src={player.photoUrl || "/images/gallery/image_2.png"}
-                      alt={player.name}
-                      fill
-                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      sizes="280px"
-                    />
-                  </div>
-
-                  {/* FCB-style Smooth Bottom Dark Gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070E08] via-[#070E08]/55 via-35% to-transparent" />
-
-                  {/* Giant Faded Jersey Number Behind Name */}
-                  <div className="absolute bottom-20 left-1/2 -translate-x-1/2 font-[family-name:var(--font-barlow-condensed)] font-black text-8xl leading-none text-white/15 select-none pointer-events-none tabular-nums">
-                    {player.jerseyNumber}
-                  </div>
-
-                  {/* Bottom Name, Role & 3-Col Stat Strip */}
-                  <div className="relative z-10 px-4 pb-4 pt-6 text-center flex flex-col items-center">
-                    <span className="text-[11px] font-[family-name:var(--font-source-code-pro)] font-bold text-[#ACF771] tracking-widest">
-                      #{player.jerseyNumber}
-                    </span>
-                    <h3 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wide text-2xl text-white leading-tight line-clamp-1">
-                      {displayName}
-                    </h3>
-                    <p className="text-xs text-[#D6E2CB] line-clamp-1 mt-0.5">
-                      {displayRole}
-                    </p>
-
-                    {/* 3-Column Mini Stat Strip */}
-                    <div className="w-full mt-3 pt-2.5 border-t border-white/15 grid grid-cols-3 gap-1 text-center">
-                      <div>
-                        <span className="block text-[9px] uppercase tracking-wider text-white/60">
-                          {t("Matches", "ম্যাচ")}
-                        </span>
-                        <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#ACF771] tabular-nums leading-tight">
-                          {player.matchesPlayed}
-                        </span>
-                      </div>
-                      <div className="border-x border-white/15">
-                        <span className="block text-[9px] uppercase tracking-wider text-white/60">
-                          {t("Since", "যোগদান")}
-                        </span>
-                        <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-lg text-[#ACF771] tabular-nums leading-tight">
-                          {joinedYear}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block text-[9px] uppercase tracking-wider text-white/60">
-                          {t("Track", "বিভাগ")}
-                        </span>
-                        <span className="font-[family-name:var(--font-barlow-condensed)] font-bold text-sm text-white leading-tight block mt-0.5 truncate">
-                          {player.ageTrack.split(" ")[0]}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+            {filtered.map((player) => renderPlayerCard(player, false))}
           </div>
 
           {/* Mobile swipe hint + quick scroll buttons */}
-          <div className="flex sm:hidden items-center justify-between text-xs text-[var(--text-muted)] pt-1">
+          <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-1">
             <span>
               {t(
                 "Swipe left/right • Tap a player for full profile",
@@ -360,7 +400,7 @@ export default function PlayersClient({
                 type="button"
                 onClick={() => scrollCarousel("left")}
                 aria-label="Previous"
-                className="w-8 h-8 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center"
+                className="w-8 h-8 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -368,7 +408,7 @@ export default function PlayersClient({
                 type="button"
                 onClick={() => scrollCarousel("right")}
                 aria-label="Next"
-                className="w-8 h-8 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center"
+                className="w-8 h-8 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -388,6 +428,31 @@ export default function PlayersClient({
               </Link>
             </div>
           )}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-10">
+          {playerGroups.map((group) => (
+            <div key={group.id} className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+                <h2
+                  className={`font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase tracking-wide text-2xl sm:text-3xl flex items-center gap-2 ${
+                    group.isLegend
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-[var(--text-primary)]"
+                  }`}
+                >
+                  {group.isLegend && <Crown className="w-6 h-6" />}
+                  {group.title}
+                </h2>
+                <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+                  {group.items.length}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {group.items.map((player) => renderPlayerCard(player, true))}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
