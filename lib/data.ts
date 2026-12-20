@@ -67,6 +67,36 @@ const FALLBACK_PLAYERS: Player[] = [
 
 const FALLBACK_MATCHES: Match[] = [
   {
+    _id: "seed-t10-1",
+    title: "Rahamatpur T10 Cricket Tournament • League Match (10 Ov.)",
+    titleBn: "রহমতপুর টি-১০ ক্রিকেট টুর্নামেন্ট • লিগ ম্যাচ (১০ ওভার)",
+    sport: "Cricket",
+    opponent: "Sandwip Sports",
+    opponentBn: "সন্দ্বীপ স্পোর্টস",
+    venue: "RPL Ground",
+    venueBn: "আরপিএল গ্রাউন্ড",
+    matchDate: "2027-01-01T14:45:00+06:00",
+    deadlineDate: "2026-12-31T20:00:00+06:00",
+    status: "upcoming",
+    notes: "10-Over League Match at RPL Ground. Report 45 minutes before match time.",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
+    _id: "seed-t10-2",
+    title: "Rahamatpur T10 Cricket Tournament • League Match (10 Ov.)",
+    titleBn: "রহমতপুর টি-১০ ক্রিকেট টুর্নামেন্ট • লিগ ম্যাচ (১০ ওভার)",
+    sport: "Cricket",
+    opponent: "Shohid Wasim Akram Sporting Club",
+    opponentBn: "শহীদ ওয়াসিম আকরাম স্পোর্টিং ক্লাব",
+    venue: "RPL Ground",
+    venueBn: "আরপিএল গ্রাউন্ড",
+    matchDate: "2027-01-02T09:30:00+06:00",
+    deadlineDate: "2027-01-01T20:00:00+06:00",
+    status: "upcoming",
+    notes: "10-Over Morning League Match at RPL Ground. Report by 8:45 AM.",
+    createdAt: FALLBACK_NOW.toISOString(),
+  },
+  {
     _id: "seed-m1",
     title: "Society Super Cup Quarterfinal",
     sport: "Cricket",
@@ -173,7 +203,12 @@ function aggregatePlayerMatchStats(
   const map = new Map<string, PlayerMatchStats>();
 
   const completedWithSquad = matches
-    .filter((m) => m.status === "completed" && Array.isArray(m.playingSquad) && m.playingSquad.length > 0)
+    .filter(
+      (m) =>
+        (m.status === "completed" || m.status === "live") &&
+        Array.isArray(m.playingSquad) &&
+        m.playingSquad.length > 0
+    )
     .sort((a, b) => new Date(b.matchDate).getTime() - new Date(a.matchDate).getTime());
 
   for (const m of completedWithSquad) {
@@ -247,7 +282,10 @@ export async function getPlayers(): Promise<Player[]> {
       db.collection("players").find({}).toArray(),
       db
         .collection("matches")
-        .find({ status: "completed", playingSquad: { $exists: true, $ne: [] } })
+        .find({
+          status: { $in: ["completed", "live"] },
+          playingSquad: { $exists: true, $ne: [] },
+        })
         .toArray(),
     ]);
     const statsMap = aggregatePlayerMatchStats(
@@ -339,6 +377,28 @@ export async function getMatches(): Promise<Match[]> {
   } catch (err) {
     console.error("getMatches fallback:", err);
     return FALLBACK_MATCHES;
+  }
+}
+
+export async function getMatchById(id: string): Promise<Match | null> {
+  const seedMatch = FALLBACK_MATCHES.find((m) => m._id === id);
+  if (seedMatch) return seedMatch;
+
+  try {
+    await ensureSeedData();
+    const db = await getDb();
+    if (!ObjectId.isValid(id)) return null;
+    const doc = await db
+      .collection("matches")
+      .findOne({ _id: new ObjectId(id) });
+    if (!doc) return null;
+    return {
+      ...(doc as unknown as Match),
+      _id: doc._id.toString(),
+    };
+  } catch (err) {
+    console.error("getMatchById fallback:", err);
+    return null;
   }
 }
 

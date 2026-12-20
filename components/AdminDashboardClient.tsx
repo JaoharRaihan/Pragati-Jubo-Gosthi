@@ -231,10 +231,16 @@ export default function AdminDashboardClient({
   const [mSubmitting, setMSubmitting] = useState(false);
   const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
 
-  // Complete match / Scorecard inline state
+  // Complete / Live match Scorecard inline state
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [scoreSummary, setScoreSummary] = useState("");
   const [resultBadge, setResultBadge] = useState("");
+  const [liveTeamScore, setLiveTeamScore] = useState("");
+  const [liveTeamOvers, setLiveTeamOvers] = useState("");
+  const [liveOppScore, setLiveOppScore] = useState("");
+  const [liveOppOvers, setLiveOppOvers] = useState("");
+  const [liveTossInfo, setLiveTossInfo] = useState("");
+  const [liveNote, setLiveNote] = useState("");
   const [completingSquad, setCompletingSquad] = useState<MatchPlayerStat[]>([]);
 
   // Player form state
@@ -624,15 +630,30 @@ export default function AdminDashboardClient({
     setCompletingId(m._id || null);
     setScoreSummary(m.scoreSummary || "");
     setResultBadge(m.resultBadge || "");
+    setLiveTeamScore(m.teamScore || "");
+    setLiveTeamOvers(m.teamOvers || "");
+    setLiveOppScore(m.opponentScore || "");
+    setLiveOppOvers(m.opponentOvers || "");
+    setLiveTossInfo(m.tossInfo || "");
+    setLiveNote(m.liveNote || "");
     setCompletingSquad(m.playingSquad || []);
   };
 
-  const handleCompleteMatch = async (id: string) => {
+  const handleSaveMatchScore = async (
+    id: string,
+    targetStatus: "live" | "completed"
+  ) => {
     const res = await fetch(`/api/matches/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        status: "completed",
+        status: targetStatus,
+        teamScore: liveTeamScore,
+        teamOvers: liveTeamOvers,
+        opponentScore: liveOppScore,
+        opponentOvers: liveOppOvers,
+        tossInfo: liveTossInfo,
+        liveNote,
         scoreSummary,
         resultBadge,
         playingSquad: completingSquad,
@@ -645,7 +666,13 @@ export default function AdminDashboardClient({
           m._id === id
             ? data.match || {
                 ...m,
-                status: "completed",
+                status: targetStatus,
+                teamScore: liveTeamScore,
+                teamOvers: liveTeamOvers,
+                opponentScore: liveOppScore,
+                opponentOvers: liveOppOvers,
+                tossInfo: liveTossInfo,
+                liveNote,
                 scoreSummary,
                 resultBadge,
                 playingSquad: completingSquad,
@@ -653,16 +680,29 @@ export default function AdminDashboardClient({
             : m
         )
       );
-      setCompletingId(null);
-      setScoreSummary("");
-      setResultBadge("");
-      setCompletingSquad([]);
+      if (targetStatus === "completed") {
+        setCompletingId(null);
+        setScoreSummary("");
+        setResultBadge("");
+        setLiveTeamScore("");
+        setLiveTeamOvers("");
+        setLiveOppScore("");
+        setLiveOppOvers("");
+        setLiveTossInfo("");
+        setLiveNote("");
+        setCompletingSquad([]);
+      }
       notify(
         "ok",
-        t(
-          "Match scorecard saved! Player career stats updated.",
-          "ম্যাচের স্কোরকার্ড সংরক্ষিত হয়েছে! খেলোয়াড়দের পরিসংখ্যান আপডেট হয়েছে।"
-        )
+        targetStatus === "live"
+          ? t(
+              "Live score published! Players & Match Center updated.",
+              "লাইভ স্কোর প্রকাশিত হয়েছে! ম্যাচ সেন্টার ও খেলোয়াড়দের পরিসংখ্যান আপডেট হয়েছে।"
+            )
+          : t(
+              "Match completed! Player career stats updated.",
+              "ম্যাচ সম্পন্ন হয়েছে! খেলোয়াড়দের পরিসংখ্যান আপডেট হয়েছে।"
+            )
       );
     } else {
       notify("err", "Failed to update match.");
@@ -1715,17 +1755,73 @@ export default function AdminDashboardClient({
 
                 {completingId === m._id && (
                   <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+                    {/* Cricbuzz Live Scoreboard Inputs */}
+                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[#7AC143]/40 p-3 flex flex-col gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+                        {t(
+                          "Live Scoreboard (Cricbuzz Style)",
+                          "লাইভ স্কোরবোর্ড"
+                        )}
+                      </span>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Pragati Score (e.g. 98/4)"
+                          value={liveTeamScore}
+                          onChange={(e) => setLiveTeamScore(e.target.value)}
+                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Pragati Overs (e.g. 8.3 Ov)"
+                          value={liveTeamOvers}
+                          onChange={(e) => setLiveTeamOvers(e.target.value)}
+                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder={`${m.opponent} Score (e.g. 94/7)`}
+                          value={liveOppScore}
+                          onChange={(e) => setLiveOppScore(e.target.value)}
+                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Opp Overs (e.g. 10.0 Ov)"
+                          value={liveOppOvers}
+                          onChange={(e) => setLiveOppOvers(e.target.value)}
+                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Toss info (e.g. Pragati won toss & chose to bat)"
+                          value={liveTossInfo}
+                          onChange={(e) => setLiveTossInfo(e.target.value)}
+                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Live status note (e.g. Need 15 runs from 9 balls)"
+                          value={liveNote}
+                          onChange={(e) => setLiveNote(e.target.value)}
+                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                        />
+                      </div>
+                    </div>
+
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="text"
-                        placeholder="Score summary (e.g. Pragati 165/5 - Opp 150/8)"
+                        placeholder="Final summary (e.g. Pragati 98/4 def. Sandwip Sports 94/7)"
                         value={scoreSummary}
                         onChange={(e) => setScoreSummary(e.target.value)}
                         className="flex-1 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
                       />
                       <input
                         type="text"
-                        placeholder="Badge (e.g. Won by 15 runs)"
+                        placeholder="Result badge (e.g. Won by 6 Wickets)"
                         value={resultBadge}
                         onChange={(e) => setResultBadge(e.target.value)}
                         className="sm:w-44 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
@@ -1844,8 +1940,41 @@ export default function AdminDashboardClient({
                                 </>
                               ) : (
                                 <>
+                                  <div className="flex items-center gap-1">
+                                    {[1, 4, 6].map((inc) => (
+                                      <button
+                                        key={inc}
+                                        type="button"
+                                        onClick={() =>
+                                          setCompletingSquad((prev) =>
+                                            prev.map((s, i) =>
+                                              i === idx
+                                                ? {
+                                                    ...s,
+                                                    runs: (s.runs || 0) + inc,
+                                                    ballsFaced:
+                                                      (s.ballsFaced || 0) + 1,
+                                                    fours:
+                                                      inc === 4
+                                                        ? (s.fours || 0) + 1
+                                                        : s.fours || 0,
+                                                    sixes:
+                                                      inc === 6
+                                                        ? (s.sixes || 0) + 1
+                                                        : s.sixes || 0,
+                                                  }
+                                                : s
+                                            )
+                                          )
+                                        }
+                                        className="px-1.5 py-0.5 rounded bg-[#135604] text-[#ACF771] text-[10px] font-bold hover:bg-[#2E6F1E] cursor-pointer"
+                                      >
+                                        +{inc}
+                                      </button>
+                                    ))}
+                                  </div>
                                   <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-                                    Runs
+                                    R
                                     <input
                                       type="number"
                                       min={0}
@@ -1858,11 +1987,68 @@ export default function AdminDashboardClient({
                                           )
                                         );
                                       }}
-                                      className="w-14 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                      className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                                     />
                                   </label>
                                   <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-                                    Wkts
+                                    B
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.ballsFaced ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx
+                                              ? { ...s, ballsFaced: v }
+                                              : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    O
+                                    <input
+                                      type="text"
+                                      placeholder="2.0"
+                                      value={entry.oversBowled ?? ""}
+                                      onChange={(e) => {
+                                        const v = e.target.value;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx
+                                              ? { ...s, oversBowled: v }
+                                              : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    RC
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.runsConceded ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx
+                                              ? { ...s, runsConceded: v }
+                                              : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-12 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    W
                                     <input
                                       type="number"
                                       min={0}
@@ -1875,11 +2061,11 @@ export default function AdminDashboardClient({
                                           )
                                         );
                                       }}
-                                      className="w-12 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                      className="w-11 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                                     />
                                   </label>
                                   <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-                                    Catch
+                                    C
                                     <input
                                       type="number"
                                       min={0}
@@ -1892,7 +2078,7 @@ export default function AdminDashboardClient({
                                           )
                                         );
                                       }}
-                                      className="w-12 px-2 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                      className="w-11 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                                     />
                                   </label>
                                 </>
@@ -1931,20 +2117,30 @@ export default function AdminDashboardClient({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => handleCompleteMatch(m._id!)}
+                        onClick={() => handleSaveMatchScore(m._id!, "live")}
+                        className="px-4 py-2 rounded-full text-xs font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                      >
+                        {t("Save Live Score 🔴", "লাইভ স্কোর প্রকাশ করুন 🔴")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveMatchScore(m._id!, "completed")}
                         className="px-4 py-2 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800] cursor-pointer"
                       >
-                        {t("Save Score & Update Players", "স্কোর সংরক্ষণ ও পরিসংখ্যান আপডেট")}
+                        {t(
+                          "Finish Match & Save Result",
+                          "ম্যাচ শেষ ও ফলাফল সংরক্ষণ"
+                        )}
                       </button>
                       <button
                         type="button"
                         onClick={() => setCompletingId(null)}
                         className="px-3 py-2 rounded-full text-xs font-semibold bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-secondary)] cursor-pointer"
                       >
-                        {t("Cancel", "বাতিল")}
+                        {t("Close", "বন্ধ করুন")}
                       </button>
                     </div>
                   </div>

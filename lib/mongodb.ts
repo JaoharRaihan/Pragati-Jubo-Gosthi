@@ -227,6 +227,47 @@ async function runSeedOnce(): Promise<void> {
     ]);
   }
 
+  // Ensure the 2 Rahamatpur T10 Tournament matches are scheduled idempotently
+  const t10Fixtures: Omit<Match, "_id">[] = [
+    {
+      title: "Rahamatpur T10 Cricket Tournament • League Match (10 Ov.)",
+      titleBn: "রহমতপুর টি-১০ ক্রিকেট টুর্নামেন্ট • লিগ ম্যাচ (১০ ওভার)",
+      sport: "Cricket",
+      opponent: "Sandwip Sports",
+      opponentBn: "সন্দ্বীপ স্পোর্টস",
+      venue: "RPL Ground",
+      venueBn: "আরপিএল গ্রাউন্ড",
+      matchDate: "2027-01-01T14:45:00+06:00",
+      deadlineDate: "2026-12-31T20:00:00+06:00",
+      status: "upcoming",
+      notes: "10-Over League Match at RPL Ground. Report 45 minutes before match time.",
+      createdAt: now.toISOString(),
+    },
+    {
+      title: "Rahamatpur T10 Cricket Tournament • League Match (10 Ov.)",
+      titleBn: "রহমতপুর টি-১০ ক্রিকেট টুর্নামেন্ট • লিগ ম্যাচ (১০ ওভার)",
+      sport: "Cricket",
+      opponent: "Shohid Wasim Akram Sporting Club",
+      opponentBn: "শহীদ ওয়াসিম আকরাম স্পোর্টিং ক্লাব",
+      venue: "RPL Ground",
+      venueBn: "আরপিএল গ্রাউন্ড",
+      matchDate: "2027-01-02T09:30:00+06:00",
+      deadlineDate: "2027-01-01T20:00:00+06:00",
+      status: "upcoming",
+      notes: "10-Over Morning League Match at RPL Ground. Report by 8:45 AM.",
+      createdAt: now.toISOString(),
+    },
+  ];
+  for (const fixture of t10Fixtures) {
+    const existing = await matchesCol.findOne({
+      opponent: fixture.opponent,
+      venue: fixture.venue,
+    });
+    if (!existing) {
+      await matchesCol.insertOne(fixture);
+    }
+  }
+
   if (galleryCount === 0) {
     await galleryCol.insertMany([
       {

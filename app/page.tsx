@@ -36,7 +36,8 @@ export default async function HomePage() {
     ]);
 
   const upcomingMatches = matches.filter((m) => m.status === "upcoming");
-  const nextMatch = upcomingMatches[0];
+  const liveMatch = matches.find((m) => m.status === "live");
+  const nextMatch = liveMatch || upcomingMatches[0];
 
   return (
     <div className="flex flex-col">
@@ -121,9 +122,16 @@ export default async function HomePage() {
             {nextMatch ? (
               <div className="pjg-card-glow rounded-3xl bg-[#22272A]/95 border border-[#7AC143]/40 p-6 shadow-2xl flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800]">
-                    <T en="Next Match" bn="পরবর্তী খেলা" />
-                  </span>
+                  {nextMatch.status === "live" ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white">
+                      <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                      <T en="LIVE MATCH" bn="সরাসরি লাইভ" />
+                    </span>
+                  ) : (
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800]">
+                      <T en="Next Match" bn="পরবর্তী খেলা" />
+                    </span>
+                  )}
                   <span className="font-[family-name:var(--font-source-code-pro)] text-xs text-[#A8F08E]">
                     {nextMatch.sport}
                   </span>
@@ -149,11 +157,57 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                <CountdownTimer
-                  targetIso={nextMatch.deadlineDate}
-                  label="Squad / Entry Deadline"
-                  labelBn="দল নির্ধারণের শেষ সময়"
-                />
+                {nextMatch.status === "live" ? (
+                  <div className="rounded-2xl bg-black/40 border border-white/10 p-3.5 flex flex-col gap-2">
+                    <div className="flex items-center justify-between text-sm font-bold text-white">
+                      <span>Pragati Jubo Gosthi</span>
+                      <span className="font-[family-name:var(--font-source-code-pro)] text-[#ACF771] tabular-nums">
+                        {nextMatch.teamScore || "—"}{" "}
+                        {nextMatch.teamOvers ? `(${nextMatch.teamOvers})` : ""}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm font-bold text-white">
+                      <span>{nextMatch.opponent}</span>
+                      <span className="font-[family-name:var(--font-source-code-pro)] tabular-nums">
+                        {nextMatch.opponentScore || "—"}{" "}
+                        {nextMatch.opponentOvers
+                          ? `(${nextMatch.opponentOvers})`
+                          : ""}
+                      </span>
+                    </div>
+                    {nextMatch.liveNote && (
+                      <p className="text-xs text-[#ACF771] pt-1 border-t border-white/10">
+                        {nextMatch.liveNote}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <CountdownTimer
+                    targetIso={nextMatch.deadlineDate}
+                    label="Squad / Entry Deadline"
+                    labelBn="দল নির্ধারণের শেষ সময়"
+                  />
+                )}
+
+                {nextMatch._id && (
+                  <Link
+                    href={`/matches/${nextMatch._id}`}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors"
+                  >
+                    <T
+                      en={
+                        nextMatch.status === "live"
+                          ? "Watch Live Scorecard →"
+                          : "View Match Center →"
+                      }
+                      bn={
+                        nextMatch.status === "live"
+                          ? "লাইভ স্কোরকার্ড দেখুন →"
+                          : "ম্যাচের বিস্তারিত দেখুন →"
+                      }
+                    />
+                  </Link>
+                )}
               </div>
             ) : (
               <div className="rounded-3xl bg-[#22272A]/95 border border-white/15 p-6 text-center">

@@ -1,7 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { getMatchById } from "@/lib/data";
 import { getDb } from "@/lib/mongodb";
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await context.params;
+    const match = await getMatchById(id);
+    if (!match) {
+      return NextResponse.json({ error: "Match not found." }, { status: 404 });
+    }
+    return NextResponse.json({ match });
+  } catch (err) {
+    console.error("GET /api/matches/[id] error:", err);
+    return NextResponse.json(
+      { error: "Failed to load match." },
+      { status: 500 }
+    );
+  }
+}
 
 export async function PATCH(
   req: NextRequest,
@@ -31,6 +52,12 @@ export async function PATCH(
       "matchDate",
       "deadlineDate",
       "status",
+      "teamScore",
+      "teamOvers",
+      "opponentScore",
+      "opponentOvers",
+      "tossInfo",
+      "liveNote",
       "scoreSummary",
       "resultBadge",
       "notes",
@@ -46,6 +73,12 @@ export async function PATCH(
               playerName: String(item.playerName || "").trim(),
               jerseyNumber: Number(item.jerseyNumber) || 0,
               runs: Math.max(0, Number(item.runs) || 0),
+              ballsFaced: Math.max(0, Number(item.ballsFaced) || 0),
+              fours: Math.max(0, Number(item.fours) || 0),
+              sixes: Math.max(0, Number(item.sixes) || 0),
+              isOut: Boolean(item.isOut),
+              oversBowled: item.oversBowled ? String(item.oversBowled).trim() : "",
+              runsConceded: Math.max(0, Number(item.runsConceded) || 0),
               wickets: Math.max(0, Number(item.wickets) || 0),
               catches: Math.max(0, Number(item.catches) || 0),
               goals: Math.max(0, Number(item.goals) || 0),

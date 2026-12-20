@@ -8,7 +8,9 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  ExternalLink,
   MapPin,
+  Radio,
   Share2,
   Swords,
   Trophy,
@@ -68,13 +70,25 @@ export default function MatchesClient({
 
   const filtered = useMemo(() => {
     return matches
-      .filter((m) => m.status === tab)
-      .filter((m) => sportFilter === "All" || m.sport === sportFilter)
-      .sort((a, b) =>
+      .filter((m) =>
         tab === "upcoming"
-          ? new Date(a.matchDate).getTime() - new Date(b.matchDate).getTime()
-          : new Date(b.matchDate).getTime() - new Date(a.matchDate).getTime()
-      );
+          ? m.status === "upcoming" || m.status === "live"
+          : m.status === "completed"
+      )
+      .filter((m) => sportFilter === "All" || m.sport === sportFilter)
+      .sort((a, b) => {
+        if (tab === "upcoming") {
+          const liveDiff =
+            Number(b.status === "live") - Number(a.status === "live");
+          if (liveDiff !== 0) return liveDiff;
+          return (
+            new Date(a.matchDate).getTime() - new Date(b.matchDate).getTime()
+          );
+        }
+        return (
+          new Date(b.matchDate).getTime() - new Date(a.matchDate).getTime()
+        );
+      });
   }, [matches, tab, sportFilter]);
 
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
@@ -170,7 +184,12 @@ export default function MatchesClient({
                     <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#135604] text-white dark:bg-[#2E6F1E] dark:text-[#A8F08E]">
                       {translateFilter(m.sport, lang)}
                     </span>
-                    {m.status === "upcoming" ? (
+                    {m.status === "live" ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-600 text-white shadow">
+                        <Radio className="w-3.5 h-3.5 animate-pulse" />
+                        {t("LIVE NOW", "সরাসরি লাইভ")}
+                      </span>
+                    ) : m.status === "upcoming" ? (
                       <CountdownTimer
                         targetIso={m.deadlineDate}
                         label="Squad Deadline"
@@ -195,6 +214,30 @@ export default function MatchesClient({
                       {t(m.opponent, m.opponentBn || m.opponent)}
                     </h3>
                   </div>
+
+                  {m.status === "live" && (m.teamScore || m.opponentScore || m.liveNote) && (
+                    <div className="rounded-2xl bg-gradient-to-r from-[#0B3502] to-[#17211B] text-white border border-[#7AC143]/50 px-4 py-3 flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+                        <span>{t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}</span>
+                        <span className="font-[family-name:var(--font-source-code-pro)] text-[#ACF771] tabular-nums">
+                          {m.teamScore || "—"}{" "}
+                          {m.teamOvers ? `(${m.teamOvers})` : ""}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+                        <span>{t(m.opponent, m.opponentBn || m.opponent)}</span>
+                        <span className="font-[family-name:var(--font-source-code-pro)] text-white tabular-nums">
+                          {m.opponentScore || "—"}{" "}
+                          {m.opponentOvers ? `(${m.opponentOvers})` : ""}
+                        </span>
+                      </div>
+                      {m.liveNote && (
+                        <p className="text-[11px] text-[#ACF771] pt-1 border-t border-white/10">
+                          {m.liveNote}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {m.status === "completed" && m.scoreSummary && (
                     <div className="rounded-xl bg-[var(--bg-surface-low)] px-4 py-3 font-[family-name:var(--font-source-code-pro)] text-sm font-semibold text-[#135604] dark:text-[#91D87A]">
@@ -297,6 +340,18 @@ export default function MatchesClient({
                         </>
                       )}
                     </button>
+
+                    {m._id && (
+                      <Link
+                        href={`/matches/${m._id}`}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors min-h-[36px]"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        {m.status === "live"
+                          ? t("Live Scorecard", "লাইভ স্কোরকার্ড")
+                          : t("Match Details", "ম্যাচের বিস্তারিত")}
+                      </Link>
+                    )}
 
                     <a
                       href={waHref}

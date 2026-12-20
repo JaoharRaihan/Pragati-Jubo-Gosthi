@@ -88,13 +88,19 @@ export interface ClubField {
   createdAt: string;
 }
 
-export type MatchStatus = "upcoming" | "completed";
+export type MatchStatus = "upcoming" | "live" | "completed";
 
 export interface MatchPlayerStat {
   playerId: string;
   playerName: string;
   jerseyNumber: number;
   runs?: number;
+  ballsFaced?: number;
+  fours?: number;
+  sixes?: number;
+  isOut?: boolean;
+  oversBowled?: string;
+  runsConceded?: number;
   wickets?: number;
   catches?: number;
   goals?: number;
@@ -114,6 +120,12 @@ export interface Match {
   matchDate: string; // ISO string
   deadlineDate: string; // ISO string for registration / squad deadline
   status: MatchStatus;
+  teamScore?: string;
+  teamOvers?: string;
+  opponentScore?: string;
+  opponentOvers?: string;
+  tossInfo?: string;
+  liveNote?: string;
   scoreSummary?: string;
   resultBadge?: string;
   notes?: string;
