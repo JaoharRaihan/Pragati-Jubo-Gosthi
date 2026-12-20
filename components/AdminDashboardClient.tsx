@@ -1626,23 +1626,59 @@ export default function AdminDashboardClient({
               </div>
             </label>
 
-            <div>
+            <div className="flex flex-col gap-2">
+              <select
+                value={
+                  mVenue === "Bauria Golam Khalek Academy Field" ||
+                  mVenue === "Mustafizur Rahman Degree College Field"
+                    ? mVenue
+                    : "__custom__"
+                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === "__custom__") {
+                    if (
+                      mVenue === "Bauria Golam Khalek Academy Field" ||
+                      mVenue === "Mustafizur Rahman Degree College Field"
+                    ) {
+                      setMVenue("");
+                    }
+                  } else {
+                    setMVenue(val);
+                  }
+                }}
+                className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
+              >
+                <option value="Bauria Golam Khalek Academy Field">
+                  {t(
+                    "Home Field 01: Bauria Golam Khalek Academy Field",
+                    "হোম মাঠ ০১: বাউরিয়া গোলাম খালেক একাডেমি মাঠ"
+                  )}
+                </option>
+                <option value="Mustafizur Rahman Degree College Field">
+                  {t(
+                    "Home Field 02: Mustafizur Rahman Degree College Field",
+                    "হোম মাঠ ০২: মুস্তাফিজুর রহমান ডিগ্রি কলেজ মাঠ"
+                  )}
+                </option>
+                <option value="__custom__">
+                  {t(
+                    "Away / Custom Field (Type Below)",
+                    "অ্যাওয়ে / অন্য মাঠ (নিচে লিখুন)"
+                  )}
+                </option>
+              </select>
               <input
                 type="text"
-                list="pjg-venue-list"
+                required
                 value={mVenue}
                 onChange={(e) => setMVenue(e.target.value)}
                 placeholder={t(
-                  "Venue (e.g. RPL Ground, Bauria Academy Field)",
-                  "মাঠের নাম (যেমন: আরপিএল গ্রাউন্ড)"
+                  "Type Away / Custom Field Name (e.g. RPL Ground)",
+                  "অ্যাওয়ে মাঠের নাম লিখুন (যেমন: RPL Ground)"
                 )}
                 className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               />
-              <datalist id="pjg-venue-list">
-                <option value="Bauria Golam Khalek Academy Field" />
-                <option value="Mustafizur Rahman Degree College Field" />
-                <option value="RPL Ground" />
-              </datalist>
             </div>
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)]">
