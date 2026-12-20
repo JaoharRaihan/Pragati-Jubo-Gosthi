@@ -1,7 +1,6 @@
 import { MongoClient, Db } from "mongodb";
 import type {
   Player,
-  Match,
   GalleryImage,
   ClubMember,
   ClubField,
@@ -46,7 +45,6 @@ async function runSeedOnce(): Promise<void> {
 
   const db = await getDb();
   const playersCol = db.collection<Player>("players");
-  const matchesCol = db.collection<Match>("matches");
   const galleryCol = db.collection<GalleryImage>("gallery");
   const membersCol = db.collection<ClubMember>("members");
   const fieldsCol = db.collection<ClubField>("fields");
@@ -63,22 +61,15 @@ async function runSeedOnce(): Promise<void> {
     }
   }
 
-  const [playerCount, matchCount, galleryCount, memberCount, fieldCount] =
+  const [playerCount, galleryCount, memberCount, fieldCount] =
     await Promise.all([
       playersCol.countDocuments(),
-      matchesCol.countDocuments(),
       galleryCol.countDocuments(),
       membersCol.countDocuments(),
       fieldsCol.countDocuments(),
     ]);
 
   const now = new Date();
-  const addDays = (days: number, hours = 16) => {
-    const d = new Date(now);
-    d.setDate(d.getDate() + days);
-    d.setHours(hours, 0, 0, 0);
-    return d.toISOString();
-  };
 
   if (playerCount === 0) {
     await playersCol.insertMany([
@@ -161,86 +152,6 @@ async function runSeedOnce(): Promise<void> {
         createdAt: now.toISOString(),
       },
     ]);
-  }
-
-  if (matchCount === 0) {
-    await matchesCol.insertMany([
-      {
-        title: "District Cricket Championship Final",
-        sport: "Cricket",
-        opponent: "Metro Challengers",
-        venue: "Pragati Central Turf Ground",
-        matchDate: addDays(-12, 14),
-        deadlineDate: addDays(-15, 18),
-        status: "completed",
-        scoreSummary: "Pragati XI 178/4 (19.2) def. Metro Challengers 174/8 (20)",
-        resultBadge: "Won by 6 Wickets",
-        notes: "Tariqul Islam scored 68* off 41 balls.",
-        createdAt: now.toISOString(),
-      },
-      {
-        title: "Victory Day Football Friendly",
-        sport: "Football",
-        opponent: "East End Rovers",
-        venue: "Pragati North Pitch",
-        matchDate: addDays(-25, 16),
-        deadlineDate: addDays(-28, 18),
-        status: "completed",
-        scoreSummary: "Pragati FC 3 – 1 East End Rovers",
-        resultBadge: "Won 3–1",
-        notes: "Brace by Nafis Rahman in front of 300+ society spectators.",
-        createdAt: now.toISOString(),
-      },
-    ]);
-  }
-
-  // Remove old dummy upcoming fixtures so only real club schedule shows
-  await matchesCol.deleteMany({
-    status: "upcoming",
-    opponent: {
-      $in: ["Town Strikers XI", "Greenfield United", "Shantinagar Shuttlers"],
-    },
-  });
-
-  // Ensure the 2 Rahamatpur T10 Tournament matches are scheduled idempotently
-  const t10Fixtures: Omit<Match, "_id">[] = [
-    {
-      title: "Rahamatpur T10 Cricket Tournament • League Match (10 Ov.)",
-      titleBn: "রহমতপুর টি-১০ ক্রিকেট টুর্নামেন্ট • লিগ ম্যাচ (১০ ওভার)",
-      sport: "Cricket",
-      opponent: "Sandwip Sports",
-      opponentBn: "সন্দ্বীপ স্পোর্টস",
-      venue: "RPL Ground",
-      venueBn: "আরপিএল গ্রাউন্ড",
-      matchDate: "2027-01-01T14:45:00+06:00",
-      deadlineDate: "2026-12-31T20:00:00+06:00",
-      status: "upcoming",
-      notes: "10-Over League Match at RPL Ground. Report 45 minutes before match time.",
-      createdAt: now.toISOString(),
-    },
-    {
-      title: "Rahamatpur T10 Cricket Tournament • League Match (10 Ov.)",
-      titleBn: "রহমতপুর টি-১০ ক্রিকেট টুর্নামেন্ট • লিগ ম্যাচ (১০ ওভার)",
-      sport: "Cricket",
-      opponent: "Shohid Wasim Akram Sporting Club",
-      opponentBn: "শহীদ ওয়াসিম আকরাম স্পোর্টিং ক্লাব",
-      venue: "RPL Ground",
-      venueBn: "আরপিএল গ্রাউন্ড",
-      matchDate: "2027-01-02T09:30:00+06:00",
-      deadlineDate: "2027-01-01T20:00:00+06:00",
-      status: "upcoming",
-      notes: "10-Over Morning League Match at RPL Ground. Report by 8:45 AM.",
-      createdAt: now.toISOString(),
-    },
-  ];
-  for (const fixture of t10Fixtures) {
-    const existing = await matchesCol.findOne({
-      opponent: fixture.opponent,
-      venue: fixture.venue,
-    });
-    if (!existing) {
-      await matchesCol.insertOne(fixture);
-    }
   }
 
   if (galleryCount === 0) {
