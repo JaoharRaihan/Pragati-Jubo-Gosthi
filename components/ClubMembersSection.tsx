@@ -208,9 +208,9 @@ export default function ClubMembersSection({
       </div>
 
       {/* Dedicated Become a Member Invitation Card */}
-      <div className="pjg-card-glow rounded-3xl bg-gradient-to-r from-[#135604] to-[#22272A] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border border-[#7AC143]/40">
+      <div className="pjg-card-glow rounded-3xl bg-gradient-to-r from-[#0B3502] via-[#135604] to-[#0E2814] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border border-[#4ADE80]/40">
         <div className="flex flex-col gap-1.5 max-w-xl">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#ACF771]">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FDE047]">
             {t("Official Membership • Est. 1993", "অফিসিয়াল সদস্যপদ • প্রতিষ্ঠিত ১৯৯৩")}
           </span>
           <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-2xl sm:text-3xl">
@@ -232,7 +232,7 @@ export default function ClubMembersSection({
             setJoinOpen(true);
             setSubmitMsg(null);
           }}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-[#7AC143] text-[#183800] hover:bg-[#ACF771] transition-colors cursor-pointer shrink-0 min-h-[44px]"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold bg-[#FACC15] text-[#183800] hover:bg-[#FDE047] transition-colors cursor-pointer shrink-0 min-h-[44px] shadow-md"
         >
           <UserPlus className="w-4 h-4" />
           {t("Open Membership Form", "সদস্য ফরম খুলুন")}
