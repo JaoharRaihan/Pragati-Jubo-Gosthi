@@ -54,6 +54,14 @@ async function runSeedOnce(): Promise<void> {
   const membersCol = db.collection<ClubMember>("members");
   const fieldsCol = db.collection<ClubField>("fields");
 
+  // Ensure fast indexed queries under high concurrent load (non-blocking)
+  void Promise.all([
+    playersCol.createIndex({ isCaptain: -1, joinedYear: 1 }).catch(() => {}),
+    db.collection("matches").createIndex({ status: 1, matchDate: 1 }).catch(() => {}),
+    membersCol.createIndex({ status: 1, serialNo: 1 }).catch(() => {}),
+    galleryCol.createIndex({ year: -1, createdAt: -1 }).catch(() => {}),
+  ]);
+
   // Clean up any accidental duplicate seeded members from concurrent cold-starts
   for (const serial of ["PJG-001", "PJG-002", "PJG-003", "PJG-004"]) {
     const dupes = await membersCol

@@ -6,6 +6,7 @@ import {
   isAdminAuthenticated,
   verifyAdminPassword,
 } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function GET() {
   const authenticated = await isAdminAuthenticated();
@@ -14,6 +15,14 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req.headers);
+    if (!checkRateLimit(`login:${ip}`, 10, 10 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Please wait a few minutes." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const password = typeof body?.password === "string" ? body.password : "";
 

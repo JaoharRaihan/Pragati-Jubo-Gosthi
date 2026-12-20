@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ensureSeedData, getDb } from "@/lib/mongodb";
+import { revalidateClubPaths } from "@/lib/revalidateClub";
 import type { Match, MatchPlayerStat } from "@/lib/types";
 
 function sanitizePlayingSquad(raw: unknown): MatchPlayerStat[] {
@@ -100,6 +101,7 @@ export async function POST(req: NextRequest) {
 
     const db = await getDb();
     const result = await db.collection("matches").insertOne(match);
+    revalidateClubPaths([`/matches/${result.insertedId.toString()}`]);
     return NextResponse.json(
       { match: { ...match, _id: result.insertedId.toString() } },
       { status: 201 }

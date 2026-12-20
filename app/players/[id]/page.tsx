@@ -18,7 +18,7 @@ import { getPlayerSlug } from "@/lib/playerSlug";
 import PlayerShareButtons from "@/components/PlayerShareButtons";
 import T from "@/components/T";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const SITE_URL = "https://pragatijubogosthi.vercel.app";
 

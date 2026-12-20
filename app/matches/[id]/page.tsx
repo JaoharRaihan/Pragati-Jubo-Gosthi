@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getMatchById } from "@/lib/data";
 import MatchCenterClient from "@/components/MatchCenterClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 10;
 
 export async function generateMetadata({
   params,

@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req.headers);
+    if (!checkRateLimit(`pub-upload:${ip}`, 10, 10 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many uploads. Please try again in a few minutes." },
+        { status: 429 }
+      );
+    }
     const formData = await req.formData();
     const file = formData.get("file");
 

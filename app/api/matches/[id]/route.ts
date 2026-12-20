@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getMatchById } from "@/lib/data";
 import { getDb } from "@/lib/mongodb";
+import { revalidateClubPaths } from "@/lib/revalidateClub";
 
 export async function GET(
   _req: NextRequest,
@@ -14,7 +15,14 @@ export async function GET(
     if (!match) {
       return NextResponse.json({ error: "Match not found." }, { status: 404 });
     }
-    return NextResponse.json({ match });
+    return NextResponse.json(
+      { match },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=5, stale-while-revalidate=15",
+        },
+      }
+    );
   } catch (err) {
     console.error("GET /api/matches/[id] error:", err);
     return NextResponse.json(
@@ -108,6 +116,8 @@ export async function PATCH(
         { returnDocument: "after" }
       );
 
+    revalidateClubPaths([`/matches/${id}`]);
+
     return NextResponse.json({
       ok: true,
       match: updated ? { ...updated, _id: updated._id.toString() } : null,
@@ -138,6 +148,7 @@ export async function DELETE(
 
     const db = await getDb();
     await db.collection("matches").deleteOne({ _id: new ObjectId(id) });
+    revalidateClubPaths([`/matches/${id}`]);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("DELETE /api/matches/[id] error:", err);

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ensureSeedData, getDb } from "@/lib/mongodb";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { revalidateClubPaths } from "@/lib/revalidateClub";
 import type { ClubMember } from "@/lib/types";
 
 export async function GET() {
@@ -50,6 +52,15 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const authed = await isAdminAuthenticated();
+    if (!authed) {
+      const ip = getClientIp(req.headers);
+      if (!checkRateLimit(`member-apply:${ip}`, 5, 10 * 60 * 1000)) {
+        return NextResponse.json(
+          { error: "Too many applications submitted. Please try again later." },
+          { status: 429 }
+        );
+      }
+    }
     const body = await req.json();
 
     if (!body?.fullName) {
@@ -100,6 +111,7 @@ export async function POST(req: NextRequest) {
     };
 
     const result = await db.collection("members").insertOne(member);
+    if (isAdminCreate) revalidateClubPaths();
     return NextResponse.json(
       {
         member: { ...member, _id: result.insertedId.toString() },

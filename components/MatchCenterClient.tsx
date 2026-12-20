@@ -63,9 +63,7 @@ export default function MatchCenterClient({
     if (!match._id) return;
     setRefreshing(true);
     try {
-      const res = await fetch(`/api/matches/${match._id}`, {
-        cache: "no-store",
-      });
+      const res = await fetch(`/api/matches/${match._id}`);
       if (res.ok) {
         const data = await res.json();
         if (data.match) setMatch(data.match);
