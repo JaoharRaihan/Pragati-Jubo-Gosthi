@@ -70,7 +70,7 @@ export default async function HomePage() {
               </span>
             </span>
 
-            <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-3xl sm:text-6xl leading-[1.04] tracking-tight text-[#FDE047] drop-shadow-sm">
+            <h1 className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-3xl sm:text-6xl leading-[1.04] tracking-tight text-white">
               <T en="Pragati Jubo Gosthi" bn="প্রগতি যুব গোষ্ঠী" />
             </h1>
 
