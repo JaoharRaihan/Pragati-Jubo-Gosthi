@@ -94,8 +94,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-[#343B37] py-4 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[#8B9384]">
+      <div className="border-t border-[#343B37] py-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[#8B9384]">
           <p className="shrink-0">
             © {new Date().getFullYear()}{" "}
             {t("Pragati Jubo Gosthi. Est. 1993.", "প্রগতি যুব গোষ্ঠী। প্রতিষ্ঠিত ১৯৯৩।")}
