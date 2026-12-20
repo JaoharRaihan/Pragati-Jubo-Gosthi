@@ -153,7 +153,7 @@ export default async function HomePage() {
                       </span>
                     </div>
 
-                    <span className="relative z-10 w-9 h-9 rounded-full bg-[#135604] text-white font-[family-name:var(--font-barlow-condensed)] font-black text-xs tracking-wider flex items-center justify-center shrink-0 border border-[#7AC143]/80 shadow-[0_0_16px_rgba(122,193,67,0.45)]">
+                    <span className="relative z-10 w-10 h-10 rounded-full bg-[#135604] text-white font-sans font-black text-sm sm:text-base tracking-wider flex items-center justify-center shrink-0 border-2 border-[#7AC143] shadow-[0_0_16px_rgba(122,193,67,0.5)]">
                       VS
                     </span>
 

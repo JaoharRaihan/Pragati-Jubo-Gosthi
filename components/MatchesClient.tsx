@@ -231,7 +231,7 @@ export default function MatchesClient({
 
                         {/* Center Glowing VS Badge */}
                         <div className="flex flex-col items-center justify-center px-1 pt-2">
-                          <span className="w-10 h-10 rounded-full bg-[#135604] text-white font-[family-name:var(--font-barlow-condensed)] font-black text-sm tracking-wider flex items-center justify-center border border-[#7AC143]/80 shadow-[0_0_18px_rgba(122,193,67,0.45)]">
+                          <span className="w-11 h-11 rounded-full bg-[#135604] text-white font-sans font-black text-base sm:text-lg tracking-wider flex items-center justify-center border-2 border-[#7AC143] shadow-[0_0_18px_rgba(122,193,67,0.5)]">
                             VS
                           </span>
                         </div>
