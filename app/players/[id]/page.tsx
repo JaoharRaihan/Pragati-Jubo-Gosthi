@@ -121,6 +121,16 @@ export default async function PlayerProfilePage({
       <section className="pjg-vs-wave relative overflow-hidden bg-[#051C00] text-white pt-6 pb-16 sm:pt-10 sm:pb-24">
         <div className="absolute inset-0 bg-gradient-to-br from-[#062408] via-[#0E4014] to-[#091A0D] pointer-events-none" />
 
+        {/* Giant Subtle White Watermark Name + Jersey */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-x-0 top-6 sm:top-8 flex justify-center overflow-hidden"
+        >
+          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[20vw] sm:text-[13vw] leading-none text-white/[0.08] whitespace-nowrap">
+            #{player.jerseyNumber} {watermarkWord}
+          </span>
+        </div>
+
         {/* Floating Right-Side Action Rail (Desktop) */}
         <div className="hidden md:flex flex-col fixed right-4 top-1/2 -translate-y-1/2 z-30 rounded-xl overflow-hidden bg-[#0E1610]/95 border border-white/15 shadow-2xl backdrop-blur-md">
           {prevPlayer && (
