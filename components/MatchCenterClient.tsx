@@ -1057,109 +1057,125 @@ export default function MatchCenterClient({
                 return (
                   <div
                     key={tm.name}
-                    className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-4 flex flex-col gap-3.5"
+                    className="rounded-2xl overflow-hidden bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] flex flex-col"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-lg text-[var(--text-primary)]">
+                    <div className="bg-gradient-to-r from-[#0B3502] to-[#142619] px-4 py-3 flex items-center justify-between gap-2 text-white">
+                      <span className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-lg tracking-wide">
                         {tm.name}
                       </span>
-                      <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-sm text-[#135604] dark:text-[#ACF771]">
+                      <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-sm text-[#FDE047] tabular-nums">
                         {a.totalRuns}/{a.wicketsLost} • CRR{" "}
                         {a.runRate.toFixed(2)}
                       </span>
                     </div>
 
-                    {/* Run Breakdown Bar */}
-                    {a.totalRuns > 0 && (
-                      <div className="flex flex-col gap-1.5">
-                        <div className="h-2.5 w-full rounded-full overflow-hidden bg-black/10 dark:bg-white/10 flex">
-                          <div
-                            style={{ width: `${bPct}%` }}
-                            className="bg-[#135604] dark:bg-[#7AC143]"
-                            title={`Boundaries: ${a.boundaryRuns}`}
-                          />
-                          <div
-                            style={{ width: `${rPct}%` }}
-                            className="bg-[#FACC15]"
-                            title={`Running (1s/2s/3s): ${a.runningRuns}`}
-                          />
-                          <div
-                            style={{ width: `${ePct}%` }}
-                            className="bg-amber-500/60"
-                            title={`Extras: ${a.extras}`}
-                          />
+                    <div className="p-4 flex flex-col gap-3.5">
+                      {a.totalRuns === 0 && a.ballsFaced === 0 ? (
+                        <div className="rounded-xl bg-[var(--bg-surface)] border border-dashed border-[var(--border-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
+                          {t(
+                            "Innings not started yet — batting analysis will appear live once they bat.",
+                            "ইনিংস এখনও শুরু হয়নি — ব্যাটিং শুরু হলেই লাইভ বিশ্লেষণ দেখা যাবে।"
+                          )}
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-                          <span>
-                            🟩 {t("Boundaries", "বাউন্ডারি")}:{" "}
-                            <strong className="text-[var(--text-primary)]">
-                              {a.boundaryRuns}
-                            </strong>{" "}
-                            ({a.fours}×4, {a.sixes}×6)
-                          </span>
-                          <span>
-                            🟨 {t("Running", "দৌড়ে রান")}:{" "}
-                            <strong className="text-[var(--text-primary)]">
-                              {a.runningRuns}
-                            </strong>
-                          </span>
-                          <span>
-                            🟧 {t("Extras", "অতিরিক্ত")}:{" "}
-                            <strong className="text-[var(--text-primary)]">
-                              {a.extras}
-                            </strong>
-                          </span>
-                        </div>
-                      </div>
-                    )}
+                      ) : (
+                        <>
+                          {/* Run Breakdown Bar */}
+                          <div className="flex flex-col gap-1.5">
+                            <div className="h-3 w-full rounded-full overflow-hidden bg-black/10 flex">
+                              <div
+                                style={{ width: `${bPct}%` }}
+                                className="bg-[#135604]"
+                                title={`Boundaries: ${a.boundaryRuns}`}
+                              />
+                              <div
+                                style={{ width: `${rPct}%` }}
+                                className="bg-[#FACC15]"
+                                title={`Running (1s/2s/3s): ${a.runningRuns}`}
+                              />
+                              <div
+                                style={{ width: `${ePct}%` }}
+                                className="bg-amber-500"
+                                title={`Extras: ${a.extras}`}
+                              />
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                              <span>
+                                🟩 {t("Boundaries", "বাউন্ডারি")}:{" "}
+                                <strong className="text-[var(--text-primary)]">
+                                  {a.boundaryRuns}
+                                </strong>{" "}
+                                ({a.fours}×4, {a.sixes}×6)
+                              </span>
+                              <span>
+                                🟨 {t("Running", "দৌড়ে রান")}:{" "}
+                                <strong className="text-[var(--text-primary)]">
+                                  {a.runningRuns}
+                                </strong>
+                              </span>
+                              <span>
+                                🟧 {t("Extras", "অতিরিক্ত")}:{" "}
+                                <strong className="text-[var(--text-primary)]">
+                                  {a.extras}
+                                </strong>
+                              </span>
+                            </div>
+                          </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2">
-                        <p className="text-[10px] uppercase text-[var(--text-muted)]">
-                          {t("Boundary %", "বাউন্ডারি %")}
-                        </p>
-                        <p className="font-bold text-sm text-[var(--text-primary)] tabular-nums">
-                          {a.boundaryPct}%
-                        </p>
-                      </div>
-                      <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2">
-                        <p className="text-[10px] uppercase text-[var(--text-muted)]">
-                          {t("Dot Ball %", "ডট বল %")}
-                        </p>
-                        <p className="font-bold text-sm text-[var(--text-primary)] tabular-nums">
-                          {a.dotPct}%
-                        </p>
-                      </div>
-                      <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2">
-                        <p className="text-[10px] uppercase text-[var(--text-muted)]">
-                          {t("Top Scorer", "সর্বোচ্চ রান")}
-                        </p>
-                        <p className="font-bold text-xs text-[var(--text-primary)] truncate">
-                          {a.topScorer
-                            ? `${a.topScorer.name} (${a.topScorer.runs})`
-                            : "—"}
-                        </p>
-                      </div>
-                    </div>
+                          <div className="grid grid-cols-3 gap-2 text-center">
+                            <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5">
+                              <p className="text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                                {t("Boundary %", "বাউন্ডারি %")}
+                              </p>
+                              <p className="font-extrabold text-base text-[var(--text-primary)] tabular-nums mt-0.5">
+                                {a.boundaryPct}%
+                              </p>
+                            </div>
+                            <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5">
+                              <p className="text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                                {t("Dot Ball %", "ডট বল %")}
+                              </p>
+                              <p className="font-extrabold text-base text-[var(--text-primary)] tabular-nums mt-0.5">
+                                {a.dotPct}%
+                              </p>
+                            </div>
+                            <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 flex flex-col justify-center">
+                              <p className="text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                                {t("Top Scorer", "সর্বোচ্চ রান")}
+                              </p>
+                              <p className="font-bold text-xs text-[var(--text-primary)] leading-snug mt-0.5">
+                                {a.topScorer
+                                  ? `${a.topScorer.name} (${a.topScorer.runs})`
+                                  : "—"}
+                              </p>
+                            </div>
+                          </div>
+                        </>
+                      )}
 
-                    {a.insights.length > 0 && (
-                      <ul className="flex flex-col gap-1.5 text-xs">
-                        {a.insights.map((ins, idx) => (
-                          <li
-                            key={idx}
-                            className={`px-3 py-2 rounded-xl border ${
-                              ins.type === "good"
-                                ? "bg-[#7AC143]/10 border-[#7AC143]/30 text-[#183800] dark:text-[#ACF771]"
+                      {a.insights.length > 0 && (
+                        <ul className="flex flex-col gap-2 text-xs">
+                          {a.insights.map((ins, idx) => (
+                            <li
+                              key={idx}
+                              className={`px-3 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-l-4 text-[var(--text-primary)] font-medium leading-relaxed ${
+                                ins.type === "good"
+                                  ? "border-l-[#135604]"
+                                  : ins.type === "warn"
+                                  ? "border-l-amber-500"
+                                  : "border-l-sky-600"
+                              }`}
+                            >
+                              {ins.type === "good"
+                                ? "✅ "
                                 : ins.type === "warn"
-                                ? "bg-amber-500/10 border-amber-400/35 text-amber-800 dark:text-amber-300"
-                                : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]"
-                            }`}
-                          >
-                            {t(ins.text, ins.textBn)}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                                ? "⚠️ "
+                                : "🎯 "}
+                              {t(ins.text, ins.textBn)}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </div>
                 );
               })}
