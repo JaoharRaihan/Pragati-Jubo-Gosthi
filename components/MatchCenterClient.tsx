@@ -650,8 +650,12 @@ export default function MatchCenterClient({
                             <span
                               key={`cur-${i}-${ball}`}
                               className={`min-w-6 h-6 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                                ball === "W"
+                                ball === "W" ||
+                                ball === "RET" ||
+                                ball.startsWith("RO")
                                   ? "bg-red-600 text-white"
+                                  : ball === "RETH"
+                                  ? "bg-purple-500 text-white"
                                   : ball === "4" || ball === "6"
                                   ? "bg-[#7AC143] text-[#183800]"
                                   : ball.startsWith("WD") || ball.startsWith("NB")

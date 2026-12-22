@@ -8,7 +8,12 @@ export interface OverSummary {
 }
 
 export function isLegalBallToken(ball: string): boolean {
-  return !ball.startsWith("WD") && !ball.startsWith("NB");
+  return (
+    !ball.startsWith("WD") &&
+    !ball.startsWith("NB") &&
+    ball !== "RET" &&
+    ball !== "RETH"
+  );
 }
 
 export function isFreeHitNext(balls?: string[]): boolean {
@@ -17,15 +22,17 @@ export function isFreeHitNext(balls?: string[]): boolean {
 }
 
 export function ballRuns(ball: string): number {
-  if (ball === "W" || ball === "0") return 0;
+  if (ball === "W" || ball === "0" || ball === "RET" || ball === "RETH" || ball === "RO") {
+    return 0;
+  }
   if (ball === "WD" || ball === "NB") return 1;
   if (ball.startsWith("WD+") || ball.startsWith("NB+")) {
     const extra = Number.parseInt(ball.split("+")[1] || "0", 10);
     return 1 + (Number.isFinite(extra) ? extra : 0);
   }
-  if (ball.startsWith("B+")) {
-    const byeRuns = Number.parseInt(ball.split("+")[1] || "0", 10);
-    return Number.isFinite(byeRuns) ? byeRuns : 0;
+  if (ball.startsWith("B+") || ball.startsWith("RO+")) {
+    const extra = Number.parseInt(ball.split("+")[1] || "0", 10);
+    return Number.isFinite(extra) ? extra : 0;
   }
   const n = Number.parseInt(ball, 10);
   return Number.isFinite(n) ? n : 0;
@@ -46,7 +53,9 @@ export function groupBallsIntoOvers(balls: string[]): OverSummary[] {
   for (const ball of balls) {
     current.balls.push(ball);
     current.runs += ballRuns(ball);
-    if (ball === "W") current.wickets += 1;
+    if (ball === "W" || ball === "RET" || ball.startsWith("RO")) {
+      current.wickets += 1;
+    }
     if (isLegalBallToken(ball)) {
       current.legalBalls += 1;
     }
