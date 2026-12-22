@@ -19,6 +19,10 @@ import {
 } from "lucide-react";
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
 import { groupBallsIntoOvers, isFreeHitNext } from "@/lib/overUtils";
+import {
+  computePlayerAnalysis,
+  computeTeamAnalysis,
+} from "@/lib/matchAnalysis";
 import { useLanguage } from "./LanguageProvider";
 import type {
   AgeTrack,
@@ -259,9 +263,9 @@ export default function AdminDashboardClient({
   const [extraDrawer, setExtraDrawer] = useState<
     null | "wd" | "nb" | "bye" | "out"
   >(null);
-  const [scorerSubTab, setScorerSubTab] = useState<"scorer" | "squad" | "info">(
-    "scorer"
-  );
+  const [scorerSubTab, setScorerSubTab] = useState<
+    "scorer" | "squad" | "analysis" | "info"
+  >("scorer");
   const [liveUndoStack, setLiveUndoStack] = useState<
     Array<{
       teamScore: string;
@@ -2257,6 +2261,11 @@ export default function AdminDashboardClient({
                               bn: "📋 স্কোরকার্ড ও দল",
                             },
                             {
+                              id: "analysis",
+                              en: "📊 Player & Team Analysis",
+                              bn: "📊 খেলোয়াড় ও দল বিশ্লেষণ",
+                            },
+                            {
                               id: "info",
                               en: "⚙️ Manual & Result",
                               bn: "⚙️ ম্যানুয়াল ও ফলাফল",
@@ -3631,6 +3640,144 @@ export default function AdminDashboardClient({
 
                       </>
                     )}
+
+                    {/* Admin-Only Individual Player Analysis + Team Analysis (Both Teams) */}
+                    {m.sport === "Cricket" && scorerSubTab === "analysis" && (() => {
+                      const homeTeamA = computeTeamAnalysis(
+                        completingSquad,
+                        completingOppSquad,
+                        liveTeamScore,
+                        liveTeamOvers,
+                        Number(liveTeamExtras) || 0
+                      );
+                      const oppTeamA = computeTeamAnalysis(
+                        completingOppSquad,
+                        completingSquad,
+                        liveOppScore,
+                        liveOppOvers,
+                        Number(liveOppExtras) || 0
+                      );
+                      const sections = [
+                        {
+                          title: t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী"),
+                          teamA: homeTeamA,
+                          players: completingSquad.map(computePlayerAnalysis),
+                        },
+                        {
+                          title: m.opponent,
+                          teamA: oppTeamA,
+                          players: completingOppSquad.map(computePlayerAnalysis),
+                        },
+                      ];
+
+                      return (
+                        <div className="flex flex-col gap-4">
+                          {sections.map((sec) => (
+                            <div
+                              key={sec.title}
+                              className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-3"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-extrabold uppercase tracking-wide text-[var(--text-primary)]">
+                                  📊 {sec.title} —{" "}
+                                  {t("Individual Player Analysis", "ব্যক্তিগত খেলোয়াড় বিশ্লেষণ")}
+                                </span>
+                                <span className="text-[11px] font-bold text-[#387200] dark:text-[#ACF771] font-[family-name:var(--font-source-code-pro)]">
+                                  {sec.teamA.totalRuns}/{sec.teamA.wicketsLost} • CRR{" "}
+                                  {sec.teamA.runRate.toFixed(2)} • Dot{" "}
+                                  {sec.teamA.dotPct}%
+                                </span>
+                              </div>
+
+                              {sec.players.length === 0 ? (
+                                <p className="text-xs text-[var(--text-muted)]">
+                                  {t(
+                                    "No player stats recorded yet.",
+                                    "এখনও কোনো খেলোয়াড়ের পরিসংখ্যান যুক্ত হয়নি।"
+                                  )}
+                                </p>
+                              ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                  {sec.players.map((pa) => (
+                                    <div
+                                      key={`${sec.title}-${pa.playerName}`}
+                                      className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 flex flex-col gap-1.5 text-xs"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="font-bold text-[var(--text-primary)] truncate">
+                                          {pa.jerseyNumber ? `#${pa.jerseyNumber} ` : ""}
+                                          {pa.playerName}
+                                        </span>
+                                        <div className="flex flex-wrap items-center gap-1 shrink-0">
+                                          {pa.batTag && (
+                                            <span
+                                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                                pa.batTag.tone === "good"
+                                                  ? "bg-[#7AC143]/20 text-[#387200] dark:text-[#ACF771]"
+                                                  : pa.batTag.tone === "warn"
+                                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                                  : "bg-[var(--bg-surface-low)] text-[var(--text-muted)]"
+                                              }`}
+                                            >
+                                              {t(pa.batTag.label, pa.batTag.labelBn)}
+                                            </span>
+                                          )}
+                                          {pa.bowlTag && (
+                                            <span
+                                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                                pa.bowlTag.tone === "good"
+                                                  ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                                                  : pa.bowlTag.tone === "warn"
+                                                  ? "bg-red-500/15 text-red-600 dark:text-red-300"
+                                                  : "bg-[var(--bg-surface-low)] text-[var(--text-muted)]"
+                                              }`}
+                                            >
+                                              {t(pa.bowlTag.label, pa.bowlTag.labelBn)}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      {(pa.ballsFaced > 0 || pa.runs > 0) && (
+                                        <div className="text-[11px] text-[var(--text-secondary)] flex flex-wrap gap-x-3 gap-y-0.5">
+                                          <span>
+                                            🏏 <strong>{pa.runs}</strong>({pa.ballsFaced}) • SR{" "}
+                                            <strong>{pa.sr.toFixed(1)}</strong>
+                                          </span>
+                                          <span>
+                                            Dot: <strong>{pa.dots}</strong> ({pa.dotPct}%)
+                                          </span>
+                                          <span>
+                                            1s:{pa.ones} 2s:{pa.twos} 3s:{pa.threes} 4s:{pa.fours} 6s:{pa.sixes}
+                                          </span>
+                                          <span>
+                                            Bdy%: <strong>{pa.boundaryPct}%</strong>
+                                          </span>
+                                        </div>
+                                      )}
+
+                                      {(Number.parseFloat(pa.oversBowled) > 0 ||
+                                        pa.wickets > 0 ||
+                                        pa.runsConceded > 0) && (
+                                        <div className="text-[11px] text-[var(--text-secondary)] flex flex-wrap gap-x-3">
+                                          <span>
+                                            ⚾ {pa.oversBowled} Ov •{" "}
+                                            <strong>
+                                              {pa.runsConceded}R / {pa.wickets}W
+                                            </strong>{" "}
+                                            • ECO <strong>{pa.economy.toFixed(2)}</strong>
+                                          </span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
 
                     <div className="flex flex-wrap items-center gap-2">
                       <button
