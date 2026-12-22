@@ -76,7 +76,7 @@ export default function BroadcastOverlayClient({
               </div>
               <span className="text-[11px] text-white/70">
                 vs {isOppBatting ? "Pragati Jubo Gosthi" : match.opponent}
-                {chase?.isSecondInnings && chase.headline
+                {chase?.headline
                   ? ` • ${chase.headline}`
                   : match.liveNote
                   ? ` • ${match.liveNote}`

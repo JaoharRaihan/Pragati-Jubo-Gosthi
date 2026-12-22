@@ -48,13 +48,26 @@ export function computeChaseSummary(match: Partial<Match>): ChaseSummary | null 
 
   if (!firstInningsDone) {
     const curBalls = isOppBatting ? oppBalls : teamBalls;
+    const curRuns = isOppBatting ? oppRuns : teamRuns;
+    const curWkts = isOppBatting ? oppWkts : teamWkts;
+    const curSquadLen = isOppBatting
+      ? match.opponentSquad?.length || 0
+      : match.playingSquad?.length || 0;
+    const curMaxWkts = curSquadLen >= 2 ? curSquadLen - 1 : 10;
     const oversComplete = maxBalls > 0 && curBalls >= maxBalls;
+    const allOut = curWkts >= curMaxWkts && curRuns > 0;
+    const inningsBreak = oversComplete || allOut;
+    const nextTeam = isOppBatting
+      ? "Pragati Jubo Gosthi"
+      : match.opponent || "Opponent";
+    const breakTarget = curRuns + 1;
+
     return {
       isSecondInnings: false,
-      target: 0,
-      firstInningsRuns: 0,
-      chasingRuns: isOppBatting ? oppRuns : teamRuns,
-      chasingWickets: isOppBatting ? oppWkts : teamWkts,
+      target: inningsBreak ? breakTarget : 0,
+      firstInningsRuns: inningsBreak ? curRuns : 0,
+      chasingRuns: curRuns,
+      chasingWickets: curWkts,
       runsNeeded: 0,
       ballsBowled: curBalls,
       ballsRemaining: maxBalls > 0 ? Math.max(0, maxBalls - curBalls) : null,
@@ -63,8 +76,12 @@ export function computeChaseSummary(match: Partial<Match>): ChaseSummary | null 
       chaseWon: false,
       isTied: false,
       defendingWon: false,
-      headline: "",
-      headlineBn: "",
+      headline: inningsBreak
+        ? `Innings Break • Target ${breakTarget} (${nextTeam} need ${breakTarget} runs${totalOvers > 0 ? ` in ${totalOvers} overs` : ""})`
+        : "",
+      headlineBn: inningsBreak
+        ? `ইনিংস বিরতি • টার্গেট ${breakTarget} (${nextTeam}-এর ${totalOvers > 0 ? `${totalOvers} ওভারে ` : ""}${breakTarget} রান প্রয়োজন)`
+        : "",
       autoResultBadge: "",
     };
   }

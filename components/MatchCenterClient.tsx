@@ -609,8 +609,7 @@ export default function MatchCenterClient({
         {(() => {
           const chase = isCricket ? computeChaseSummary(match) : null;
           return (
-            chase?.isSecondInnings &&
-            chase.headline && (
+            chase?.headline && (
               <div className="relative z-10 rounded-xl bg-[#FACC15]/15 border border-[#FACC15]/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#FDE047]">
                 <span>🎯 {t(chase.headline, chase.headlineBn)}</span>
                 {match.totalOvers ? (

@@ -153,7 +153,7 @@ export default function HeroMatchCard({
               nextMatch.sport === "Cricket"
                 ? computeChaseSummary(nextMatch)
                 : null;
-            if (!chase?.isSecondInnings || !chase.headline) return null;
+            if (!chase?.headline) return null;
             return (
               <div className="rounded-xl bg-[#FACC15]/15 border border-[#FACC15]/45 px-3 py-2 text-xs font-bold text-[#FDE047]">
                 🎯 {t(chase.headline, chase.headlineBn)}
