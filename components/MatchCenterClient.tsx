@@ -233,8 +233,11 @@ export default function MatchCenterClient({
                             <>
                               <th className="py-2.5 px-2.5 text-right">R</th>
                               <th className="py-2.5 px-2.5 text-right">B</th>
-                              <th className="py-2.5 px-2.5 text-right">4s</th>
-                              <th className="py-2.5 px-2.5 text-right">6s</th>
+                              <th className="py-2.5 px-2 text-right">1s</th>
+                              <th className="py-2.5 px-2 text-right">2s</th>
+                              <th className="py-2.5 px-2 text-right">3s</th>
+                              <th className="py-2.5 px-2 text-right">4s</th>
+                              <th className="py-2.5 px-2 text-right">6s</th>
                               <th className="py-2.5 px-2.5 text-right">SR</th>
                               <th className="py-2.5 px-3 text-right">
                                 {t("Catches", "ক্যাচ")}
@@ -312,10 +315,19 @@ export default function MatchCenterClient({
                                   <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
                                     {p.ballsFaced ?? 0}
                                   </td>
-                                  <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                                  <td className="py-2.5 px-2 text-right tabular-nums text-[var(--text-muted)]">
+                                    {p.ones ?? 0}
+                                  </td>
+                                  <td className="py-2.5 px-2 text-right tabular-nums text-[var(--text-muted)]">
+                                    {p.twos ?? 0}
+                                  </td>
+                                  <td className="py-2.5 px-2 text-right tabular-nums text-[var(--text-muted)]">
+                                    {p.threes ?? 0}
+                                  </td>
+                                  <td className="py-2.5 px-2 text-right tabular-nums text-[var(--text-muted)]">
                                     {p.fours ?? 0}
                                   </td>
-                                  <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
+                                  <td className="py-2.5 px-2 text-right tabular-nums text-[var(--text-muted)]">
                                     {p.sixes ?? 0}
                                   </td>
                                   <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
@@ -347,7 +359,7 @@ export default function MatchCenterClient({
                                 : ""}
                             </td>
                             <td
-                              colSpan={6}
+                              colSpan={9}
                               className="py-2.5 px-3 text-right font-[family-name:var(--font-source-code-pro)] text-[#135604] dark:text-[#91DA59]"
                             >
                               {teamScoreText ||

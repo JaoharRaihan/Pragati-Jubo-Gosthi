@@ -96,6 +96,10 @@ export interface MatchPlayerStat {
   jerseyNumber: number;
   runs?: number;
   ballsFaced?: number;
+  dots?: number;
+  ones?: number;
+  twos?: number;
+  threes?: number;
   fours?: number;
   sixes?: number;
   isOut?: boolean;

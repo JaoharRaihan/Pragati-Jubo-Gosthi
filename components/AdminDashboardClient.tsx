@@ -892,6 +892,10 @@ export default function AdminDashboardClient({
             ...next,
             runs: (next.runs || 0) + batRuns,
             ballsFaced: (next.ballsFaced || 0) + (isLegal ? 1 : 0),
+            dots: (next.dots || 0) + (isLegal && batRuns === 0 ? 1 : 0),
+            ones: (next.ones || 0) + (batRuns === 1 ? 1 : 0),
+            twos: (next.twos || 0) + (batRuns === 2 ? 1 : 0),
+            threes: (next.threes || 0) + (batRuns === 3 ? 1 : 0),
             fours: (next.fours || 0) + (isFour ? 1 : 0),
             sixes: (next.sixes || 0) + (isSix ? 1 : 0),
           };
