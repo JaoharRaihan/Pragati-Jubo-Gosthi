@@ -238,6 +238,7 @@ export default function AdminDashboardClient({
   const [mVenue, setMVenue] = useState("Bauria Golam Khalek Academy Field");
   const [mDate, setMDate] = useState("");
   const [mDeadline, setMDeadline] = useState("");
+  const [mTotalOvers, setMTotalOvers] = useState("10");
   const [mNotes, setMNotes] = useState("");
   const [mPlayingSquad, setMPlayingSquad] = useState<MatchPlayerStat[]>([]);
   const [mOppSquad, setMOppSquad] = useState<MatchPlayerStat[]>([]);
@@ -631,6 +632,7 @@ export default function AdminDashboardClient({
     setMOpponentLogoFile(null);
     setMDate("");
     setMDeadline("");
+    setMTotalOvers("10");
     setMNotes("");
     setMPlayingSquad([]);
   };
@@ -687,6 +689,10 @@ export default function AdminDashboardClient({
             venue: mVenue,
             matchDate: mDate,
             deadlineDate: mDeadline,
+            totalOvers:
+              mSport === "Cricket" && Number(mTotalOvers) > 0
+                ? Number(mTotalOvers)
+                : undefined,
             notes: mNotes,
             playingSquad: mPlayingSquad,
             opponentSquad: mOppSquad,
@@ -724,6 +730,10 @@ export default function AdminDashboardClient({
           venue: mVenue,
           matchDate: mDate,
           deadlineDate: mDeadline,
+          totalOvers:
+            mSport === "Cricket" && Number(mTotalOvers) > 0
+              ? Number(mTotalOvers)
+              : undefined,
           notes: mNotes,
           playingSquad: mPlayingSquad,
           opponentSquad: mOppSquad,
@@ -2303,6 +2313,24 @@ export default function AdminDashboardClient({
               />
             </label>
 
+            {mSport === "Cricket" && (
+              <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)]">
+                {t(
+                  "Match Overs Limit (e.g. 10, 14, 20)",
+                  "ম্যাচের ওভার সংখ্যা (যেমন: ১০, ১৪, ২০)"
+                )}
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  placeholder="10"
+                  value={mTotalOvers}
+                  onChange={(e) => setMTotalOvers(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                />
+              </label>
+            )}
+
             <textarea
               rows={2}
               placeholder={t(
@@ -2690,6 +2718,11 @@ export default function AdminDashboardClient({
                                 placeholder="14"
                                 value={liveTotalOvers}
                                 onChange={(e) => setLiveTotalOvers(e.target.value)}
+                                onBlur={() => {
+                                  if (m._id && m.status === "live") {
+                                    void handleSaveMatchScore(m._id, "live");
+                                  }
+                                }}
                                 className="w-14 px-2 py-1.5 rounded-lg bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-primary)]"
                               />
                             </label>
