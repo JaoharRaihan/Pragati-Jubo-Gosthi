@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import type { Match, MatchPlayerStat } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
-import { groupBallsIntoOvers } from "@/lib/overUtils";
+import { groupBallsIntoOvers, isFreeHitNext } from "@/lib/overUtils";
 import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
@@ -604,7 +604,12 @@ export default function MatchCenterClient({
                     </span>
                   )}
                 </div>
-                {(() => {
+                  {isFreeHitNext(match.recentBalls) && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#183800] font-extrabold text-[10px] uppercase tracking-wide animate-pulse">
+                      🔥 {t("FREE HIT", "ফ্রি হিট")}
+                    </span>
+                  )}
+                  {(() => {
                   const crr = calcRunRate(
                     match.battingTeam === "opponent"
                       ? match.opponentScore
@@ -644,13 +649,15 @@ export default function MatchCenterClient({
                           {latestOver.balls.map((ball, i) => (
                             <span
                               key={`cur-${i}-${ball}`}
-                              className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                              className={`min-w-6 h-6 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center ${
                                 ball === "W"
                                   ? "bg-red-600 text-white"
                                   : ball === "4" || ball === "6"
                                   ? "bg-[#7AC143] text-[#183800]"
-                                  : ball === "WD" || ball === "NB"
+                                  : ball.startsWith("WD") || ball.startsWith("NB")
                                   ? "bg-amber-400 text-[#183800]"
+                                  : ball.startsWith("B+")
+                                  ? "bg-sky-400 text-[#082032]"
                                   : "bg-white/15 text-white"
                               }`}
                             >

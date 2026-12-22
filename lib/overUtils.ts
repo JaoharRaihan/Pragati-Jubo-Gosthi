@@ -8,12 +8,25 @@ export interface OverSummary {
 }
 
 export function isLegalBallToken(ball: string): boolean {
-  return ball !== "WD" && ball !== "NB";
+  return !ball.startsWith("WD") && !ball.startsWith("NB");
+}
+
+export function isFreeHitNext(balls?: string[]): boolean {
+  if (!balls || balls.length === 0) return false;
+  return balls[balls.length - 1].startsWith("NB");
 }
 
 export function ballRuns(ball: string): number {
   if (ball === "W" || ball === "0") return 0;
   if (ball === "WD" || ball === "NB") return 1;
+  if (ball.startsWith("WD+") || ball.startsWith("NB+")) {
+    const extra = Number.parseInt(ball.split("+")[1] || "0", 10);
+    return 1 + (Number.isFinite(extra) ? extra : 0);
+  }
+  if (ball.startsWith("B+")) {
+    const byeRuns = Number.parseInt(ball.split("+")[1] || "0", 10);
+    return Number.isFinite(byeRuns) ? byeRuns : 0;
+  }
   const n = Number.parseInt(ball, 10);
   return Number.isFinite(n) ? n : 0;
 }

@@ -18,7 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
-import { groupBallsIntoOvers } from "@/lib/overUtils";
+import { groupBallsIntoOvers, isFreeHitNext } from "@/lib/overUtils";
 import { useLanguage } from "./LanguageProvider";
 import type {
   AgeTrack,
@@ -255,6 +255,12 @@ export default function AdminDashboardClient({
     "idle" | "saving" | "saved" | "error"
   >("idle");
   const [overJustEnded, setOverJustEnded] = useState(false);
+  const [extraDrawer, setExtraDrawer] = useState<null | "wd" | "nb" | "bye">(
+    null
+  );
+  const [scorerSubTab, setScorerSubTab] = useState<"scorer" | "squad" | "info">(
+    "scorer"
+  );
   const [liveUndoStack, setLiveUndoStack] = useState<
     Array<{
       teamScore: string;
@@ -693,6 +699,8 @@ export default function AdminDashboardClient({
     setLiveSyncState("idle");
     setLiveUndoStack([]);
     setOverJustEnded(false);
+    setExtraDrawer(null);
+    setScorerSubTab("scorer");
     setCompletingSquad(m.playingSquad || []);
     setCompletingOppSquad(m.opponentSquad || []);
     setLiveStrikerId(m.playingSquad?.[0]?.playerId || "");
@@ -793,10 +801,7 @@ export default function AdminDashboardClient({
     }
   };
 
-  const recordLiveBall = (
-    matchId: string,
-    ballType: "0" | "1" | "2" | "3" | "4" | "6" | "W" | "WD" | "NB"
-  ) => {
+  const recordLiveBall = (matchId: string, ballType: string) => {
     setLiveUndoStack((prev) => [
       ...prev.slice(-19),
       {
@@ -815,13 +820,47 @@ export default function AdminDashboardClient({
       },
     ]);
 
-    const isLegal = ballType !== "WD" && ballType !== "NB";
+    const isWide = ballType.startsWith("WD");
+    const isNoBall = ballType.startsWith("NB");
+    const isBye = ballType.startsWith("B+");
+    const isLegal = !isWide && !isNoBall;
+
+    const extraPart = ballType.includes("+")
+      ? Number.parseInt(ballType.split("+")[1] || "0", 10) || 0
+      : 0;
+
+    // Total runs added to team score & bowler conceded (except Byes don't count against bowler in strict scoring, or keep simple)
     const runsToAdd =
       ballType === "W" || ballType === "0"
         ? 0
-        : ballType === "WD" || ballType === "NB"
-        ? 1
-        : Number(ballType);
+        : isWide || isNoBall
+        ? 1 + extraPart
+        : isBye
+        ? extraPart
+        : Number(ballType) || 0;
+
+    // Runs credited to batsman (0 on WD, W, 0, Bye; extraPart on NB+runs; ballType on normal)
+    const batRuns =
+      isWide || isBye || ballType === "W" || ballType === "0"
+        ? 0
+        : isNoBall
+        ? extraPart
+        : Number(ballType) || 0;
+
+    // Extras added to team extras (1+extraPart on WD; 1 on NB; extraPart on Bye)
+    const extrasToAdd = isWide
+      ? 1 + extraPart
+      : isNoBall
+      ? 1
+      : isBye
+      ? extraPart
+      : 0;
+
+    const isFour = batRuns === 4;
+    const isSix = batRuns === 6;
+    const isWicket = ballType === "W";
+    const crossedRuns = isWide || isBye ? extraPart : batRuns;
+    const oddRun = crossedRuns % 2 === 1;
 
     let nextTeamScore = liveTeamScore;
     let nextTeamOvers = liveTeamOvers;
@@ -834,22 +873,23 @@ export default function AdminDashboardClient({
 
     if (liveBattingTeam === "pragati") {
       const cur = parseScorePair(liveTeamScore);
-      nextTeamScore = `${cur.runs + runsToAdd}/${cur.wickets + (ballType === "W" ? 1 : 0)}`;
+      nextTeamScore = `${cur.runs + runsToAdd}/${cur.wickets + (isWicket ? 1 : 0)}`;
       if (isLegal) {
         nextTeamOvers = `${incrementOvers(liveTeamOvers)} Ov`;
-      } else {
-        nextTeamExtras = String((Number(liveTeamExtras) || 0) + 1);
+      }
+      if (extrasToAdd > 0) {
+        nextTeamExtras = String((Number(liveTeamExtras) || 0) + extrasToAdd);
       }
       if (liveStrikerId) {
         nextSquad = completingSquad.map((p) =>
           p.playerId === liveStrikerId
             ? {
                 ...p,
-                runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
+                runs: (p.runs || 0) + batRuns,
                 ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
-                fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
-                sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
-                isOut: ballType === "W" ? true : p.isOut,
+                fours: (p.fours || 0) + (isFour ? 1 : 0),
+                sixes: (p.sixes || 0) + (isSix ? 1 : 0),
+                isOut: isWicket ? true : p.isOut,
               }
             : p
         );
@@ -862,30 +902,31 @@ export default function AdminDashboardClient({
                 oversBowled: isLegal
                   ? incrementOvers(p.oversBowled || "0.0")
                   : p.oversBowled || "0.0",
-                runsConceded: (p.runsConceded || 0) + runsToAdd,
-                wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
+                runsConceded: (p.runsConceded || 0) + (isBye ? 0 : runsToAdd),
+                wickets: (p.wickets || 0) + (isWicket ? 1 : 0),
               }
             : p
         );
       }
     } else {
       const cur = parseScorePair(liveOppScore);
-      nextOppScore = `${cur.runs + runsToAdd}/${cur.wickets + (ballType === "W" ? 1 : 0)}`;
+      nextOppScore = `${cur.runs + runsToAdd}/${cur.wickets + (isWicket ? 1 : 0)}`;
       if (isLegal) {
         nextOppOvers = `${incrementOvers(liveOppOvers)} Ov`;
-      } else {
-        nextOppExtras = String((Number(liveOppExtras) || 0) + 1);
+      }
+      if (extrasToAdd > 0) {
+        nextOppExtras = String((Number(liveOppExtras) || 0) + extrasToAdd);
       }
       if (liveStrikerId) {
         nextOppSquad = completingOppSquad.map((p) =>
           p.playerId === liveStrikerId
             ? {
                 ...p,
-                runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
+                runs: (p.runs || 0) + batRuns,
                 ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
-                fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
-                sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
-                isOut: ballType === "W" ? true : p.isOut,
+                fours: (p.fours || 0) + (isFour ? 1 : 0),
+                sixes: (p.sixes || 0) + (isSix ? 1 : 0),
+                isOut: isWicket ? true : p.isOut,
               }
             : p
         );
@@ -898,8 +939,8 @@ export default function AdminDashboardClient({
                 oversBowled: isLegal
                   ? incrementOvers(p.oversBowled || "0.0")
                   : p.oversBowled || "0.0",
-                runsConceded: (p.runsConceded || 0) + runsToAdd,
-                wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
+                runsConceded: (p.runsConceded || 0) + (isBye ? 0 : runsToAdd),
+                wickets: (p.wickets || 0) + (isWicket ? 1 : 0),
               }
             : p
         );
@@ -914,11 +955,10 @@ export default function AdminDashboardClient({
       liveBattingTeam === "pragati" ? nextTeamOvers : nextOppOvers;
     const endedOver = isLegal && /\.0(\s|$)/.test(activeOversStr.trim());
 
-    if (ballType === "W") {
+    if (isWicket) {
       // Clear striker so admin must pick the incoming not-out batsman
       nextStrikerId = "";
     } else {
-      const oddRun = ballType === "1" || ballType === "3";
       // Swap on odd run; at end of over, swap again (so odd run on 6th ball keeps strike, even/dot swaps)
       const shouldSwap = oddRun !== endedOver;
       if (shouldSwap && nextStrikerId && nextNonStrikerId) {
@@ -928,6 +968,7 @@ export default function AdminDashboardClient({
       }
     }
 
+    setExtraDrawer(null);
     setOverJustEnded(endedOver);
     const nextRecentBalls = [...liveRecentBalls.slice(-119), ballType];
 
@@ -2184,64 +2225,123 @@ export default function AdminDashboardClient({
 
                 {completingId === m._id && (
                   <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-3">
-                    {/* Cricbuzz Live Scoreboard Inputs */}
-                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[#7AC143]/40 p-3 flex flex-col gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
-                        {t(
-                          "Live Scoreboard (Cricbuzz Style)",
-                          "লাইভ স্কোরবোর্ড"
-                        )}
-                      </span>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <input
-                          type="text"
-                          placeholder="Pragati Score (e.g. 98/4)"
-                          value={liveTeamScore}
-                          onChange={(e) => setLiveTeamScore(e.target.value)}
-                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Pragati Overs (e.g. 8.3 Ov)"
-                          value={liveTeamOvers}
-                          onChange={(e) => setLiveTeamOvers(e.target.value)}
-                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
-                        />
-                        <input
-                          type="text"
-                          placeholder={`${m.opponent} Score (e.g. 94/7)`}
-                          value={liveOppScore}
-                          onChange={(e) => setLiveOppScore(e.target.value)}
-                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Opp Overs (e.g. 10.0 Ov)"
-                          value={liveOppOvers}
-                          onChange={(e) => setLiveOppOvers(e.target.value)}
-                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
-                        />
+                    {m.sport === "Cricket" && (
+                      <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)]">
+                        {(
+                          [
+                            {
+                              id: "scorer",
+                              en: "🏏 Live Scorer",
+                              bn: "🏏 লাইভ স্কোরার",
+                            },
+                            {
+                              id: "squad",
+                              en: "📋 Scorecard & Squad",
+                              bn: "📋 স্কোরকার্ড ও দল",
+                            },
+                            {
+                              id: "info",
+                              en: "⚙️ Manual & Result",
+                              bn: "⚙️ ম্যানুয়াল ও ফলাফল",
+                            },
+                          ] as const
+                        ).map((st) => (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => setScorerSubTab(st.id)}
+                            className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                              scorerSubTab === st.id
+                                ? "bg-[#135604] text-white shadow-sm"
+                                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            {t(st.en, st.bn)}
+                          </button>
+                        ))}
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          placeholder="Toss info (e.g. Pragati won toss & chose to bat)"
-                          value={liveTossInfo}
-                          onChange={(e) => setLiveTossInfo(e.target.value)}
-                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Live status note (e.g. Need 15 runs from 9 balls)"
-                          value={liveNote}
-                          onChange={(e) => setLiveNote(e.target.value)}
-                          className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
-                        />
-                      </div>
+                    )}
 
-                      {/* One-Tap Ball-by-Ball Live Scorer */}
-                      {m.sport === "Cricket" && (
-                        <div className="mt-1 pt-2.5 border-t border-[var(--border-subtle)]/70 flex flex-col gap-2.5">
+                    {/* Manual Scoreboard & Result Inputs */}
+                    {(m.sport !== "Cricket" || scorerSubTab === "info") && (
+                      <>
+                        <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[#7AC143]/40 p-3 flex flex-col gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+                            {t(
+                              "Manual Scoreboard & Toss",
+                              "ম্যানুয়াল স্কোরবোর্ড ও টস"
+                            )}
+                          </span>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <input
+                              type="text"
+                              placeholder="Pragati Score (e.g. 98/4)"
+                              value={liveTeamScore}
+                              onChange={(e) => setLiveTeamScore(e.target.value)}
+                              className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Pragati Overs (e.g. 8.3 Ov)"
+                              value={liveTeamOvers}
+                              onChange={(e) => setLiveTeamOvers(e.target.value)}
+                              className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            />
+                            <input
+                              type="text"
+                              placeholder={`${m.opponent} Score (e.g. 94/7)`}
+                              value={liveOppScore}
+                              onChange={(e) => setLiveOppScore(e.target.value)}
+                              className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Opp Overs (e.g. 10.0 Ov)"
+                              value={liveOppOvers}
+                              onChange={(e) => setLiveOppOvers(e.target.value)}
+                              className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            />
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              placeholder="Toss info (e.g. Pragati won toss & chose to bat)"
+                              value={liveTossInfo}
+                              onChange={(e) => setLiveTossInfo(e.target.value)}
+                              className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Live status note (e.g. Need 15 runs from 9 balls)"
+                              value={liveNote}
+                              onChange={(e) => setLiveNote(e.target.value)}
+                              className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="text"
+                            placeholder="Final summary (e.g. Pragati 98/4 def. Sandwip Sports 94/7)"
+                            value={scoreSummary}
+                            onChange={(e) => setScoreSummary(e.target.value)}
+                            className="flex-1 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Result badge (e.g. Won by 6 Wickets)"
+                            value={resultBadge}
+                            onChange={(e) => setResultBadge(e.target.value)}
+                            className="sm:w-44 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {/* One-Tap Ball-by-Ball Live Scorer */}
+                    {m.sport === "Cricket" && scorerSubTab === "scorer" && (
+                      <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[#7AC143]/40 p-3 flex flex-col gap-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <span className="text-[11px] font-bold text-[var(--text-primary)]">
@@ -2278,6 +2378,8 @@ export default function AdminDashboardClient({
                                   setLiveNonStrikerId(nsId);
                                   setLiveBowlerId(bId);
                                   setOverJustEnded(false);
+    setExtraDrawer(null);
+    setScorerSubTab("scorer");
                                   if (m._id && m.status === "live") {
                                     void persistLiveSnapshot(m._id, {
                                       teamScore: liveTeamScore,
@@ -2315,6 +2417,8 @@ export default function AdminDashboardClient({
                                   setLiveNonStrikerId(nsId);
                                   setLiveBowlerId(bId);
                                   setOverJustEnded(false);
+    setExtraDrawer(null);
+    setScorerSubTab("scorer");
                                   if (m._id && m.status === "live") {
                                     void persistLiveSnapshot(m._id, {
                                       teamScore: liveTeamScore,
@@ -2472,6 +2576,8 @@ export default function AdminDashboardClient({
                                       const val = e.target.value;
                                       setLiveBowlerId(val);
                                       setOverJustEnded(false);
+    setExtraDrawer(null);
+    setScorerSubTab("scorer");
                                       syncCreaseSelection(
                                         liveStrikerId,
                                         liveNonStrikerId,
@@ -2555,6 +2661,8 @@ export default function AdminDashboardClient({
                                           onClick={() => {
                                             setLiveBowlerId(p.playerId);
                                             setOverJustEnded(false);
+    setExtraDrawer(null);
+    setScorerSubTab("scorer");
                                             syncCreaseSelection(
                                               liveStrikerId,
                                               liveNonStrikerId,
@@ -2577,33 +2685,79 @@ export default function AdminDashboardClient({
 
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {(
-                                    ["0", "1", "2", "3", "4", "6", "W", "WD", "NB"] as const
+                                    ["0", "1", "2", "3", "4", "6", "W"] as const
                                   ).map((b) => (
                                     <button
                                       key={b}
                                       type="button"
                                       disabled={needsNewBatsman}
                                       onClick={() => recordLiveBall(m._id!, b)}
-                                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors min-h-[38px] min-w-[42px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+                                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors min-h-[40px] min-w-[44px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                                         b === "W"
                                           ? "bg-red-600 text-white hover:bg-red-700"
                                           : b === "4" || b === "6"
                                           ? "bg-[#135604] text-[#ACF771] hover:bg-[#2E6F1E]"
-                                          : b === "WD" || b === "NB"
-                                          ? "bg-amber-400 text-[#183800] hover:bg-amber-300"
                                           : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#7AC143]"
                                       }`}
                                     >
-                                      {b === "0" ? "Dot (0)" : b}
+                                      {b === "0" ? "Dot (0)" : b === "W" ? "OUT (W)" : b}
                                     </button>
                                   ))}
+                                  <button
+                                    type="button"
+                                    disabled={needsNewBatsman}
+                                    onClick={() =>
+                                      setExtraDrawer((prev) =>
+                                        prev === "wd" ? null : "wd"
+                                      )
+                                    }
+                                    className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[40px] disabled:opacity-40 cursor-pointer ${
+                                      extraDrawer === "wd"
+                                        ? "bg-amber-500 text-[#183800] ring-2 ring-amber-300"
+                                        : "bg-amber-400 text-[#183800] hover:bg-amber-300"
+                                    }`}
+                                  >
+                                    WD ▾
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={needsNewBatsman}
+                                    onClick={() =>
+                                      setExtraDrawer((prev) =>
+                                        prev === "nb" ? null : "nb"
+                                      )
+                                    }
+                                    className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[40px] disabled:opacity-40 cursor-pointer ${
+                                      extraDrawer === "nb"
+                                        ? "bg-amber-500 text-[#183800] ring-2 ring-amber-300"
+                                        : "bg-amber-400 text-[#183800] hover:bg-amber-300"
+                                    }`}
+                                  >
+                                    NB ▾
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={needsNewBatsman}
+                                    onClick={() =>
+                                      setExtraDrawer((prev) =>
+                                        prev === "bye" ? null : "bye"
+                                      )
+                                    }
+                                    className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[40px] disabled:opacity-40 cursor-pointer ${
+                                      extraDrawer === "bye"
+                                        ? "bg-sky-500 text-white"
+                                        : "bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25"
+                                    }`}
+                                  >
+                                    Bye/LB ▾
+                                  </button>
                             {liveUndoStack.length > 0 && (
                               <button
                                 type="button"
                                 onClick={() => undoLastLiveBall(m._id!)}
-                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
                               >
-                                ↩ {t("Undo", "পূর্বাবস্থায় ফিরুন")}
+                                ↩ {t("Undo", "পূর্বাবস্থায়")}
                               </button>
                             )}
                             {liveRecentBalls.length > 0 && (
@@ -2633,6 +2787,79 @@ export default function AdminDashboardClient({
                               </button>
                             )}
                           </div>
+
+                          {extraDrawer === "wd" && (
+                            <div className="rounded-xl bg-amber-400/15 border border-amber-400/40 p-2 flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mr-1">
+                                {t("Wide + Extra Runs:", "ওয়াইড + অতিরিক্ত রান:")}
+                              </span>
+                              {(
+                                [
+                                  { tok: "WD", label: "WD (1)" },
+                                  { tok: "WD+1", label: "WD+1 (2)" },
+                                  { tok: "WD+2", label: "WD+2 (3)" },
+                                  { tok: "WD+3", label: "WD+3 (4)" },
+                                  { tok: "WD+4", label: "WD+4 (5)" },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.tok}
+                                  type="button"
+                                  onClick={() => recordLiveBall(m._id!, opt.tok)}
+                                  className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-[#183800] hover:bg-amber-300 cursor-pointer"
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {extraDrawer === "nb" && (
+                            <div className="rounded-xl bg-amber-400/15 border border-amber-400/40 p-2 flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mr-1">
+                                {t("No-Ball + Bat Runs:", "নো-বল + ব্যাট রান:")}
+                              </span>
+                              {(
+                                [
+                                  { tok: "NB", label: "NB (1)" },
+                                  { tok: "NB+1", label: "NB+1 (2)" },
+                                  { tok: "NB+2", label: "NB+2 (3)" },
+                                  { tok: "NB+3", label: "NB+3 (4)" },
+                                  { tok: "NB+4", label: "NB+4 (5)" },
+                                  { tok: "NB+6", label: "NB+6 (7)" },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.tok}
+                                  type="button"
+                                  onClick={() => recordLiveBall(m._id!, opt.tok)}
+                                  className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-[#183800] hover:bg-amber-300 cursor-pointer"
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {extraDrawer === "bye" && (
+                            <div className="rounded-xl bg-sky-500/15 border border-sky-400/40 p-2 flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-bold text-sky-700 dark:text-sky-300 mr-1">
+                                {t("Bye / Leg-Bye Runs:", "বাই / লেগ-বাই রান:")}
+                              </span>
+                              {(["B+1", "B+2", "B+3", "B+4"] as const).map(
+                                (tok) => (
+                                  <button
+                                    key={tok}
+                                    type="button"
+                                    onClick={() => recordLiveBall(m._id!, tok)}
+                                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white hover:bg-sky-600 cursor-pointer"
+                                  >
+                                    {tok}
+                                  </button>
+                                )
+                              )}
+                            </div>
+                          )}
                               </>
                             );
                           })()}
@@ -2683,6 +2910,11 @@ export default function AdminDashboardClient({
                                         : liveOppOvers) || "0.0 Ov"}
                                       )
                                     </span>
+                                    {isFreeHitNext(liveRecentBalls) && (
+                                      <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#183800] text-[10px] font-extrabold uppercase animate-pulse">
+                                        🔥 FREE HIT
+                                      </span>
+                                    )}
                                   </div>
                                   <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
                                     {st && (
@@ -2719,13 +2951,16 @@ export default function AdminDashboardClient({
                                     {latestOver.balls.map((ball, i) => (
                                       <span
                                         key={`adm-cur-${i}-${ball}`}
-                                        className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                                        className={`min-w-6 h-6 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center ${
                                           ball === "W"
                                             ? "bg-red-600 text-white"
                                             : ball === "4" || ball === "6"
                                             ? "bg-[#7AC143] text-[#183800]"
-                                            : ball === "WD" || ball === "NB"
+                                            : ball.startsWith("WD") ||
+                                              ball.startsWith("NB")
                                             ? "bg-amber-400 text-[#183800]"
+                                            : ball.startsWith("B+")
+                                            ? "bg-sky-400 text-[#082032]"
                                             : "bg-white/15 text-white"
                                         }`}
                                       >
@@ -2781,29 +3016,13 @@ export default function AdminDashboardClient({
                               </div>
                             );
                           })()}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="text"
-                        placeholder="Final summary (e.g. Pragati 98/4 def. Sandwip Sports 94/7)"
-                        value={scoreSummary}
-                        onChange={(e) => setScoreSummary(e.target.value)}
-                        className="flex-1 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Result badge (e.g. Won by 6 Wickets)"
-                        value={resultBadge}
-                        onChange={(e) => setResultBadge(e.target.value)}
-                        className="sm:w-44 px-3 py-2 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
-                      />
-                    </div>
+                      </div>
+                    )}
 
                     {/* Player Contributions Scorecard */}
-                    <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-2.5">
+                    {(m.sport !== "Cricket" || scorerSubTab === "squad") && (
+                      <>
+                        <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-2.5">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span className="text-xs font-bold text-[var(--text-primary)]">
                           {t(
@@ -3245,6 +3464,9 @@ export default function AdminDashboardClient({
                         </div>
                       )}
                     </div>
+
+                      </>
+                    )}
 
                     <div className="flex flex-wrap items-center gap-2">
                       <button
