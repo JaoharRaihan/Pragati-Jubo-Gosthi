@@ -237,7 +237,6 @@ export default function AdminDashboardClient({
   const [mOpponentLogoFile, setMOpponentLogoFile] = useState<File | null>(null);
   const [mVenue, setMVenue] = useState("Bauria Golam Khalek Academy Field");
   const [mDate, setMDate] = useState("");
-  const [mDeadline, setMDeadline] = useState("");
   const [mTotalOvers, setMTotalOvers] = useState("10");
   const [mNotes, setMNotes] = useState("");
   const [mPlayingSquad, setMPlayingSquad] = useState<MatchPlayerStat[]>([]);
@@ -616,7 +615,6 @@ export default function AdminDashboardClient({
     setMOpponentLogoFile(null);
     setMVenue(m.venue || "Bauria Golam Khalek Academy Field");
     setMDate(toLocalDateTimeInput(m.matchDate));
-    setMDeadline(toLocalDateTimeInput(m.deadlineDate));
     setMTotalOvers(m.totalOvers ? String(m.totalOvers) : "10");
     setMNotes(m.notes || "");
     setMPlayingSquad(m.playingSquad || []);
@@ -633,7 +631,6 @@ export default function AdminDashboardClient({
     setMOpponentLogoUrl("");
     setMOpponentLogoFile(null);
     setMDate("");
-    setMDeadline("");
     setMTotalOvers("10");
     setMNotes("");
     setMPlayingSquad([]);
@@ -690,7 +687,7 @@ export default function AdminDashboardClient({
             opponentLogoUrl,
             venue: mVenue,
             matchDate: mDate,
-            deadlineDate: mDeadline,
+            deadlineDate: mDate,
             totalOvers:
               mSport === "Cricket" && Number(mTotalOvers) > 0
                 ? Number(mTotalOvers)
@@ -731,7 +728,7 @@ export default function AdminDashboardClient({
           opponentLogoUrl,
           venue: mVenue,
           matchDate: mDate,
-          deadlineDate: mDeadline,
+          deadlineDate: mDate,
           totalOvers:
             mSport === "Cricket" && Number(mTotalOvers) > 0
               ? Number(mTotalOvers)
@@ -761,7 +758,6 @@ export default function AdminDashboardClient({
       setMOpponentLogoUrl("");
       setMOpponentLogoFile(null);
       setMDate("");
-      setMDeadline("");
       setMNotes("");
       setMPlayingSquad([]);
       setMOppSquad([]);
@@ -2135,7 +2131,7 @@ export default function AdminDashboardClient({
             className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
           >
             <h2 className="font-[family-name:var(--font-radio-canada)] font-bold text-xl text-[var(--text-primary)]">
-              {t("Post Match & Deadline", "নতুন খেলা ও সময়সীমা পোস্ট করুন")}
+              {t("Post Match Schedule", "নতুন খেলার সূচি পোস্ট করুন")}
             </h2>
 
             <input
@@ -2338,17 +2334,6 @@ export default function AdminDashboardClient({
                 required
                 value={mDate}
                 onChange={(e) => setMDate(e.target.value)}
-                className="w-full min-w-0 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1 text-xs font-semibold text-[var(--text-muted)]">
-              Registration / Squad Deadline
-              <input
-                type="datetime-local"
-                required
-                value={mDeadline}
-                onChange={(e) => setMDeadline(e.target.value)}
                 className="w-full min-w-0 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
               />
             </label>
@@ -2561,8 +2546,7 @@ export default function AdminDashboardClient({
                       {m.title} — vs. {m.opponent}
                     </h3>
                     <p className="text-xs text-[var(--text-muted)] font-[family-name:var(--font-source-code-pro)]">
-                      Match: {new Date(m.matchDate).toLocaleString()} |
-                      Deadline: {new Date(m.deadlineDate).toLocaleString()}
+                      Match: {new Date(m.matchDate).toLocaleString()}
                     </p>
                   </div>
 

@@ -68,9 +68,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    if (!body?.title || !body?.opponent || !body?.matchDate || !body?.deadlineDate) {
+    if (!body?.title || !body?.opponent || !body?.matchDate) {
       return NextResponse.json(
-        { error: "Title, opponent, match date, and deadline are required." },
+        { error: "Title, opponent, and match date are required." },
         { status: 400 }
       );
     }
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
       venue: String(body.venue || "Pragati Central Turf Ground").trim(),
       venueBn: body.venueBn ? String(body.venueBn).trim() : "",
       matchDate: new Date(body.matchDate).toISOString(),
-      deadlineDate: new Date(body.deadlineDate).toISOString(),
+      deadlineDate: new Date(body.deadlineDate || body.matchDate).toISOString(),
       status:
         body.status === "completed"
           ? "completed"
