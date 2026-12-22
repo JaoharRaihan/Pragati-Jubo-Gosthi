@@ -2831,15 +2831,25 @@ export default function AdminDashboardClient({
                             const nonStrikerMissing =
                               !liveNonStrikerId ||
                               Boolean(activeNonStriker?.isOut);
+                            const activeScorePair = parseScorePair(
+                              liveBattingTeam === "pragati"
+                                ? liveTeamScore
+                                : liveOppScore
+                            );
+                            const maxWickets =
+                              batRoster.length >= 2 ? batRoster.length - 1 : 10;
+                            const isAllOut = activeScorePair.wickets >= maxWickets;
                             const needsNewBatsman =
+                              !isAllOut &&
                               (strikerMissing || nonStrikerMissing) &&
                               availableNextBatsmen.length > 0;
                             const needsNewBowler =
+                              !isAllOut &&
                               overJustEnded &&
                               !liveBowlerId &&
                               bowlRoster.length > 0;
                             const scoringLocked =
-                              needsNewBatsman || needsNewBowler;
+                              isAllOut || needsNewBatsman || needsNewBowler;
 
                             const syncCreaseSelection = (
                               sId: string,
@@ -2985,6 +2995,92 @@ export default function AdminDashboardClient({
                                     })}
                                   </select>
                                 </div>
+
+                                {isAllOut && (
+                                  <div className="rounded-xl bg-[#135604]/15 border-2 border-[#7AC143] p-3 flex flex-col gap-2">
+                                    <span className="text-xs font-extrabold text-[#135604] dark:text-[#ACF771]">
+                                      🏁{" "}
+                                      {t(
+                                        `Innings Complete — All Out (${activeScorePair.wickets} wickets)! Last batsman remains Not Out.`,
+                                        `ইনিংস শেষ — অল আউট (${activeScorePair.wickets} উইকেট)! শেষ ব্যাটসম্যান অপরাজিত।`
+                                      )}
+                                    </span>
+                                    <div className="flex flex-wrap gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const nextTeam =
+                                            liveBattingTeam === "pragati"
+                                              ? "opponent"
+                                              : "pragati";
+                                          const nextBat =
+                                            nextTeam === "pragati"
+                                              ? completingSquad
+                                              : completingOppSquad;
+                                          const nextBowl =
+                                            nextTeam === "pragati"
+                                              ? completingOppSquad
+                                              : completingSquad;
+                                          const sId = nextBat[0]?.playerId || "";
+                                          const nsId = nextBat[1]?.playerId || "";
+                                          const bId = nextBowl[0]?.playerId || "";
+                                          setLiveBattingTeam(nextTeam);
+                                          setLiveStrikerId(sId);
+                                          setLiveNonStrikerId(nsId);
+                                          setLiveBowlerId(bId);
+                                          setLiveRecentBalls([]);
+                                          setOverJustEnded(false);
+                                          setLastOverBowlerId("");
+                                          if (m._id && m.status === "live") {
+                                            void persistLiveSnapshot(m._id, {
+                                              teamScore: liveTeamScore,
+                                              teamOvers: liveTeamOvers,
+                                              teamExtras: liveTeamExtras,
+                                              oppScore: liveOppScore,
+                                              oppOvers: liveOppOvers,
+                                              oppExtras: liveOppExtras,
+                                              battingTeam: nextTeam,
+                                              strikerId: sId,
+                                              nonStrikerId: nsId,
+                                              bowlerId: bId,
+                                              recentBalls: [],
+                                              squad: completingSquad,
+                                              oppSquad: completingOppSquad,
+                                            });
+                                          }
+                                        }}
+                                        className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#135604] text-[#ACF771] hover:bg-[#2E6F1E] cursor-pointer"
+                                      >
+                                        🔄{" "}
+                                        {t(
+                                          `Start 2nd Innings (${
+                                            liveBattingTeam === "pragati"
+                                              ? m.opponent
+                                              : "Pragati"
+                                          } Batting)`,
+                                          `২য় ইনিংস শুরু (${
+                                            liveBattingTeam === "pragati"
+                                              ? m.opponent
+                                              : "প্রগতি"
+                                          } ব্যাটিং)`
+                                        )}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleSaveMatchScore(m._id!, "completed")
+                                        }
+                                        className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#FACC15] text-[#183800] hover:bg-[#FDE047] cursor-pointer"
+                                      >
+                                        🏆{" "}
+                                        {t(
+                                          "Finish Match & Save Result",
+                                          "ম্যাচ শেষ ও ফলাফল সংরক্ষণ"
+                                        )}
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
 
                                 {needsNewBatsman && (
                                   <div className="rounded-xl bg-red-500/10 border border-red-500/40 p-2.5 flex flex-col gap-2">
