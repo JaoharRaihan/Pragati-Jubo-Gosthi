@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { Match } from "@/lib/types";
-import { groupBallsIntoOvers, isFreeHitNext } from "@/lib/overUtils";
+import {
+  computeChaseSummary,
+  groupBallsIntoOvers,
+  isFreeHitNext,
+} from "@/lib/overUtils";
 import TeamLogo from "./TeamLogo";
 
 export default function BroadcastOverlayClient({
@@ -42,6 +46,7 @@ export default function BroadcastOverlayClient({
   const overs = groupBallsIntoOvers(match.recentBalls || []);
   const latestOver = overs[overs.length - 1];
   const freeHit = isFreeHitNext(match.recentBalls);
+  const chase = match.sport === "Cricket" ? computeChaseSummary(match) : null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 p-3 sm:p-5 pointer-events-none bg-transparent">
@@ -71,7 +76,11 @@ export default function BroadcastOverlayClient({
               </div>
               <span className="text-[11px] text-white/70">
                 vs {isOppBatting ? "Pragati Jubo Gosthi" : match.opponent}
-                {match.liveNote ? ` • ${match.liveNote}` : ""}
+                {chase?.isSecondInnings && chase.headline
+                  ? ` • ${chase.headline}`
+                  : match.liveNote
+                  ? ` • ${match.liveNote}`
+                  : ""}
               </span>
             </div>
 

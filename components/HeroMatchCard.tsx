@@ -7,6 +7,7 @@ import type { Match } from "@/lib/types";
 import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
+import { computeChaseSummary } from "@/lib/overUtils";
 
 function pickHeroMatch(matches: Match[]): Match | undefined {
   const live = matches.find((m) => m.status === "live");
@@ -146,6 +147,19 @@ export default function HeroMatchCard({
               )}
             </div>
           </div>
+
+          {(() => {
+            const chase =
+              nextMatch.sport === "Cricket"
+                ? computeChaseSummary(nextMatch)
+                : null;
+            if (!chase?.isSecondInnings || !chase.headline) return null;
+            return (
+              <div className="rounded-xl bg-[#FACC15]/15 border border-[#FACC15]/45 px-3 py-2 text-xs font-bold text-[#FDE047]">
+                🎯 {t(chase.headline, chase.headlineBn)}
+              </div>
+            );
+          })()}
 
           {(nextMatch.strikerName || nextMatch.bowlerName || nextMatch.liveNote) && (
             <div className="pt-2 border-t border-white/10 flex flex-col gap-1 text-xs">

@@ -70,6 +70,7 @@ export async function PATCH(
       "tossInfo",
       "liveNote",
       "liveStreamUrl",
+      "totalOvers",
       "battingTeam",
       "strikerName",
       "nonStrikerName",

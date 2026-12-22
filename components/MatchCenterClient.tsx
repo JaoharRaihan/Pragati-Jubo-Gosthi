@@ -16,7 +16,11 @@ import {
 } from "lucide-react";
 import type { Match, MatchPlayerStat } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
-import { groupBallsIntoOvers, isFreeHitNext } from "@/lib/overUtils";
+import {
+  computeChaseSummary,
+  groupBallsIntoOvers,
+  isFreeHitNext,
+} from "@/lib/overUtils";
 import { computeTeamAnalysis } from "@/lib/matchAnalysis";
 import { parseLiveStreamUrl } from "@/lib/streamUtils";
 import CountdownTimer from "./CountdownTimer";
@@ -608,6 +612,23 @@ export default function MatchCenterClient({
         </div>
 
         {/* Two-Team VS Broadcast Scoreboard */}
+        {(() => {
+          const chase = isCricket ? computeChaseSummary(match) : null;
+          return (
+            chase?.isSecondInnings &&
+            chase.headline && (
+              <div className="relative z-10 rounded-xl bg-[#FACC15]/15 border border-[#FACC15]/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#FDE047]">
+                <span>🎯 {t(chase.headline, chase.headlineBn)}</span>
+                {match.totalOvers ? (
+                  <span className="text-[11px] font-semibold text-white/80">
+                    ({match.totalOvers} {t("Ov Match", "ওভারের ম্যাচ")})
+                  </span>
+                ) : null}
+              </div>
+            )
+          );
+        })()}
+
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
           <div className="rounded-2xl bg-black/40 border border-white/15 p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">

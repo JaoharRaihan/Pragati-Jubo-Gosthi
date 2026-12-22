@@ -18,7 +18,11 @@ import {
   Users,
 } from "lucide-react";
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
-import { groupBallsIntoOvers, isFreeHitNext } from "@/lib/overUtils";
+import {
+  computeChaseSummary,
+  groupBallsIntoOvers,
+  isFreeHitNext,
+} from "@/lib/overUtils";
 import {
   computePlayerAnalysis,
   computeTeamAnalysis,
@@ -256,6 +260,7 @@ export default function AdminDashboardClient({
   const [liveTossInfo, setLiveTossInfo] = useState("");
   const [liveNote, setLiveNote] = useState("");
   const [liveStreamUrl, setLiveStreamUrl] = useState("");
+  const [liveTotalOvers, setLiveTotalOvers] = useState("");
   const [liveBattingTeam, setLiveBattingTeam] = useState<"pragati" | "opponent">("pragati");
   const [liveStrikerId, setLiveStrikerId] = useState("");
   const [liveNonStrikerId, setLiveNonStrikerId] = useState("");
@@ -771,6 +776,7 @@ export default function AdminDashboardClient({
     setLiveTossInfo(m.tossInfo || "");
     setLiveNote(m.liveNote || "");
     setLiveStreamUrl(m.liveStreamUrl || "");
+    setLiveTotalOvers(m.totalOvers ? String(m.totalOvers) : "");
     setLiveBattingTeam(m.battingTeam || "pragati");
     setLiveRecentBalls(m.recentBalls || []);
     setLiveSyncState("idle");
@@ -853,6 +859,8 @@ export default function AdminDashboardClient({
           tossInfo: liveTossInfo,
           liveNote,
           liveStreamUrl,
+          totalOvers:
+            Number(liveTotalOvers) > 0 ? Number(liveTotalOvers) : undefined,
           battingTeam: payload.battingTeam,
           strikerName,
           nonStrikerName,
@@ -1147,6 +1155,8 @@ export default function AdminDashboardClient({
         tossInfo: liveTossInfo,
         liveNote,
         liveStreamUrl,
+        totalOvers:
+          Number(liveTotalOvers) > 0 ? Number(liveTotalOvers) : undefined,
         battingTeam: liveBattingTeam,
         strikerName,
         nonStrikerName,
@@ -2671,6 +2681,18 @@ export default function AdminDashboardClient({
                               onChange={(e) => setLiveStreamUrl(e.target.value)}
                               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
                             />
+                            <label className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--text-muted)] shrink-0">
+                              {t("Overs:", "ওভার:")}
+                              <input
+                                type="number"
+                                min={1}
+                                max={50}
+                                placeholder="14"
+                                value={liveTotalOvers}
+                                onChange={(e) => setLiveTotalOvers(e.target.value)}
+                                className="w-14 px-2 py-1.5 rounded-lg bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-primary)]"
+                              />
+                            </label>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 type="button"
@@ -2839,17 +2861,45 @@ export default function AdminDashboardClient({
                             const maxWickets =
                               batRoster.length >= 2 ? batRoster.length - 1 : 10;
                             const isAllOut = activeScorePair.wickets >= maxWickets;
+                            const chase = computeChaseSummary({
+                              ...m,
+                              teamScore: liveTeamScore,
+                              teamOvers: liveTeamOvers,
+                              opponentScore: liveOppScore,
+                              opponentOvers: liveOppOvers,
+                              battingTeam: liveBattingTeam,
+                              totalOvers:
+                                Number(liveTotalOvers) > 0
+                                  ? Number(liveTotalOvers)
+                                  : undefined,
+                              playingSquad: completingSquad,
+                              opponentSquad: completingOppSquad,
+                            });
+                            const matchDecided = Boolean(
+                              chase?.chaseWon ||
+                                chase?.defendingWon ||
+                                chase?.isTied
+                            );
+                            const firstInningsOversDone = Boolean(
+                              chase &&
+                                !chase.isSecondInnings &&
+                                chase.oversComplete
+                            );
+                            const inningsOrMatchDone =
+                              isAllOut || matchDecided || firstInningsOversDone;
                             const needsNewBatsman =
-                              !isAllOut &&
+                              !inningsOrMatchDone &&
                               (strikerMissing || nonStrikerMissing) &&
                               availableNextBatsmen.length > 0;
                             const needsNewBowler =
-                              !isAllOut &&
+                              !inningsOrMatchDone &&
                               overJustEnded &&
                               !liveBowlerId &&
                               bowlRoster.length > 0;
                             const scoringLocked =
-                              isAllOut || needsNewBatsman || needsNewBowler;
+                              inningsOrMatchDone ||
+                              needsNewBatsman ||
+                              needsNewBowler;
 
                             const syncCreaseSelection = (
                               sId: string,
@@ -2996,14 +3046,32 @@ export default function AdminDashboardClient({
                                   </select>
                                 </div>
 
-                                {isAllOut && (
+                                {chase?.isSecondInnings && chase.headline && (
+                                  <div className="rounded-xl bg-[#0B3502] border border-[#FACC15]/60 px-3 py-2 text-xs font-bold text-[#FDE047] flex flex-wrap items-center justify-between gap-2">
+                                    <span>🎯 {t(chase.headline, chase.headlineBn)}</span>
+                                    {liveTotalOvers && (
+                                      <span className="text-[10px] text-white/75">
+                                        ({liveTotalOvers} Ov)
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+
+                                {inningsOrMatchDone && (
                                   <div className="rounded-xl bg-[#135604]/15 border-2 border-[#7AC143] p-3 flex flex-col gap-2">
                                     <span className="text-xs font-extrabold text-[#135604] dark:text-[#ACF771]">
                                       🏁{" "}
-                                      {t(
-                                        `Innings Complete — All Out (${activeScorePair.wickets} wickets)! Last batsman remains Not Out.`,
-                                        `ইনিংস শেষ — অল আউট (${activeScorePair.wickets} উইকেট)! শেষ ব্যাটসম্যান অপরাজিত।`
-                                      )}
+                                      {matchDecided && chase
+                                        ? t(chase.headline, chase.headlineBn)
+                                        : firstInningsOversDone
+                                        ? t(
+                                            `1st Innings Complete (${liveTotalOvers} Overs)! Ready for 2nd Innings.`,
+                                            `১ম ইনিংস শেষ (${liveTotalOvers} ওভার)! ২য় ইনিংস শুরু করুন।`
+                                          )
+                                        : t(
+                                            `Innings Complete — All Out (${activeScorePair.wickets} wickets)! Last batsman remains Not Out.`,
+                                            `ইনিংস শেষ — অল আউট (${activeScorePair.wickets} উইকেট)! শেষ ব্যাটসম্যান অপরাজিত।`
+                                          )}
                                     </span>
                                     <div className="flex flex-wrap gap-2">
                                       <button

@@ -103,6 +103,8 @@ export async function POST(req: NextRequest) {
       tossInfo: body.tossInfo ? String(body.tossInfo).trim() : "",
       liveNote: body.liveNote ? String(body.liveNote).trim() : "",
       liveStreamUrl: body.liveStreamUrl ? String(body.liveStreamUrl).trim() : "",
+      totalOvers:
+        Number(body.totalOvers) > 0 ? Number(body.totalOvers) : undefined,
       scoreSummary: body.scoreSummary ? String(body.scoreSummary).trim() : "",
       resultBadge: body.resultBadge ? String(body.resultBadge).trim() : "",
       notes: body.notes ? String(body.notes).trim() : "",

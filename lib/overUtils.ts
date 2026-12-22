@@ -1,3 +1,153 @@
+import type { Match } from "./types";
+
+export interface ChaseSummary {
+  isSecondInnings: boolean;
+  target: number;
+  firstInningsRuns: number;
+  chasingRuns: number;
+  chasingWickets: number;
+  runsNeeded: number;
+  ballsBowled: number;
+  ballsRemaining: number | null;
+  rrr: number | null;
+  oversComplete: boolean;
+  chaseWon: boolean;
+  isTied: boolean;
+  defendingWon: boolean;
+  headline: string;
+  headlineBn: string;
+  autoResultBadge: string;
+}
+
+export function oversToBalls(oversStr?: string): number {
+  if (!oversStr) return 0;
+  const clean = oversStr.replace(/[^\d.]/g, "");
+  const [wStr, bStr] = clean.split(".");
+  const whole = Number.parseInt(wStr || "0", 10) || 0;
+  const balls = Number.parseInt(bStr || "0", 10) || 0;
+  return whole * 6 + Math.min(5, Math.max(0, balls));
+}
+
+export function computeChaseSummary(match: Partial<Match>): ChaseSummary | null {
+  const [tR, tW] = (match.teamScore || "").split("/");
+  const [oR, oW] = (match.opponentScore || "").split("/");
+  const teamRuns = Number.parseInt(tR || "0", 10) || 0;
+  const teamWkts = Number.parseInt(tW || "0", 10) || 0;
+  const oppRuns = Number.parseInt(oR || "0", 10) || 0;
+  const oppWkts = Number.parseInt(oW || "0", 10) || 0;
+
+  const teamBalls = oversToBalls(match.teamOvers);
+  const oppBalls = oversToBalls(match.opponentOvers);
+  const totalOvers = Number(match.totalOvers) || 0;
+  const maxBalls = totalOvers > 0 ? totalOvers * 6 : 0;
+
+  const isOppBatting = match.battingTeam === "opponent";
+  const firstInningsDone = isOppBatting
+    ? teamRuns > 0 || teamBalls > 0 || teamWkts > 0
+    : oppRuns > 0 || oppBalls > 0 || oppWkts > 0;
+
+  if (!firstInningsDone) {
+    const curBalls = isOppBatting ? oppBalls : teamBalls;
+    const oversComplete = maxBalls > 0 && curBalls >= maxBalls;
+    return {
+      isSecondInnings: false,
+      target: 0,
+      firstInningsRuns: 0,
+      chasingRuns: isOppBatting ? oppRuns : teamRuns,
+      chasingWickets: isOppBatting ? oppWkts : teamWkts,
+      runsNeeded: 0,
+      ballsBowled: curBalls,
+      ballsRemaining: maxBalls > 0 ? Math.max(0, maxBalls - curBalls) : null,
+      rrr: null,
+      oversComplete,
+      chaseWon: false,
+      isTied: false,
+      defendingWon: false,
+      headline: "",
+      headlineBn: "",
+      autoResultBadge: "",
+    };
+  }
+
+  const firstInningsRuns = isOppBatting ? teamRuns : oppRuns;
+  const target = firstInningsRuns + 1;
+  const chasingRuns = isOppBatting ? oppRuns : teamRuns;
+  const chasingWickets = isOppBatting ? oppWkts : teamWkts;
+  const chasingBalls = isOppBatting ? oppBalls : teamBalls;
+  const chasingTeamName = isOppBatting
+    ? match.opponent || "Opponent"
+    : "Pragati Jubo Gosthi";
+  const defendingTeamName = isOppBatting
+    ? "Pragati Jubo Gosthi"
+    : match.opponent || "Opponent";
+
+  const chasingSquadLen = isOppBatting
+    ? match.opponentSquad?.length || 0
+    : match.playingSquad?.length || 0;
+  const maxWickets = chasingSquadLen >= 2 ? chasingSquadLen - 1 : 10;
+
+  const runsNeeded = Math.max(0, target - chasingRuns);
+  const ballsRemaining =
+    maxBalls > 0 ? Math.max(0, maxBalls - chasingBalls) : null;
+  const oversComplete = maxBalls > 0 && chasingBalls >= maxBalls;
+  const rrr =
+    ballsRemaining !== null && ballsRemaining > 0
+      ? runsNeeded / (ballsRemaining / 6)
+      : null;
+
+  const chaseWon = chasingRuns >= target;
+  const inningsEnded = oversComplete || chasingWickets >= maxWickets;
+  const isTied = !chaseWon && inningsEnded && chasingRuns === firstInningsRuns;
+  const defendingWon =
+    !chaseWon && inningsEnded && chasingRuns < firstInningsRuns;
+
+  let headline = "";
+  let headlineBn = "";
+  let autoResultBadge = "";
+
+  if (chaseWon) {
+    const wktsLeft = Math.max(1, maxWickets - chasingWickets);
+    headline = `${chasingTeamName} won by ${wktsLeft} wicket${wktsLeft > 1 ? "s" : ""}!`;
+    headlineBn = `${chasingTeamName} ${wktsLeft} উইকেটে জয়ী!`;
+    autoResultBadge = `Won by ${wktsLeft} Wicket${wktsLeft > 1 ? "s" : ""}`;
+  } else if (isTied) {
+    headline = "Match Tied!";
+    headlineBn = "ম্যাচ টাই হয়েছে!";
+    autoResultBadge = "Match Tied";
+  } else if (defendingWon) {
+    const margin = firstInningsRuns - chasingRuns;
+    headline = `${defendingTeamName} won by ${margin} run${margin > 1 ? "s" : ""}!`;
+    headlineBn = `${defendingTeamName} ${margin} রানে জয়ী!`;
+    autoResultBadge = `Won by ${margin} Run${margin > 1 ? "s" : ""}`;
+  } else if (ballsRemaining !== null) {
+    const rrrStr = rrr !== null ? ` • RRR: ${rrr.toFixed(2)}` : "";
+    headline = `Target ${target} • ${chasingTeamName} need ${runsNeeded} runs in ${ballsRemaining} balls${rrrStr}`;
+    headlineBn = `টার্গেট ${target} • ${chasingTeamName}-এর জয়ের জন্য ${ballsRemaining} বলে ${runsNeeded} রান প্রয়োজন${rrrStr}`;
+  } else {
+    headline = `Target ${target} • ${chasingTeamName} need ${runsNeeded} more runs`;
+    headlineBn = `টার্গেট ${target} • ${chasingTeamName}-এর আরও ${runsNeeded} রান প্রয়োজন`;
+  }
+
+  return {
+    isSecondInnings: true,
+    target,
+    firstInningsRuns,
+    chasingRuns,
+    chasingWickets,
+    runsNeeded,
+    ballsBowled: chasingBalls,
+    ballsRemaining,
+    rrr,
+    oversComplete,
+    chaseWon,
+    isTied,
+    defendingWon,
+    headline,
+    headlineBn,
+    autoResultBadge,
+  };
+}
+
 export interface OverSummary {
   overNumber: number;
   balls: string[];
