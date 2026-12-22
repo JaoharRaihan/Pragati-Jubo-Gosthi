@@ -74,7 +74,12 @@ export default function MatchCenterClient({
 }) {
   const { t } = useLanguage();
   const [match, setMatch] = useState<Match>(initialMatch);
-  const [tab, setTab] = useState<"pragati" | "opponent" | "squad">("pragati");
+  const [tab, setTab] = useState<"pragati" | "opponent" | "squad">(
+    initialMatch.status === "live" && initialMatch.battingTeam === "opponent"
+      ? "opponent"
+      : "pragati"
+  );
+  const [showAllOvers, setShowAllOvers] = useState(false);
   const [copied, setCopied] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -150,37 +155,6 @@ export default function MatchCenterClient({
 
     return (
       <div className="flex flex-col gap-6">
-        {/* Innings Total Banner */}
-        <div className="rounded-2xl bg-gradient-to-r from-[#0B3502] to-[#17211B] text-white border border-[#7AC143]/40 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <TeamLogo
-              name={teamName}
-              logoUrl={isHomeTeam ? undefined : match.opponentLogoUrl}
-              isHome={isHomeTeam}
-              size="sm"
-            />
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-[#FDE047] font-bold">
-                {t("Innings Total", "দলীয় মোট রান")}
-              </p>
-              <p className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-lg sm:text-xl">
-                {teamName}
-              </p>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-xl sm:text-2xl text-[#ACF771] tabular-nums">
-              {teamScoreText || `${totalRuns}`}
-              {teamOversText ? ` (${teamOversText})` : ""}
-            </p>
-            {isCricket && extras > 0 && (
-              <p className="text-[11px] text-[#D6E2CB]">
-                {t(`Extras: ${extras}`, `অতিরিক্ত: ${extras}`)}
-              </p>
-            )}
-          </div>
-        </div>
-
         {playersList.length === 0 ? (
           <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 text-center text-sm text-[var(--text-muted)]">
             {t(
@@ -190,23 +164,44 @@ export default function MatchCenterClient({
           </div>
         ) : (
           <div className="rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
-            <div className="px-4 py-3 bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
-              <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-[var(--text-primary)]">
-                {isCricket
-                  ? t(
-                      `${teamName} — Batting & Fielding`,
-                      `${teamName} — ব্যাটিং ও ফিল্ডিং`
-                    )
-                  : t(
-                      `${teamName} — Player Contributions`,
-                      `${teamName} — খেলোয়াড়দের অবদান`
-                    )}
-              </h3>
-              {isHomeTeam && (
-                <span className="text-xs text-[var(--text-muted)]">
-                  {t("Click player for profile", "প্রোফাইল দেখতে ক্লিক করুন")}
+            <div className="px-4 py-3 bg-gradient-to-r from-[#0B3502] to-[#142619] text-white flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <TeamLogo
+                  name={teamName}
+                  logoUrl={isHomeTeam ? undefined : match.opponentLogoUrl}
+                  isHome={isHomeTeam}
+                  size="sm"
+                />
+                <div>
+                  <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-white leading-none">
+                    {isCricket
+                      ? t(
+                          `${teamName} — Batting`,
+                          `${teamName} — ব্যাটিং`
+                        )
+                      : t(
+                          `${teamName} — Player Contributions`,
+                          `${teamName} — খেলোয়াড়দের অবদান`
+                        )}
+                  </h3>
+                  {isHomeTeam && (
+                    <span className="text-[11px] text-white/65">
+                      {t("Click player for profile", "প্রোফাইল দেখতে ক্লিক করুন")}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-base sm:text-lg text-[#FDE047] tabular-nums">
+                  {teamScoreText || `${totalRuns}`}
+                  {teamOversText ? ` (${teamOversText})` : ""}
                 </span>
-              )}
+                {isCricket && extras > 0 && (
+                  <p className="text-[11px] text-white/75">
+                    {t(`Extras: ${extras}`, `অতিরিক্ত: ${extras}`)}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -739,62 +734,91 @@ export default function MatchCenterClient({
                 );
 
                 return (
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-white">
-                      {match.strikerName ? (
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#FDE047]">
-                          <span>🏏 {match.strikerName}*</span>
-                          {stObj && (
-                            <span className="font-[family-name:var(--font-source-code-pro)] text-xs text-white/90">
-                              {stObj.runs ?? 0}({stObj.ballsFaced ?? 0})
-                            </span>
-                          )}
-                        </span>
-                      ) : (
-                        <span className="font-semibold text-[#FDE047]">
-                          ⏳{" "}
-                          {t(
-                            "New batsman coming in...",
-                            "নতুন ব্যাটসম্যান নামছেন..."
-                          )}
-                        </span>
-                      )}
-
-                      {match.nonStrikerName && (
-                        <span className="inline-flex items-center gap-1.5 text-[#D6E2CB] font-medium">
-                          <span>{match.nonStrikerName}</span>
-                          {nsObj && (
-                            <span className="font-[family-name:var(--font-source-code-pro)] text-xs text-white/75">
-                              {nsObj.runs ?? 0}({nsObj.ballsFaced ?? 0})
-                            </span>
-                          )}
-                        </span>
-                      )}
-
-                      {match.bowlerName && (
-                        <span className="inline-flex items-center gap-1.5 text-white/95 font-medium">
-                          <span>⚾ {match.bowlerName}</span>
-                          {bwObj && (
-                            <span className="font-[family-name:var(--font-source-code-pro)] text-xs text-[#ACF771]">
-                              {bwObj.oversBowled || "0.0"}-
-                              {bwObj.runsConceded ?? 0}-{bwObj.wickets ?? 0}
-                            </span>
-                          )}
-                        </span>
-                      )}
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-white/65">
+                        {t("At the Crease", "ক্রিজে")}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {isFreeHitNext(match.recentBalls) && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-[#183800] font-extrabold text-[11px] uppercase tracking-wide animate-pulse">
+                            🔥 {t("FREE HIT", "ফ্রি হিট")}
+                          </span>
+                        )}
+                        {crr && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#ACF771] font-[family-name:var(--font-source-code-pro)] font-bold text-xs">
+                            CRR: {crr}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {isFreeHitNext(match.recentBalls) && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-[#183800] font-extrabold text-[11px] uppercase tracking-wide animate-pulse">
-                          🔥 {t("FREE HIT", "ফ্রি হিট")}
-                        </span>
-                      )}
-                      {crr && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#ACF771] font-[family-name:var(--font-source-code-pro)] font-bold text-xs">
-                          CRR: {crr}
-                        </span>
-                      )}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="rounded-xl bg-white/10 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#FDE047]">
+                            🏏 {t("Striker", "স্ট্রাইকার")}
+                          </p>
+                          <p className="font-bold text-sm text-white truncate">
+                            {match.strikerName
+                              ? `${match.strikerName}*`
+                              : t("Coming in...", "আসছেন...")}
+                          </p>
+                        </div>
+                        {stObj && (
+                          <div className="text-right shrink-0">
+                            <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-sm text-[#FDE047]">
+                              {stObj.runs ?? 0}({stObj.ballsFaced ?? 0})
+                            </p>
+                            <p className="text-[10px] text-white/65">
+                              SR {calcStrikeRate(stObj.runs, stObj.ballsFaced)}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl bg-white/10 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+                            🏏 {t("Non-Striker", "নন-স্ট্রাইকার")}
+                          </p>
+                          <p className="font-bold text-sm text-white/90 truncate">
+                            {match.nonStrikerName || "—"}
+                          </p>
+                        </div>
+                        {nsObj && (
+                          <div className="text-right shrink-0">
+                            <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-sm text-white">
+                              {nsObj.runs ?? 0}({nsObj.ballsFaced ?? 0})
+                            </p>
+                            <p className="text-[10px] text-white/65">
+                              SR {calcStrikeRate(nsObj.runs, nsObj.ballsFaced)}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl bg-white/10 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#ACF771]">
+                            ⚾ {t("Bowler", "বোলার")}
+                          </p>
+                          <p className="font-bold text-sm text-white truncate">
+                            {match.bowlerName || "—"}
+                          </p>
+                        </div>
+                        {bwObj && (
+                          <div className="text-right shrink-0">
+                            <p className="font-[family-name:var(--font-source-code-pro)] font-bold text-sm text-[#ACF771]">
+                              {bwObj.oversBowled || "0.0"}-
+                              {bwObj.runsConceded ?? 0}-{bwObj.wickets ?? 0}
+                            </p>
+                            <p className="text-[10px] text-white/65">
+                              ECO {calcEconomy(bwObj.runsConceded, bwObj.oversBowled)}
+                            </p>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -858,29 +882,48 @@ export default function MatchCenterClient({
                       )}
 
                       {previousOvers.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span className="text-[11px] uppercase tracking-wider text-white/65 font-bold shrink-0">
-                            {t("Over by Over:", "ওভার অনুযায়ী:")}
-                          </span>
-                          {previousOvers.map((ov) => (
-                            <div
-                              key={`ov-${ov.overNumber}`}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs"
-                            >
-                              <span className="font-bold text-[#ACF771]">
-                                Ov {ov.overNumber}:
-                              </span>
-                              <span className="font-[family-name:var(--font-source-code-pro)] text-white/90">
-                                {ov.balls
-                                  .map((b) => (b === "0" ? "•" : b))
-                                  .join(" ")}
-                              </span>
-                              <span className="text-[#FDE047] font-semibold">
-                                ({ov.runs}
-                                {ov.wickets > 0 ? `/${ov.wickets}` : ""})
-                              </span>
-                            </div>
-                          ))}
+                        <div className="flex flex-col gap-2 pt-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] uppercase tracking-wider text-white/65 font-bold shrink-0">
+                              {t("Recent Overs:", "সাম্প্রতিক ওভার:")}
+                            </span>
+                            {(showAllOvers
+                              ? previousOvers
+                              : previousOvers.slice(0, 3)
+                            ).map((ov) => (
+                              <div
+                                key={`ov-${ov.overNumber}`}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs"
+                              >
+                                <span className="font-bold text-[#ACF771]">
+                                  Ov {ov.overNumber}:
+                                </span>
+                                <span className="font-[family-name:var(--font-source-code-pro)] text-white/90">
+                                  {ov.balls
+                                    .map((b) => (b === "0" ? "•" : b))
+                                    .join(" ")}
+                                </span>
+                                <span className="text-[#FDE047] font-semibold">
+                                  ({ov.runs}
+                                  {ov.wickets > 0 ? `/${ov.wickets}` : ""})
+                                </span>
+                              </div>
+                            ))}
+                            {previousOvers.length > 3 && (
+                              <button
+                                type="button"
+                                onClick={() => setShowAllOvers((v) => !v)}
+                                className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold text-[#FDE047] cursor-pointer transition-colors"
+                              >
+                                {showAllOvers
+                                  ? t("Show Less ▲", "কম দেখুন ▲")
+                                  : t(
+                                      `All Overs (${previousOvers.length}) ▾`,
+                                      `সব ওভার (${previousOvers.length}) ▾`
+                                    )}
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
