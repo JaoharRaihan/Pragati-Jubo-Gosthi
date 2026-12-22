@@ -105,9 +105,9 @@ export default async function PlayerProfilePage({
   const joinedYear =
     player.joinedYear || new Date(player.createdAt).getFullYear();
   const yearsActive = Math.max(1, new Date().getFullYear() - joinedYear + 1);
-  const watermarkWord = (
-    player.name.trim().split(/\s+/)[0] || player.name
-  ).toUpperCase();
+  const firstWord = player.name.trim().split(/\s+/)[0] || player.name;
+  const watermarkWord =
+    firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
 
   // Split highlights on bullet/pipe or comma+space+letter (never split English "2,140" or Bangla "১০,০০০" numbers)
   const highlightItems = (player.highlights || "")
@@ -126,8 +126,8 @@ export default async function PlayerProfilePage({
           aria-hidden="true"
           className="pointer-events-none select-none absolute inset-x-0 top-6 sm:top-8 flex justify-center overflow-hidden"
         >
-          <span className="font-[family-name:var(--font-barlow-condensed)] font-black uppercase tracking-tight text-[20vw] sm:text-[13vw] leading-none text-white/[0.08] whitespace-nowrap">
-            #{player.jerseyNumber} {watermarkWord}
+          <span className="font-[family-name:var(--font-barlow-condensed)] font-black tracking-tight text-[20vw] sm:text-[13vw] leading-none text-white/[0.08] whitespace-nowrap">
+            #{player.jerseyNumber}{watermarkWord}
           </span>
         </div>
 
