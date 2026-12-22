@@ -617,8 +617,10 @@ export default function AdminDashboardClient({
     setMVenue(m.venue || "Bauria Golam Khalek Academy Field");
     setMDate(toLocalDateTimeInput(m.matchDate));
     setMDeadline(toLocalDateTimeInput(m.deadlineDate));
+    setMTotalOvers(m.totalOvers ? String(m.totalOvers) : "10");
     setMNotes(m.notes || "");
     setMPlayingSquad(m.playingSquad || []);
+    setMOppSquad(m.opponentSquad || []);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -1138,7 +1140,12 @@ export default function AdminDashboardClient({
 
   const handleSaveMatchScore = async (
     id: string,
-    targetStatus: "live" | "completed"
+    targetStatus: "live" | "completed",
+    overrides?: {
+      totalOvers?: number;
+      resultBadge?: string;
+      scoreSummary?: string;
+    }
   ) => {
     const batList =
       liveBattingTeam === "pragati" ? completingSquad : completingOppSquad;
@@ -1150,6 +1157,40 @@ export default function AdminDashboardClient({
       batList.find((p) => p.playerId === liveNonStrikerId)?.playerName || "";
     const bowlerName =
       bowlList.find((p) => p.playerId === liveBowlerId)?.playerName || "";
+
+    const finalTotalOvers =
+      overrides?.totalOvers !== undefined
+        ? overrides.totalOvers
+        : Number(liveTotalOvers) > 0
+        ? Number(liveTotalOvers)
+        : undefined;
+
+    const currentMatch = matches.find((item) => item._id === id);
+    const chase = computeChaseSummary({
+      ...(currentMatch || {}),
+      teamScore: liveTeamScore,
+      teamOvers: liveTeamOvers,
+      opponentScore: liveOppScore,
+      opponentOvers: liveOppOvers,
+      battingTeam: liveBattingTeam,
+      totalOvers: finalTotalOvers,
+      playingSquad: completingSquad,
+      opponentSquad: completingOppSquad,
+    });
+
+    const finalResultBadge =
+      overrides?.resultBadge ??
+      (resultBadge.trim() ||
+        (targetStatus === "completed" && chase?.autoResultBadge
+          ? chase.autoResultBadge
+          : ""));
+
+    const finalScoreSummary =
+      overrides?.scoreSummary ??
+      (scoreSummary.trim() ||
+        (targetStatus === "completed" && chase?.headline
+          ? `Pragati ${liveTeamScore || "0/0"} (${liveTeamOvers || "0.0 Ov"}) • ${currentMatch?.opponent || "Opponent"} ${liveOppScore || "0/0"} (${liveOppOvers || "0.0 Ov"}) — ${chase.headline}`
+          : ""));
 
     const res = await fetch(`/api/matches/${id}`, {
       method: "PATCH",
@@ -1165,15 +1206,14 @@ export default function AdminDashboardClient({
         tossInfo: liveTossInfo,
         liveNote,
         liveStreamUrl,
-        totalOvers:
-          Number(liveTotalOvers) > 0 ? Number(liveTotalOvers) : undefined,
+        totalOvers: finalTotalOvers,
         battingTeam: liveBattingTeam,
         strikerName,
         nonStrikerName,
         bowlerName,
         recentBalls: liveRecentBalls,
-        scoreSummary,
-        resultBadge,
+        scoreSummary: finalScoreSummary,
+        resultBadge: finalResultBadge,
         playingSquad: completingSquad,
         opponentSquad: completingOppSquad,
       }),
@@ -2698,6 +2738,88 @@ export default function AdminDashboardClient({
                     {/* One-Tap Ball-by-Ball Live Scorer */}
                     {m.sport === "Cricket" && scorerSubTab === "scorer" && (
                       <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[#7AC143]/40 p-3 flex flex-col gap-2.5">
+                          {/* Quick Overs Limit Presets + Custom Input */}
+                          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-bold text-[var(--text-primary)] mr-1">
+                                ⏱ {t("Match Overs:", "ম্যাচের ওভার:")}
+                              </span>
+                              {[5, 6, 8, 10, 12, 14, 20].map((ov) => (
+                                <button
+                                  key={`ov-pre-${ov}`}
+                                  type="button"
+                                  onClick={() => {
+                                    setLiveTotalOvers(String(ov));
+                                    if (m._id) {
+                                      void handleSaveMatchScore(m._id, m.status === "completed" ? "live" : "live", {
+                                        totalOvers: ov,
+                                      });
+                                    }
+                                  }}
+                                  className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                                    Number(liveTotalOvers) === ov
+                                      ? "bg-[#135604] text-[#ACF771]"
+                                      : "bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[#7AC143]"
+                                  }`}
+                                >
+                                  {ov} Ov
+                                </button>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                min={1}
+                                max={50}
+                                placeholder="Any"
+                                value={liveTotalOvers}
+                                onChange={(e) => setLiveTotalOvers(e.target.value)}
+                                className="w-16 px-2 py-1 rounded-lg bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-primary)]"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const num = Number(liveTotalOvers);
+                                  if (m._id && num > 0) {
+                                    void handleSaveMatchScore(m._id, "live", {
+                                      totalOvers: num,
+                                    });
+                                  }
+                                }}
+                                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#135604] text-white cursor-pointer"
+                              >
+                                {t("Set", "সেট")}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Both Teams Live Score Summary Bar in Admin */}
+                          <div className="rounded-xl bg-[#0B220E] text-white px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-[#ACF771]">
+                                Pragati:
+                              </span>
+                              <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-[#FDE047]">
+                                {liveTeamScore || "0/0"}
+                              </span>
+                              <span className="text-white/70">
+                                ({liveTeamOvers || "0.0 Ov"})
+                              </span>
+                            </div>
+                            <span className="text-white/40 font-bold">VS</span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-white">
+                                {m.opponent}:
+                              </span>
+                              <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-[#FDE047]">
+                                {liveOppScore || "0/0"}
+                              </span>
+                              <span className="text-white/70">
+                                ({liveOppOvers || "0.0 Ov"})
+                              </span>
+                            </div>
+                          </div>
+
                           <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
                             <input
                               type="url"
@@ -2709,23 +2831,6 @@ export default function AdminDashboardClient({
                               onChange={(e) => setLiveStreamUrl(e.target.value)}
                               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
                             />
-                            <label className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--text-muted)] shrink-0">
-                              {t("Overs:", "ওভার:")}
-                              <input
-                                type="number"
-                                min={1}
-                                max={50}
-                                placeholder="14"
-                                value={liveTotalOvers}
-                                onChange={(e) => setLiveTotalOvers(e.target.value)}
-                                onBlur={() => {
-                                  if (m._id && m.status === "live") {
-                                    void handleSaveMatchScore(m._id, "live");
-                                  }
-                                }}
-                                className="w-14 px-2 py-1.5 rounded-lg bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-primary)]"
-                              />
-                            </label>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 type="button"
