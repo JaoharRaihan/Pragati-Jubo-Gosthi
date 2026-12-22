@@ -249,11 +249,20 @@ export default function MatchCenterClient({
                               #{p.jerseyNumber}
                             </span>
                             <span>{p.playerName}</span>
+                            {p.isOut === true && isCricket && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-red-500/15 text-red-600 dark:text-red-400">
+                                OUT
+                              </span>
+                            )}
                             {p.isOut === false &&
                               isCricket &&
-                              (p.runs || 0) > 0 && (
-                                <span className="text-[#387200] dark:text-[#91DA59]">
-                                  *
+                              match.status === "live" &&
+                              (p.playerName === match.strikerName ||
+                                p.playerName === match.nonStrikerName) && (
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-[#7AC143]/20 text-[#387200] dark:text-[#ACF771]">
+                                  {p.playerName === match.strikerName
+                                    ? "Batting*"
+                                    : "Batting"}
                                 </span>
                               )}
                             {p.isMotm && (
@@ -575,9 +584,13 @@ export default function MatchCenterClient({
             <div className="rounded-xl bg-black/40 border border-[#7AC143]/40 px-4 py-3 flex flex-col gap-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-3 text-white">
-                  {match.strikerName && (
+                  {match.strikerName ? (
                     <span className="font-semibold text-[#ACF771]">
                       🏏 {match.strikerName}*
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-[#FDE047]">
+                      ⏳ {t("New batsman coming in...", "নতুন ব্যাটসম্যান নামছেন...")}
                     </span>
                   )}
                   {match.nonStrikerName && (
