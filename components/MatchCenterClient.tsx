@@ -79,7 +79,6 @@ export default function MatchCenterClient({
       ? "opponent"
       : "pragati"
   );
-  const [showAllOvers, setShowAllOvers] = useState(false);
   const [copied, setCopied] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -882,47 +881,53 @@ export default function MatchCenterClient({
                       )}
 
                       {previousOvers.length > 0 && (
-                        <div className="flex flex-col gap-2 pt-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[11px] uppercase tracking-wider text-white/65 font-bold shrink-0">
-                              {t("Recent Overs:", "সাম্প্রতিক ওভার:")}
-                            </span>
-                            {(showAllOvers
-                              ? previousOvers
-                              : previousOvers.slice(0, 3)
-                            ).map((ov) => (
+                        <div className="flex flex-col gap-1.5 pt-1.5 border-t border-white/10">
+                          <span className="text-[11px] uppercase tracking-wider text-white/65 font-bold">
+                            {t(
+                              `Over by Over (${previousOvers.length} Completed)`,
+                              `ওভার অনুযায়ী (${previousOvers.length} ওভার সম্পন্ন)`
+                            )}
+                          </span>
+                          <div className="flex items-stretch gap-2 overflow-x-auto pb-1.5">
+                            {previousOvers.map((ov) => (
                               <div
                                 key={`ov-${ov.overNumber}`}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs"
+                                className="shrink-0 rounded-xl bg-white/10 border border-white/15 px-3 py-2 flex flex-col gap-1.5 min-w-[140px]"
                               >
-                                <span className="font-bold text-[#ACF771]">
-                                  Ov {ov.overNumber}:
-                                </span>
-                                <span className="font-[family-name:var(--font-source-code-pro)] text-white/90">
-                                  {ov.balls
-                                    .map((b) => (b === "0" ? "•" : b))
-                                    .join(" ")}
-                                </span>
-                                <span className="text-[#FDE047] font-semibold">
-                                  ({ov.runs}
-                                  {ov.wickets > 0 ? `/${ov.wickets}` : ""})
-                                </span>
+                                <div className="flex items-center justify-between gap-2 text-[11px]">
+                                  <span className="font-bold text-[#ACF771]">
+                                    Ov {ov.overNumber}
+                                  </span>
+                                  <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-[#FDE047]">
+                                    {ov.runs}
+                                    {ov.wickets > 0 ? `/${ov.wickets}W` : "R"}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  {ov.balls.map((b, bi) => (
+                                    <span
+                                      key={`ov-${ov.overNumber}-b-${bi}`}
+                                      className={`min-w-5 h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                                        b === "W" ||
+                                        b === "RET" ||
+                                        b.startsWith("RO")
+                                          ? "bg-red-600 text-white"
+                                          : b === "4" || b === "6"
+                                          ? "bg-[#7AC143] text-[#183800]"
+                                          : b.startsWith("WD") ||
+                                            b.startsWith("NB")
+                                          ? "bg-amber-400 text-[#183800]"
+                                          : b.startsWith("B+")
+                                          ? "bg-sky-400 text-[#082032]"
+                                          : "bg-white/15 text-white"
+                                      }`}
+                                    >
+                                      {b === "0" ? "•" : b}
+                                    </span>
+                                  ))}
+                                </div>
                               </div>
                             ))}
-                            {previousOvers.length > 3 && (
-                              <button
-                                type="button"
-                                onClick={() => setShowAllOvers((v) => !v)}
-                                className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold text-[#FDE047] cursor-pointer transition-colors"
-                              >
-                                {showAllOvers
-                                  ? t("Show Less ▲", "কম দেখুন ▲")
-                                  : t(
-                                      `All Overs (${previousOvers.length}) ▾`,
-                                      `সব ওভার (${previousOvers.length}) ▾`
-                                    )}
-                              </button>
-                            )}
                           </div>
                         </div>
                       )}
