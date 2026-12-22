@@ -118,18 +118,8 @@ export default async function PlayerProfilePage({
   return (
     <div className="flex flex-col pb-16">
       {/* 1. Stadium Floodlit Deep Green + Gold Hero */}
-      <section className="relative overflow-hidden bg-[#051C00] text-white pt-6 pb-16 sm:pt-10 sm:pb-24">
-        {/* Messi & Ronaldo Floodlit Stadium Backdrop */}
-        <Image
-          src="/images/hero-messi-ronaldo.jpg"
-          alt=""
-          fill
-          priority
-          aria-hidden="true"
-          className="object-cover object-center opacity-50 pointer-events-none"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#062408]/80 via-[#0E4014]/70 to-[#091A0D]/85 pointer-events-none" />
+      <section className="pjg-vs-wave relative overflow-hidden bg-[#051C00] text-white pt-6 pb-16 sm:pt-10 sm:pb-24">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#062408] via-[#0E4014] to-[#091A0D] pointer-events-none" />
 
         {/* Floating Right-Side Action Rail (Desktop) */}
         <div className="hidden md:flex flex-col fixed right-4 top-1/2 -translate-y-1/2 z-30 rounded-xl overflow-hidden bg-[#0E1610]/95 border border-white/15 shadow-2xl backdrop-blur-md">
