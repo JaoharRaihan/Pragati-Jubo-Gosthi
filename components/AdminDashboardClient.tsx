@@ -2914,39 +2914,6 @@ export default function AdminDashboardClient({
                                 </>
                               ) : (
                                 <>
-                                  <div className="flex items-center gap-1">
-                                    {[1, 4, 6].map((inc) => (
-                                      <button
-                                        key={inc}
-                                        type="button"
-                                        onClick={() =>
-                                          setCompletingSquad((prev) =>
-                                            prev.map((s, i) =>
-                                              i === idx
-                                                ? {
-                                                    ...s,
-                                                    runs: (s.runs || 0) + inc,
-                                                    ballsFaced:
-                                                      (s.ballsFaced || 0) + 1,
-                                                    fours:
-                                                      inc === 4
-                                                        ? (s.fours || 0) + 1
-                                                        : s.fours || 0,
-                                                    sixes:
-                                                      inc === 6
-                                                        ? (s.sixes || 0) + 1
-                                                        : s.sixes || 0,
-                                                  }
-                                                : s
-                                            )
-                                          )
-                                        }
-                                        className="px-1.5 py-0.5 rounded bg-[#135604] text-[#ACF771] text-[10px] font-bold hover:bg-[#2E6F1E] cursor-pointer"
-                                      >
-                                        +{inc}
-                                      </button>
-                                    ))}
-                                  </div>
                                   <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
                                     R
                                     <input
