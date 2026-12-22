@@ -133,6 +133,7 @@ export interface Match {
   opponentExtras?: number;
   tossInfo?: string;
   liveNote?: string;
+  liveStreamUrl?: string;
   battingTeam?: "pragati" | "opponent";
   strikerName?: string;
   nonStrikerName?: string;

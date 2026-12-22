@@ -18,6 +18,7 @@ import type { Match, MatchPlayerStat } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
 import { groupBallsIntoOvers, isFreeHitNext } from "@/lib/overUtils";
 import { computeTeamAnalysis } from "@/lib/matchAnalysis";
+import { parseLiveStreamUrl } from "@/lib/streamUtils";
 import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
@@ -514,6 +515,56 @@ export default function MatchCenterClient({
           </button>
         </div>
       </div>
+
+      {/* Live Video Stream Player (YouTube / Facebook Live) */}
+      {(() => {
+        const parsedStream = parseLiveStreamUrl(match.liveStreamUrl);
+        if (!parsedStream) return null;
+        return (
+          <section className="rounded-2xl overflow-hidden bg-[#061A09] border border-[#7AC143]/50 shadow-xl">
+            <div className="px-4 py-2.5 bg-black/50 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold text-white">
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                {parsedStream.provider === "youtube"
+                  ? t("YouTube Live Broadcast", "ইউটিউব লাইভ সম্প্রচার")
+                  : parsedStream.provider === "facebook"
+                  ? t("Facebook Live Broadcast", "ফেসবুক লাইভ সম্প্রচার")
+                  : t("Live Match Broadcast", "সরাসরি ম্যাচ সম্প্রচার")}
+              </span>
+              <a
+                href={parsedStream.originalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#ACF771] font-semibold hover:underline"
+              >
+                {t("Open in App ↗", "অ্যাপে দেখুন ↗")}
+              </a>
+            </div>
+            {parsedStream.embedUrl ? (
+              <div className="relative w-full aspect-video bg-black">
+                <iframe
+                  src={parsedStream.embedUrl}
+                  title={`${match.title} Live Stream`}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full border-0"
+                />
+              </div>
+            ) : (
+              <div className="p-5 text-center">
+                <a
+                  href={parsedStream.originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 text-white text-xs font-bold"
+                >
+                  {t("Watch Live Stream ↗", "লাইভ ভিডিও দেখুন ↗")}
+                </a>
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {/* Cricbuzz-Style Broadcast Scoreboard Header */}
       <section className="pjg-vs-wave relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#06220A] via-[#0E3912] to-[#081A10] text-white border border-[#4ADE80]/50 shadow-2xl p-5 sm:p-8 flex flex-col gap-5">

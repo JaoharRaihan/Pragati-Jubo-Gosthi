@@ -255,6 +255,7 @@ export default function AdminDashboardClient({
   const [liveOppExtras, setLiveOppExtras] = useState("0");
   const [liveTossInfo, setLiveTossInfo] = useState("");
   const [liveNote, setLiveNote] = useState("");
+  const [liveStreamUrl, setLiveStreamUrl] = useState("");
   const [liveBattingTeam, setLiveBattingTeam] = useState<"pragati" | "opponent">("pragati");
   const [liveStrikerId, setLiveStrikerId] = useState("");
   const [liveNonStrikerId, setLiveNonStrikerId] = useState("");
@@ -769,6 +770,7 @@ export default function AdminDashboardClient({
     setLiveOppExtras(String(m.opponentExtras ?? 0));
     setLiveTossInfo(m.tossInfo || "");
     setLiveNote(m.liveNote || "");
+    setLiveStreamUrl(m.liveStreamUrl || "");
     setLiveBattingTeam(m.battingTeam || "pragati");
     setLiveRecentBalls(m.recentBalls || []);
     setLiveSyncState("idle");
@@ -850,6 +852,7 @@ export default function AdminDashboardClient({
           opponentExtras: Number(payload.oppExtras) || 0,
           tossInfo: liveTossInfo,
           liveNote,
+          liveStreamUrl,
           battingTeam: payload.battingTeam,
           strikerName,
           nonStrikerName,
@@ -1143,6 +1146,7 @@ export default function AdminDashboardClient({
         opponentExtras: Number(liveOppExtras) || 0,
         tossInfo: liveTossInfo,
         liveNote,
+        liveStreamUrl,
         battingTeam: liveBattingTeam,
         strikerName,
         nonStrikerName,
@@ -2622,6 +2626,16 @@ export default function AdminDashboardClient({
                               className="px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
                             />
                           </div>
+                          <input
+                            type="url"
+                            placeholder={t(
+                              "📺 YouTube or Facebook Live Stream URL (optional)",
+                              "📺 ইউটিউব বা ফেসবুক লাইভ ভিডিও লিংক (ঐচ্ছিক)"
+                            )}
+                            value={liveStreamUrl}
+                            onChange={(e) => setLiveStreamUrl(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                          />
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-2">
@@ -2646,6 +2660,45 @@ export default function AdminDashboardClient({
                     {/* One-Tap Ball-by-Ball Live Scorer */}
                     {m.sport === "Cricket" && scorerSubTab === "scorer" && (
                       <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[#7AC143]/40 p-3 flex flex-col gap-2.5">
+                          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
+                            <input
+                              type="url"
+                              placeholder={t(
+                                "📺 Paste YouTube / Facebook Live URL...",
+                                "📺 ইউটিউব বা ফেসবুক লাইভ লিংক দিন..."
+                              )}
+                              value={liveStreamUrl}
+                              onChange={(e) => setLiveStreamUrl(e.target.value)}
+                              className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-xs"
+                            />
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleSaveMatchScore(m._id!, "live")}
+                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                              >
+                                {t("Save Video", "ভিডিও সেভ")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!m._id) return;
+                                  const url = `${window.location.origin}/matches/${m._id}/overlay`;
+                                  await navigator.clipboard.writeText(url);
+                                  notify(
+                                    "ok",
+                                    t(
+                                      "TV Overlay URL copied! Add as Web Source in Prism Live / OBS.",
+                                      "টিভি ওভারলে লিংক কপি হয়েছে! Prism Live বা OBS-এ যোগ করুন।"
+                                    )
+                                  );
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#135604] text-[#ACF771] hover:bg-[#2E6F1E] cursor-pointer"
+                              >
+                                📋 {t("Copy TV Overlay", "টিভি ওভারলে কপি")}
+                              </button>
+                            </div>
+                          </div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <span className="text-[11px] font-bold text-[var(--text-primary)]">

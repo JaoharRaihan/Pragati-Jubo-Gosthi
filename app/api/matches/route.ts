@@ -102,6 +102,7 @@ export async function POST(req: NextRequest) {
       opponentExtras: Math.max(0, Number(body.opponentExtras) || 0),
       tossInfo: body.tossInfo ? String(body.tossInfo).trim() : "",
       liveNote: body.liveNote ? String(body.liveNote).trim() : "",
+      liveStreamUrl: body.liveStreamUrl ? String(body.liveStreamUrl).trim() : "",
       scoreSummary: body.scoreSummary ? String(body.scoreSummary).trim() : "",
       resultBadge: body.resultBadge ? String(body.resultBadge).trim() : "",
       notes: body.notes ? String(body.notes).trim() : "",

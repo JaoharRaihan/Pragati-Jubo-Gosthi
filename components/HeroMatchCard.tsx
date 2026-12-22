@@ -185,10 +185,14 @@ export default function HeroMatchCard({
         >
           {t(
             nextMatch.status === "live"
-              ? "Watch Live Scorecard →"
+              ? nextMatch.liveStreamUrl
+                ? "📺 Watch Live Video + Score →"
+                : "Watch Live Scorecard →"
               : "View Match Center →",
             nextMatch.status === "live"
-              ? "লাইভ স্কোরকার্ড দেখুন →"
+              ? nextMatch.liveStreamUrl
+                ? "📺 লাইভ ভিডিও ও স্কোর দেখুন →"
+                : "লাইভ স্কোরকার্ড দেখুন →"
               : "ম্যাচের বিস্তারিত দেখুন →"
           )}
         </Link>
