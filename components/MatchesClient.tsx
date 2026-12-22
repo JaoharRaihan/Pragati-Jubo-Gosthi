@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -61,16 +61,40 @@ export default function MatchesClient({
   showAllDefault?: boolean;
 }) {
   const { lang, t } = useLanguage();
+  const [liveMatches, setLiveMatches] = useState<Match[]>(matches);
   const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
   const [sportFilter, setSportFilter] = useState("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedSquadId, setExpandedSquadId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(showAllDefault);
 
+  const hasLive = liveMatches.some((m) => m.status === "live");
+  const hasUpcoming = liveMatches.some((m) => m.status === "upcoming");
+
+  useEffect(() => {
+    if (!hasLive && !hasUpcoming) return;
+    const intervalMs = hasLive ? 4000 : 15000;
+    const timer = setInterval(async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/matches");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.matches)) {
+            setLiveMatches(data.matches);
+          }
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [hasLive, hasUpcoming]);
+
   const INITIAL_LIMIT = 2;
 
   const filtered = useMemo(() => {
-    return matches
+    return liveMatches
       .filter((m) =>
         tab === "upcoming"
           ? m.status === "upcoming" || m.status === "live"

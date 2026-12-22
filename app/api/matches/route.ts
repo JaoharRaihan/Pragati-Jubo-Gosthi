@@ -39,7 +39,14 @@ export async function GET() {
       .toArray();
 
     const matches = docs.map((d) => ({ ...d, _id: d._id.toString() }));
-    return NextResponse.json({ matches });
+    return NextResponse.json(
+      { matches },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=2, stale-while-revalidate=4",
+        },
+      }
+    );
   } catch (err) {
     console.error("GET /api/matches error:", err);
     return NextResponse.json(

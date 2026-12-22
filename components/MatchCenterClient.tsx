@@ -88,12 +88,13 @@ export default function MatchCenterClient({
   }, [match._id]);
 
   useEffect(() => {
-    if (match.status !== "live" || !match._id) return;
+    if (!match._id || match.status === "completed") return;
+    const intervalMs = match.status === "live" ? 3000 : 12000;
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") {
         fetchLatest();
       }
-    }, 15000);
+    }, intervalMs);
     return () => clearInterval(interval);
   }, [match.status, match._id, fetchLatest]);
 
