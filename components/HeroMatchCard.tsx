@@ -100,25 +100,74 @@ export default function HeroMatchCard({
       </div>
 
       {nextMatch.status === "live" ? (
-        <div className="rounded-2xl bg-black/40 border border-white/10 p-3.5 flex flex-col gap-2">
-          <div className="flex items-center justify-between text-sm font-bold text-white">
-            <span>Pragati Jubo Gosthi</span>
-            <span className="font-[family-name:var(--font-source-code-pro)] text-[#ACF771] tabular-nums">
-              {nextMatch.teamScore || "—"}{" "}
-              {nextMatch.teamOvers ? `(${nextMatch.teamOvers})` : ""}
-            </span>
+        <div className="rounded-2xl bg-black/45 border border-[#7AC143]/35 p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-sm sm:text-base font-bold text-white truncate">
+                {t("Pragati Jubo Gosthi", "প্রগতি যুব গোষ্ঠী")}
+              </span>
+              {nextMatch.battingTeam !== "opponent" && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-[#135604] text-[#ACF771] shrink-0">
+                  🏏 {t("Bat", "ব্যাটিং")}
+                </span>
+              )}
+            </div>
+            <div className="flex items-baseline gap-1.5 shrink-0">
+              <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-2xl sm:text-3xl leading-none text-[#FDE047] tabular-nums">
+                {nextMatch.teamScore || "0/0"}
+              </span>
+              {nextMatch.teamOvers && (
+                <span className="font-[family-name:var(--font-source-code-pro)] text-xs sm:text-sm font-semibold text-white/75 tabular-nums">
+                  ({nextMatch.teamOvers})
+                </span>
+              )}
+            </div>
           </div>
-          <div className="flex items-center justify-between text-sm font-bold text-white">
-            <span>{nextMatch.opponent}</span>
-            <span className="font-[family-name:var(--font-source-code-pro)] tabular-nums">
-              {nextMatch.opponentScore || "—"}{" "}
-              {nextMatch.opponentOvers ? `(${nextMatch.opponentOvers})` : ""}
-            </span>
+
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-sm sm:text-base font-bold text-white/90 truncate">
+                {t(nextMatch.opponent, nextMatch.opponentBn || nextMatch.opponent)}
+              </span>
+              {nextMatch.battingTeam === "opponent" && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-[#135604] text-[#ACF771] shrink-0">
+                  🏏 {t("Bat", "ব্যাটিং")}
+                </span>
+              )}
+            </div>
+            <div className="flex items-baseline gap-1.5 shrink-0">
+              <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-2xl sm:text-3xl leading-none text-white tabular-nums">
+                {nextMatch.opponentScore || "0/0"}
+              </span>
+              {nextMatch.opponentOvers && (
+                <span className="font-[family-name:var(--font-source-code-pro)] text-xs sm:text-sm font-semibold text-white/70 tabular-nums">
+                  ({nextMatch.opponentOvers})
+                </span>
+              )}
+            </div>
           </div>
-          {nextMatch.liveNote && (
-            <p className="text-xs text-[#ACF771] pt-1 border-t border-white/10">
-              {nextMatch.liveNote}
-            </p>
+
+          {(nextMatch.strikerName || nextMatch.bowlerName || nextMatch.liveNote) && (
+            <div className="pt-2 border-t border-white/10 flex flex-col gap-1 text-xs">
+              {(nextMatch.strikerName || nextMatch.bowlerName) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-white/85">
+                  {nextMatch.strikerName && (
+                    <span className="font-semibold text-[#ACF771]">
+                      🏏 {nextMatch.strikerName}*
+                      {nextMatch.nonStrikerName ? ` • ${nextMatch.nonStrikerName}` : ""}
+                    </span>
+                  )}
+                  {nextMatch.bowlerName && (
+                    <span className="text-white/75">⚾ {nextMatch.bowlerName}</span>
+                  )}
+                </div>
+              )}
+              {nextMatch.liveNote && (
+                <p className="text-xs font-medium text-[#FDE047]">
+                  {nextMatch.liveNote}
+                </p>
+              )}
+            </div>
           )}
         </div>
       ) : (
