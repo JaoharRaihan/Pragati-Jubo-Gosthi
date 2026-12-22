@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
+import { groupBallsIntoOvers } from "@/lib/overUtils";
 import { useLanguage } from "./LanguageProvider";
 import type {
   AgeTrack,
@@ -250,6 +251,25 @@ export default function AdminDashboardClient({
   const [liveNonStrikerId, setLiveNonStrikerId] = useState("");
   const [liveBowlerId, setLiveBowlerId] = useState("");
   const [liveRecentBalls, setLiveRecentBalls] = useState<string[]>([]);
+  const [liveSyncState, setLiveSyncState] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
+  const [liveUndoStack, setLiveUndoStack] = useState<
+    Array<{
+      teamScore: string;
+      teamOvers: string;
+      teamExtras: string;
+      oppScore: string;
+      oppOvers: string;
+      oppExtras: string;
+      strikerId: string;
+      nonStrikerId: string;
+      bowlerId: string;
+      recentBalls: string[];
+      squad: MatchPlayerStat[];
+      oppSquad: MatchPlayerStat[];
+    }>
+  >([]);
   const [completingSquad, setCompletingSquad] = useState<MatchPlayerStat[]>([]);
   const [completingOppSquad, setCompletingOppSquad] = useState<MatchPlayerStat[]>([]);
   const [newOppPlayerName, setNewOppPlayerName] = useState("");
@@ -669,6 +689,8 @@ export default function AdminDashboardClient({
     setLiveNote(m.liveNote || "");
     setLiveBattingTeam(m.battingTeam || "pragati");
     setLiveRecentBalls(m.recentBalls || []);
+    setLiveSyncState("idle");
+    setLiveUndoStack([]);
     setCompletingSquad(m.playingSquad || []);
     setCompletingOppSquad(m.opponentSquad || []);
     setLiveStrikerId(m.playingSquad?.[0]?.playerId || "");
@@ -698,9 +720,99 @@ export default function AdminDashboardClient({
     return `${whole}.${balls}`;
   };
 
+  const persistLiveSnapshot = async (
+    id: string,
+    payload: {
+      teamScore: string;
+      teamOvers: string;
+      teamExtras: string;
+      oppScore: string;
+      oppOvers: string;
+      oppExtras: string;
+      battingTeam: "pragati" | "opponent";
+      strikerId: string;
+      nonStrikerId: string;
+      bowlerId: string;
+      recentBalls: string[];
+      squad: MatchPlayerStat[];
+      oppSquad: MatchPlayerStat[];
+    }
+  ) => {
+    setLiveSyncState("saving");
+    const batList =
+      payload.battingTeam === "pragati" ? payload.squad : payload.oppSquad;
+    const bowlList =
+      payload.battingTeam === "pragati" ? payload.oppSquad : payload.squad;
+    const strikerName =
+      batList.find((p) => p.playerId === payload.strikerId)?.playerName || "";
+    const nonStrikerName =
+      batList.find((p) => p.playerId === payload.nonStrikerId)?.playerName || "";
+    const bowlerName =
+      bowlList.find((p) => p.playerId === payload.bowlerId)?.playerName || "";
+
+    try {
+      const res = await fetch(`/api/matches/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: "live",
+          teamScore: payload.teamScore,
+          teamOvers: payload.teamOvers,
+          teamExtras: Number(payload.teamExtras) || 0,
+          opponentScore: payload.oppScore,
+          opponentOvers: payload.oppOvers,
+          opponentExtras: Number(payload.oppExtras) || 0,
+          tossInfo: liveTossInfo,
+          liveNote,
+          battingTeam: payload.battingTeam,
+          strikerName,
+          nonStrikerName,
+          bowlerName,
+          recentBalls: payload.recentBalls,
+          scoreSummary,
+          resultBadge,
+          playingSquad: payload.squad,
+          opponentSquad: payload.oppSquad,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.match) {
+          setMatches((prev) =>
+            prev.map((m) => (m._id === id ? data.match : m))
+          );
+        }
+        setLiveSyncState("saved");
+      } else {
+        setLiveSyncState("error");
+      }
+    } catch {
+      setLiveSyncState("error");
+    }
+  };
+
   const recordLiveBall = (
+    matchId: string,
     ballType: "0" | "1" | "2" | "3" | "4" | "6" | "W" | "WD" | "NB"
   ) => {
+    setLiveUndoStack((prev) => [
+      ...prev.slice(-19),
+      {
+        teamScore: liveTeamScore,
+        teamOvers: liveTeamOvers,
+        teamExtras: liveTeamExtras,
+        oppScore: liveOppScore,
+        oppOvers: liveOppOvers,
+        oppExtras: liveOppExtras,
+        strikerId: liveStrikerId,
+        nonStrikerId: liveNonStrikerId,
+        bowlerId: liveBowlerId,
+        recentBalls: liveRecentBalls,
+        squad: completingSquad,
+        oppSquad: completingOppSquad,
+      },
+    ]);
+
     const isLegal = ballType !== "WD" && ballType !== "NB";
     const runsToAdd =
       ballType === "W" || ballType === "0"
@@ -709,99 +821,148 @@ export default function AdminDashboardClient({
         ? 1
         : Number(ballType);
 
+    let nextTeamScore = liveTeamScore;
+    let nextTeamOvers = liveTeamOvers;
+    let nextTeamExtras = liveTeamExtras;
+    let nextOppScore = liveOppScore;
+    let nextOppOvers = liveOppOvers;
+    let nextOppExtras = liveOppExtras;
+    let nextSquad = completingSquad;
+    let nextOppSquad = completingOppSquad;
+
     if (liveBattingTeam === "pragati") {
       const cur = parseScorePair(liveTeamScore);
-      const nextRuns = cur.runs + runsToAdd;
-      const nextWkts = cur.wickets + (ballType === "W" ? 1 : 0);
-      setLiveTeamScore(`${nextRuns}/${nextWkts}`);
+      nextTeamScore = `${cur.runs + runsToAdd}/${cur.wickets + (ballType === "W" ? 1 : 0)}`;
       if (isLegal) {
-        setLiveTeamOvers((prev) => `${incrementOvers(prev)} Ov`);
+        nextTeamOvers = `${incrementOvers(liveTeamOvers)} Ov`;
       } else {
-        setLiveTeamExtras((prev) => String((Number(prev) || 0) + 1));
+        nextTeamExtras = String((Number(liveTeamExtras) || 0) + 1);
       }
       if (liveStrikerId) {
-        setCompletingSquad((prev) =>
-          prev.map((p) =>
-            p.playerId === liveStrikerId
-              ? {
-                  ...p,
-                  runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
-                  ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
-                  fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
-                  sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
-                  isOut: ballType === "W" ? true : p.isOut,
-                }
-              : p
-          )
+        nextSquad = completingSquad.map((p) =>
+          p.playerId === liveStrikerId
+            ? {
+                ...p,
+                runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
+                ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
+                fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
+                sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
+                isOut: ballType === "W" ? true : p.isOut,
+              }
+            : p
         );
       }
       if (liveBowlerId) {
-        setCompletingOppSquad((prev) =>
-          prev.map((p) =>
-            p.playerId === liveBowlerId
-              ? {
-                  ...p,
-                  oversBowled: isLegal
-                    ? incrementOvers(p.oversBowled || "0.0")
-                    : p.oversBowled || "0.0",
-                  runsConceded: (p.runsConceded || 0) + runsToAdd,
-                  wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
-                }
-              : p
-          )
+        nextOppSquad = completingOppSquad.map((p) =>
+          p.playerId === liveBowlerId
+            ? {
+                ...p,
+                oversBowled: isLegal
+                  ? incrementOvers(p.oversBowled || "0.0")
+                  : p.oversBowled || "0.0",
+                runsConceded: (p.runsConceded || 0) + runsToAdd,
+                wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
+              }
+            : p
         );
       }
     } else {
       const cur = parseScorePair(liveOppScore);
-      const nextRuns = cur.runs + runsToAdd;
-      const nextWkts = cur.wickets + (ballType === "W" ? 1 : 0);
-      setLiveOppScore(`${nextRuns}/${nextWkts}`);
+      nextOppScore = `${cur.runs + runsToAdd}/${cur.wickets + (ballType === "W" ? 1 : 0)}`;
       if (isLegal) {
-        setLiveOppOvers((prev) => `${incrementOvers(prev)} Ov`);
+        nextOppOvers = `${incrementOvers(liveOppOvers)} Ov`;
       } else {
-        setLiveOppExtras((prev) => String((Number(prev) || 0) + 1));
+        nextOppExtras = String((Number(liveOppExtras) || 0) + 1);
       }
       if (liveStrikerId) {
-        setCompletingOppSquad((prev) =>
-          prev.map((p) =>
-            p.playerId === liveStrikerId
-              ? {
-                  ...p,
-                  runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
-                  ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
-                  fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
-                  sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
-                  isOut: ballType === "W" ? true : p.isOut,
-                }
-              : p
-          )
+        nextOppSquad = completingOppSquad.map((p) =>
+          p.playerId === liveStrikerId
+            ? {
+                ...p,
+                runs: (p.runs || 0) + (isLegal ? runsToAdd : 0),
+                ballsFaced: (p.ballsFaced || 0) + (isLegal ? 1 : 0),
+                fours: (p.fours || 0) + (ballType === "4" ? 1 : 0),
+                sixes: (p.sixes || 0) + (ballType === "6" ? 1 : 0),
+                isOut: ballType === "W" ? true : p.isOut,
+              }
+            : p
         );
       }
       if (liveBowlerId) {
-        setCompletingSquad((prev) =>
-          prev.map((p) =>
-            p.playerId === liveBowlerId
-              ? {
-                  ...p,
-                  oversBowled: isLegal
-                    ? incrementOvers(p.oversBowled || "0.0")
-                    : p.oversBowled || "0.0",
-                  runsConceded: (p.runsConceded || 0) + runsToAdd,
-                  wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
-                }
-              : p
-          )
+        nextSquad = completingSquad.map((p) =>
+          p.playerId === liveBowlerId
+            ? {
+                ...p,
+                oversBowled: isLegal
+                  ? incrementOvers(p.oversBowled || "0.0")
+                  : p.oversBowled || "0.0",
+                runsConceded: (p.runsConceded || 0) + runsToAdd,
+                wickets: (p.wickets || 0) + (ballType === "W" ? 1 : 0),
+              }
+            : p
         );
       }
     }
 
+    let nextStrikerId = liveStrikerId;
+    let nextNonStrikerId = liveNonStrikerId;
     if ((ballType === "1" || ballType === "3") && liveStrikerId && liveNonStrikerId) {
-      const prevStriker = liveStrikerId;
-      setLiveStrikerId(liveNonStrikerId);
-      setLiveNonStrikerId(prevStriker);
+      nextStrikerId = liveNonStrikerId;
+      nextNonStrikerId = liveStrikerId;
     }
 
-    setLiveRecentBalls((prev) => [...prev.slice(-11), ballType]);
+    const nextRecentBalls = [...liveRecentBalls.slice(-119), ballType];
+
+    setLiveTeamScore(nextTeamScore);
+    setLiveTeamOvers(nextTeamOvers);
+    setLiveTeamExtras(nextTeamExtras);
+    setLiveOppScore(nextOppScore);
+    setLiveOppOvers(nextOppOvers);
+    setLiveOppExtras(nextOppExtras);
+    setCompletingSquad(nextSquad);
+    setCompletingOppSquad(nextOppSquad);
+    setLiveStrikerId(nextStrikerId);
+    setLiveNonStrikerId(nextNonStrikerId);
+    setLiveRecentBalls(nextRecentBalls);
+
+    void persistLiveSnapshot(matchId, {
+      teamScore: nextTeamScore,
+      teamOvers: nextTeamOvers,
+      teamExtras: nextTeamExtras,
+      oppScore: nextOppScore,
+      oppOvers: nextOppOvers,
+      oppExtras: nextOppExtras,
+      battingTeam: liveBattingTeam,
+      strikerId: nextStrikerId,
+      nonStrikerId: nextNonStrikerId,
+      bowlerId: liveBowlerId,
+      recentBalls: nextRecentBalls,
+      squad: nextSquad,
+      oppSquad: nextOppSquad,
+    });
+  };
+
+  const undoLastLiveBall = (matchId: string) => {
+    const prevSnap = liveUndoStack[liveUndoStack.length - 1];
+    if (!prevSnap) return;
+    setLiveUndoStack((prev) => prev.slice(0, -1));
+    setLiveTeamScore(prevSnap.teamScore);
+    setLiveTeamOvers(prevSnap.teamOvers);
+    setLiveTeamExtras(prevSnap.teamExtras);
+    setLiveOppScore(prevSnap.oppScore);
+    setLiveOppOvers(prevSnap.oppOvers);
+    setLiveOppExtras(prevSnap.oppExtras);
+    setLiveStrikerId(prevSnap.strikerId);
+    setLiveNonStrikerId(prevSnap.nonStrikerId);
+    setLiveBowlerId(prevSnap.bowlerId);
+    setLiveRecentBalls(prevSnap.recentBalls);
+    setCompletingSquad(prevSnap.squad);
+    setCompletingOppSquad(prevSnap.oppSquad);
+
+    void persistLiveSnapshot(matchId, {
+      ...prevSnap,
+      battingTeam: liveBattingTeam,
+    });
   };
 
   const handleSaveMatchScore = async (
@@ -2064,9 +2225,29 @@ export default function AdminDashboardClient({
                       {m.sport === "Cricket" && (
                         <div className="mt-1 pt-2.5 border-t border-[var(--border-subtle)]/70 flex flex-col gap-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold text-[var(--text-primary)]">
-                              {t("One-Tap Live Scorer", "এক ক্লিকে লাইভ স্কোর")}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] font-bold text-[var(--text-primary)]">
+                                {t(
+                                  "One-Tap Auto-Live Scorer",
+                                  "এক ক্লিকেই অটো লাইভ স্কোর"
+                                )}
+                              </span>
+                              {liveSyncState === "saving" && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                                  {t("Syncing...", "সেভ হচ্ছে...")}
+                                </span>
+                              )}
+                              {liveSyncState === "saved" && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#7AC143]/20 text-[#387200] dark:text-[#ACF771]">
+                                  {t("✓ Live Synced", "✓ লাইভ আপডেট হয়েছে")}
+                                </span>
+                              )}
+                              {liveSyncState === "error" && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/20 text-red-500">
+                                  {t("Sync failed", "সেভ ব্যর্থ")}
+                                </span>
+                              )}
+                            </div>
                             <div className="inline-flex p-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-semibold">
                               <button
                                 type="button"
@@ -2160,7 +2341,7 @@ export default function AdminDashboardClient({
                               <button
                                 key={b}
                                 type="button"
-                                onClick={() => recordLiveBall(b)}
+                                onClick={() => recordLiveBall(m._id!, b)}
                                 className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors min-h-[38px] min-w-[42px] ${
                                   b === "W"
                                     ? "bg-red-600 text-white hover:bg-red-700"
@@ -2174,10 +2355,36 @@ export default function AdminDashboardClient({
                                 {b === "0" ? "Dot (0)" : b}
                               </button>
                             ))}
+                            {liveUndoStack.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => undoLastLiveBall(m._id!)}
+                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                              >
+                                ↩ {t("Undo", "পূর্বাবস্থায় ফিরুন")}
+                              </button>
+                            )}
                             {liveRecentBalls.length > 0 && (
                               <button
                                 type="button"
-                                onClick={() => setLiveRecentBalls([])}
+                                onClick={() => {
+                                  setLiveRecentBalls([]);
+                                  void persistLiveSnapshot(m._id!, {
+                                    teamScore: liveTeamScore,
+                                    teamOvers: liveTeamOvers,
+                                    teamExtras: liveTeamExtras,
+                                    oppScore: liveOppScore,
+                                    oppOvers: liveOppOvers,
+                                    oppExtras: liveOppExtras,
+                                    battingTeam: liveBattingTeam,
+                                    strikerId: liveStrikerId,
+                                    nonStrikerId: liveNonStrikerId,
+                                    bowlerId: liveBowlerId,
+                                    recentBalls: [],
+                                    squad: completingSquad,
+                                    oppSquad: completingOppSquad,
+                                  });
+                                }}
                                 className="ml-auto text-[11px] text-[var(--text-muted)] hover:underline cursor-pointer"
                               >
                                 {t("Clear balls", "বল মুছুন")}
@@ -2185,27 +2392,150 @@ export default function AdminDashboardClient({
                             )}
                           </div>
 
-                          {liveRecentBalls.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-[10px] font-bold uppercase text-[var(--text-muted)]">
-                                {t("Recent:", "সাম্প্রতিক:")}
-                              </span>
-                              {liveRecentBalls.map((ball, i) => (
-                                <span
-                                  key={`${ball}-${i}`}
-                                  className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                                    ball === "W"
-                                      ? "bg-red-600 text-white"
-                                      : ball === "4" || ball === "6"
-                                      ? "bg-[#7AC143] text-[#183800]"
-                                      : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
-                                  }`}
-                                >
-                                  {ball}
-                                </span>
-                              ))}
-                            </div>
-                          )}
+                          {/* Instant Live Broadcast Preview & Over-by-Over */}
+                          {(() => {
+                            const batList =
+                              liveBattingTeam === "pragati"
+                                ? completingSquad
+                                : completingOppSquad;
+                            const bowlList =
+                              liveBattingTeam === "pragati"
+                                ? completingOppSquad
+                                : completingSquad;
+                            const st = batList.find(
+                              (p) => p.playerId === liveStrikerId
+                            );
+                            const ns = batList.find(
+                              (p) => p.playerId === liveNonStrikerId
+                            );
+                            const bw = bowlList.find(
+                              (p) => p.playerId === liveBowlerId
+                            );
+                            const overs = groupBallsIntoOvers(liveRecentBalls);
+                            const latestOver = overs[overs.length - 1];
+                            const prevOvers = overs.slice(0, -1).reverse();
+                            const remainingSlots = Math.max(
+                              0,
+                              6 - (latestOver?.legalBalls || 0)
+                            );
+                            return (
+                              <div className="rounded-xl bg-[#0B220E] text-white border border-[#7AC143]/40 p-3 flex flex-col gap-2 text-xs">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 font-bold">
+                                    <span className="text-[#FDE047]">
+                                      {liveBattingTeam === "pragati"
+                                        ? "Pragati"
+                                        : m.opponent}
+                                      :{" "}
+                                      {(liveBattingTeam === "pragati"
+                                        ? liveTeamScore
+                                        : liveOppScore) || "0/0"}
+                                    </span>
+                                    <span className="text-white/75 font-[family-name:var(--font-source-code-pro)]">
+                                      (
+                                      {(liveBattingTeam === "pragati"
+                                        ? liveTeamOvers
+                                        : liveOppOvers) || "0.0 Ov"}
+                                      )
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
+                                    {st && (
+                                      <span className="text-[#ACF771] font-semibold">
+                                        🏏 {st.playerName}* {st.runs ?? 0}(
+                                        {st.ballsFaced ?? 0})
+                                      </span>
+                                    )}
+                                    {ns && (
+                                      <span className="text-white/80">
+                                        {ns.playerName} {ns.runs ?? 0}(
+                                        {ns.ballsFaced ?? 0})
+                                      </span>
+                                    )}
+                                    {bw && (
+                                      <span className="text-amber-300">
+                                        ⚾ {bw.playerName}{" "}
+                                        {bw.oversBowled || "0.0"}-
+                                        {bw.runsConceded ?? 0}-
+                                        {bw.wickets ?? 0}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {latestOver && (
+                                  <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/10">
+                                    <span className="text-[10px] font-bold uppercase text-[#FDE047]">
+                                      {t(
+                                        `Over ${latestOver.overNumber}:`,
+                                        `ওভার ${latestOver.overNumber}:`
+                                      )}
+                                    </span>
+                                    {latestOver.balls.map((ball, i) => (
+                                      <span
+                                        key={`adm-cur-${i}-${ball}`}
+                                        className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                                          ball === "W"
+                                            ? "bg-red-600 text-white"
+                                            : ball === "4" || ball === "6"
+                                            ? "bg-[#7AC143] text-[#183800]"
+                                            : ball === "WD" || ball === "NB"
+                                            ? "bg-amber-400 text-[#183800]"
+                                            : "bg-white/15 text-white"
+                                        }`}
+                                      >
+                                        {ball === "0" ? "•" : ball}
+                                      </span>
+                                    ))}
+                                    {Array.from({ length: remainingSlots }).map(
+                                      (_, idx) => (
+                                        <span
+                                          key={`adm-rem-${idx}`}
+                                          className="w-6 h-6 rounded-full border border-dashed border-white/25"
+                                        />
+                                      )
+                                    )}
+                                    <span className="ml-auto text-[11px] font-semibold text-white/80 font-[family-name:var(--font-source-code-pro)]">
+                                      {latestOver.runs} {t("runs", "রান")}
+                                      {latestOver.wickets > 0
+                                        ? ` • ${latestOver.wickets}W`
+                                        : ""}
+                                    </span>
+                                  </div>
+                                )}
+
+                                {prevOvers.length > 0 && (
+                                  <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+                                    <span className="text-[10px] uppercase text-white/55 font-bold shrink-0">
+                                      {t("Over by Over:", "ওভার অনুযায়ী:")}
+                                    </span>
+                                    {prevOvers.map((ov) => (
+                                      <div
+                                        key={`adm-ov-${ov.overNumber}`}
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 shrink-0 text-[10px]"
+                                      >
+                                        <span className="font-bold text-[#ACF771]">
+                                          Ov {ov.overNumber}:
+                                        </span>
+                                        <span className="font-[family-name:var(--font-source-code-pro)] text-white/85">
+                                          {ov.balls
+                                            .map((b) => (b === "0" ? "•" : b))
+                                            .join(" ")}
+                                        </span>
+                                        <span className="text-white/60 font-semibold ml-1">
+                                          ({ov.runs}
+                                          {ov.wickets > 0
+                                            ? `/${ov.wickets}`
+                                            : ""}
+                                          )
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>

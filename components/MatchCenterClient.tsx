@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { Match, MatchPlayerStat } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
+import { groupBallsIntoOvers } from "@/lib/overUtils";
 import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
@@ -607,29 +608,86 @@ export default function MatchCenterClient({
                 })()}
               </div>
 
-              {match.recentBalls && match.recentBalls.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/10">
-                  <span className="text-[10px] uppercase tracking-wider text-white/60 font-bold mr-1">
-                    {t("Recent Balls:", "সাম্প্রতিক বল:")}
-                  </span>
-                  {match.recentBalls.map((ball, i) => (
-                    <span
-                      key={`${ball}-${i}`}
-                      className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                        ball === "W"
-                          ? "bg-red-600 text-white"
-                          : ball === "4" || ball === "6"
-                          ? "bg-[#7AC143] text-[#183800]"
-                          : ball === "WD" || ball === "NB"
-                          ? "bg-amber-400 text-[#183800]"
-                          : "bg-white/15 text-white"
-                      }`}
-                    >
-                      {ball}
-                    </span>
-                  ))}
-                </div>
-              )}
+              {match.recentBalls &&
+                match.recentBalls.length > 0 &&
+                (() => {
+                  const overs = groupBallsIntoOvers(match.recentBalls);
+                  const latestOver = overs[overs.length - 1];
+                  const previousOvers = overs.slice(0, -1).reverse();
+                  const remainingSlots = Math.max(
+                    0,
+                    6 - (latestOver?.legalBalls || 0)
+                  );
+                  return (
+                    <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
+                      {latestOver && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] uppercase tracking-wider text-[#FDE047] font-bold mr-1">
+                            {t(
+                              `Over ${latestOver.overNumber}:`,
+                              `ওভার ${latestOver.overNumber}:`
+                            )}
+                          </span>
+                          {latestOver.balls.map((ball, i) => (
+                            <span
+                              key={`cur-${i}-${ball}`}
+                              className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                                ball === "W"
+                                  ? "bg-red-600 text-white"
+                                  : ball === "4" || ball === "6"
+                                  ? "bg-[#7AC143] text-[#183800]"
+                                  : ball === "WD" || ball === "NB"
+                                  ? "bg-amber-400 text-[#183800]"
+                                  : "bg-white/15 text-white"
+                              }`}
+                            >
+                              {ball === "0" ? "•" : ball}
+                            </span>
+                          ))}
+                          {Array.from({ length: remainingSlots }).map((_, idx) => (
+                            <span
+                              key={`rem-${idx}`}
+                              className="w-6 h-6 rounded-full border border-dashed border-white/25"
+                            />
+                          ))}
+                          <span className="ml-auto text-[11px] font-semibold text-white/80 font-[family-name:var(--font-source-code-pro)]">
+                            {latestOver.runs} {t("runs", "রান")}
+                            {latestOver.wickets > 0
+                              ? ` • ${latestOver.wickets}W`
+                              : ""}
+                          </span>
+                        </div>
+                      )}
+
+                      {previousOvers.length > 0 && (
+                        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5">
+                          <span className="text-[10px] uppercase tracking-wider text-white/55 font-bold shrink-0">
+                            {t("Over by Over:", "ওভার অনুযায়ী:")}
+                          </span>
+                          {previousOvers.map((ov) => (
+                            <div
+                              key={`ov-${ov.overNumber}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 border border-white/10 shrink-0 text-[10px]"
+                            >
+                              <span className="font-bold text-[#ACF771]">
+                                Ov {ov.overNumber}:
+                              </span>
+                              <span className="font-[family-name:var(--font-source-code-pro)] text-white/85">
+                                {ov.balls
+                                  .map((b) => (b === "0" ? "•" : b))
+                                  .join(" ")}
+                              </span>
+                              <span className="text-white/60 font-semibold ml-1">
+                                ({ov.runs}
+                                {ov.wickets > 0 ? `/${ov.wickets}` : ""})
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
             </div>
           )}
 
