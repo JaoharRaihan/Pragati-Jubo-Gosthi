@@ -2493,82 +2493,84 @@ export default function AdminDashboardClient({
 
                             return (
                               <>
-                                <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_1fr] gap-2 items-center">
-                                  <select
-                                    value={liveStrikerId}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      setLiveStrikerId(val);
-                                      syncCreaseSelection(
-                                        val,
-                                        liveNonStrikerId,
-                                        liveBowlerId
-                                      );
-                                    }}
-                                    className={`px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border text-xs ${
-                                      needsNewBatsman
-                                        ? "border-red-500 ring-2 ring-red-500/30"
-                                        : "border-[var(--border-subtle)]"
-                                    }`}
-                                  >
-                                    <option value="">
-                                      {t("Select Striker *", "স্ট্রাইকার নির্বাচন *")}
-                                    </option>
-                                    {batRoster.map((p) => (
-                                      <option
-                                        key={`st-${p.playerId}`}
-                                        value={p.playerId}
-                                        disabled={Boolean(p.isOut)}
-                                      >
-                                        🏏 {p.playerName} ({p.runs ?? 0})
-                                        {p.isOut ? " [OUT]" : ""}
+                                <div className="flex flex-col gap-2">
+                                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2 items-center">
+                                    <select
+                                      value={liveStrikerId}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        setLiveStrikerId(val);
+                                        syncCreaseSelection(
+                                          val,
+                                          liveNonStrikerId,
+                                          liveBowlerId
+                                        );
+                                      }}
+                                      className={`w-full min-w-0 px-2.5 py-2 rounded-lg bg-[var(--bg-surface)] border text-xs ${
+                                        needsNewBatsman
+                                          ? "border-red-500 ring-2 ring-red-500/30"
+                                          : "border-[var(--border-subtle)]"
+                                      }`}
+                                    >
+                                      <option value="">
+                                        {t("Select Striker *", "স্ট্রাইকার নির্বাচন *")}
                                       </option>
-                                    ))}
-                                  </select>
+                                      {batRoster.map((p) => (
+                                        <option
+                                          key={`st-${p.playerId}`}
+                                          value={p.playerId}
+                                          disabled={Boolean(p.isOut)}
+                                        >
+                                          🏏 {p.playerName} ({p.runs ?? 0})
+                                          {p.isOut ? " [OUT]" : ""}
+                                        </option>
+                                      ))}
+                                    </select>
 
-                                  <button
-                                    type="button"
-                                    title={t("Swap Strike", "স্ট্রাইক বদল করুন")}
-                                    onClick={() => {
-                                      if (!liveStrikerId || !liveNonStrikerId) return;
-                                      const s = liveNonStrikerId;
-                                      const ns = liveStrikerId;
-                                      setLiveStrikerId(s);
-                                      setLiveNonStrikerId(ns);
-                                      syncCreaseSelection(s, ns, liveBowlerId);
-                                    }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold hover:border-[#7AC143] cursor-pointer"
-                                  >
-                                    ⇄
-                                  </button>
+                                    <button
+                                      type="button"
+                                      title={t("Swap Strike", "স্ট্রাইক বদল করুন")}
+                                      onClick={() => {
+                                        if (!liveStrikerId || !liveNonStrikerId) return;
+                                        const s = liveNonStrikerId;
+                                        const ns = liveStrikerId;
+                                        setLiveStrikerId(s);
+                                        setLiveNonStrikerId(ns);
+                                        syncCreaseSelection(s, ns, liveBowlerId);
+                                      }}
+                                      className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold hover:border-[#7AC143] cursor-pointer self-center"
+                                    >
+                                      ⇄
+                                    </button>
 
-                                  <select
-                                    value={liveNonStrikerId}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      setLiveNonStrikerId(val);
-                                      syncCreaseSelection(
-                                        liveStrikerId,
-                                        val,
-                                        liveBowlerId
-                                      );
-                                    }}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
-                                  >
-                                    <option value="">
-                                      {t("Non-Striker", "নন-স্ট্রাইকার")}
-                                    </option>
-                                    {batRoster.map((p) => (
-                                      <option
-                                        key={`ns-${p.playerId}`}
-                                        value={p.playerId}
-                                        disabled={Boolean(p.isOut)}
-                                      >
-                                        {p.playerName} ({p.runs ?? 0})
-                                        {p.isOut ? " [OUT]" : ""}
+                                    <select
+                                      value={liveNonStrikerId}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        setLiveNonStrikerId(val);
+                                        syncCreaseSelection(
+                                          liveStrikerId,
+                                          val,
+                                          liveBowlerId
+                                        );
+                                      }}
+                                      className="w-full min-w-0 px-2.5 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                                    >
+                                      <option value="">
+                                        {t("Non-Striker", "নন-স্ট্রাইকার")}
                                       </option>
-                                    ))}
-                                  </select>
+                                      {batRoster.map((p) => (
+                                        <option
+                                          key={`ns-${p.playerId}`}
+                                          value={p.playerId}
+                                          disabled={Boolean(p.isOut)}
+                                        >
+                                          {p.playerName} ({p.runs ?? 0})
+                                          {p.isOut ? " [OUT]" : ""}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
 
                                   <select
                                     value={liveBowlerId}
@@ -2576,15 +2578,13 @@ export default function AdminDashboardClient({
                                       const val = e.target.value;
                                       setLiveBowlerId(val);
                                       setOverJustEnded(false);
-    setExtraDrawer(null);
-    setScorerSubTab("scorer");
                                       syncCreaseSelection(
                                         liveStrikerId,
                                         liveNonStrikerId,
                                         val
                                       );
                                     }}
-                                    className={`px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border text-xs ${
+                                    className={`w-full min-w-0 px-2.5 py-2 rounded-lg bg-[var(--bg-surface)] border text-xs ${
                                       overJustEnded
                                         ? "border-amber-400 ring-2 ring-amber-400/30"
                                         : "border-[var(--border-subtle)]"
