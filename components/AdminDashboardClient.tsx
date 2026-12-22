@@ -34,6 +34,7 @@ import type {
   Match,
   MatchPlayerStat,
   MemberTier,
+  OpponentClub,
   Player,
   SportCategory,
   SquadBanner,
@@ -235,6 +236,10 @@ export default function AdminDashboardClient({
   const [mDeadline, setMDeadline] = useState("");
   const [mNotes, setMNotes] = useState("");
   const [mPlayingSquad, setMPlayingSquad] = useState<MatchPlayerStat[]>([]);
+  const [mOppSquad, setMOppSquad] = useState<MatchPlayerStat[]>([]);
+  const [mOppPlayerInput, setMOppPlayerInput] = useState("");
+  const [opponentClubs, setOpponentClubs] = useState<OpponentClub[]>([]);
+  const [selectedSavedClubId, setSelectedSavedClubId] = useState("");
   const [mSubmitting, setMSubmitting] = useState(false);
   const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
 
@@ -308,6 +313,54 @@ export default function AdminDashboardClient({
   const [pCompressInfo, setPCompressInfo] = useState<string>("");
   const [pSubmitting, setPSubmitting] = useState(false);
   const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authed) return;
+    fetch("/api/opponent-clubs")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.clubs) setOpponentClubs(data.clubs);
+      })
+      .catch(() => {});
+  }, [authed]);
+
+  const saveOpponentClubProfile = async (
+    name: string,
+    nameBn?: string,
+    logoUrl?: string,
+    squadList: MatchPlayerStat[] = []
+  ) => {
+    if (!name.trim()) return;
+    try {
+      const res = await fetch("/api/opponent-clubs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          nameBn: nameBn?.trim() || undefined,
+          logoUrl: logoUrl?.trim() || undefined,
+          players: squadList.map((p) => ({
+            name: p.playerName,
+            jerseyNumber: p.jerseyNumber,
+          })),
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.club) {
+          setOpponentClubs((prev) => {
+            const exists = prev.some((c) => c._id === data.club._id);
+            const next = exists
+              ? prev.map((c) => (c._id === data.club._id ? data.club : c))
+              : [...prev, data.club];
+            return next.sort((a, b) => a.name.localeCompare(b.name));
+          });
+        }
+      }
+    } catch {
+      // Non-blocking
+    }
+  };
 
   const notify = (type: "ok" | "err", text: string) => {
     setStatusMsg({ type, text });
@@ -630,6 +683,7 @@ export default function AdminDashboardClient({
             deadlineDate: mDeadline,
             notes: mNotes,
             playingSquad: mPlayingSquad,
+            opponentSquad: mOppSquad,
           }),
         });
         if (!res.ok) {
@@ -639,6 +693,12 @@ export default function AdminDashboardClient({
         const data = await res.json();
         setMatches((prev) =>
           prev.map((m) => (m._id === editingMatchId ? data.match || m : m))
+        );
+        void saveOpponentClubProfile(
+          mOpponent,
+          mOpponentBn,
+          opponentLogoUrl,
+          mOppSquad
         );
         cancelEditMatch();
         notify("ok", "Match updated!");
@@ -660,6 +720,7 @@ export default function AdminDashboardClient({
           deadlineDate: mDeadline,
           notes: mNotes,
           playingSquad: mPlayingSquad,
+          opponentSquad: mOppSquad,
           status: "upcoming",
         }),
       });
@@ -669,6 +730,12 @@ export default function AdminDashboardClient({
       }
       const data = await res.json();
       setMatches((prev) => [...prev, data.match]);
+      void saveOpponentClubProfile(
+        mOpponent,
+        mOpponentBn,
+        opponentLogoUrl,
+        mOppSquad
+      );
       setMTitle("");
       setMTitleBn("");
       setMOpponent("");
@@ -679,7 +746,10 @@ export default function AdminDashboardClient({
       setMDeadline("");
       setMNotes("");
       setMPlayingSquad([]);
-      notify("ok", "Upcoming match & deadline posted!");
+      setMOppSquad([]);
+      setMOppPlayerInput("");
+      setSelectedSavedClubId("");
+      notify("ok", "Upcoming match & club saved!");
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "Failed to post match.");
     } finally {
@@ -1122,6 +1192,15 @@ export default function AdminDashboardClient({
         setLiveNote("");
         setCompletingSquad([]);
         setCompletingOppSquad([]);
+      }
+      const currentMatch = matches.find((item) => item._id === id);
+      if (currentMatch && completingOppSquad.length > 0) {
+        void saveOpponentClubProfile(
+          currentMatch.opponent,
+          currentMatch.opponentBn,
+          currentMatch.opponentLogoUrl,
+          completingOppSquad
+        );
       }
       notify(
         "ok",
@@ -1740,6 +1819,60 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
@@ -1963,6 +2096,60 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
                 value={mSport}
@@ -2112,6 +2299,97 @@ export default function AdminDashboardClient({
               onChange={(e) => setMNotes(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            {/* Opponent Squad Builder (Saved with Club for Future Matches) */}
+            <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--text-primary)]">
+                  {t(
+                    `Opponent Club Squad (${mOppSquad.length})`,
+                    `প্রতিপক্ষ ক্লাবের খেলোয়াড় (${mOppSquad.length}জন)`
+                  )}
+                </span>
+                {mOppSquad.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMOppSquad([])}
+                    className="text-[11px] font-semibold text-[#BA1A1A] hover:underline cursor-pointer"
+                  >
+                    {t("Clear", "মুছুন")}
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder={t(
+                    "Add opponent player name...",
+                    "প্রতিপক্ষ খেলোয়াড়ের নাম লিখুন..."
+                  )}
+                  value={mOppPlayerInput}
+                  onChange={(e) => setMOppPlayerInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const name = mOppPlayerInput.trim();
+                      if (!name) return;
+                      setMOppSquad((prev) => [
+                        ...prev,
+                        {
+                          playerId: `opp-${Date.now()}-${prev.length}`,
+                          playerName: name,
+                          jerseyNumber: prev.length + 1,
+                        },
+                      ]);
+                      setMOppPlayerInput("");
+                    }
+                  }}
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const name = mOppPlayerInput.trim();
+                    if (!name) return;
+                    setMOppSquad((prev) => [
+                      ...prev,
+                      {
+                        playerId: `opp-${Date.now()}-${prev.length}`,
+                        playerName: name,
+                        jerseyNumber: prev.length + 1,
+                      },
+                    ]);
+                    setMOppPlayerInput("");
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#135604] text-white cursor-pointer"
+                >
+                  {t("+ Add", "+ যোগ")}
+                </button>
+              </div>
+              {mOppSquad.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {mOppSquad.map((op, idx) => (
+                    <span
+                      key={op.playerId}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                    >
+                      {op.playerName}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMOppSquad((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        className="text-[#BA1A1A] font-bold cursor-pointer ml-0.5"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Playing 11 / Squad Selector */}
             {players.length > 0 && (
@@ -3879,7 +4157,61 @@ export default function AdminDashboardClient({
                   )}
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="text"
                   value={squadCaption}
@@ -3966,6 +4298,60 @@ export default function AdminDashboardClient({
               />
             </div>
 
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
@@ -3988,6 +4374,60 @@ export default function AdminDashboardClient({
                 className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
               />
             </div>
+
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
@@ -4059,6 +4499,60 @@ export default function AdminDashboardClient({
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
 
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
                 {t("Matches Played", "ম্যাচ সংখ্যা")}
@@ -4106,6 +4600,60 @@ export default function AdminDashboardClient({
               onChange={(e) => setPBio(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
@@ -4279,6 +4827,60 @@ export default function AdminDashboardClient({
               onChange={(e) => setMemNameBn(e.target.value)}
               className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm"
             />
+
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
@@ -4786,6 +5388,60 @@ export default function AdminDashboardClient({
                 className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
               />
             </div>
+
+            {opponentClubs.length > 0 && (
+              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
+                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
+                  ⚡{" "}
+                  {t(
+                    "Quick Fill from Saved Club (Logo + Squad)",
+                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
+                  )}
+                </span>
+                <select
+                  value={selectedSavedClubId}
+                  onChange={(e) => {
+                    const cid = e.target.value;
+                    setSelectedSavedClubId(cid);
+                    const club = opponentClubs.find((c) => c._id === cid);
+                    if (!club) return;
+                    setMOpponent(club.name);
+                    setMOpponentBn(club.nameBn || "");
+                    setMOpponentLogoUrl(club.logoUrl || "");
+                    setMOpponentLogoFile(null);
+                    setMOppSquad(
+                      (club.players || []).map((p, idx) => ({
+                        playerId: `opp-${Date.now()}-${idx}`,
+                        playerName: p.name,
+                        jerseyNumber: p.jerseyNumber || idx + 1,
+                        runs: 0,
+                        ballsFaced: 0,
+                        fours: 0,
+                        sixes: 0,
+                        oversBowled: "",
+                        runsConceded: 0,
+                        wickets: 0,
+                        catches: 0,
+                      }))
+                    );
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
+                >
+                  <option value="">
+                    {t(
+                      "-- Select Saved Opponent Club --",
+                      "-- সেভ করা ক্লাব বেছে নিন --"
+                    )}
+                  </option>
+                  {opponentClubs.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.players?.length || 0}{" "}
+                      {t("players", "খেলোয়াড়")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>

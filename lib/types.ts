@@ -235,3 +235,18 @@ export interface SquadBanner {
   captionBn?: string;
   updatedAt?: string;
 }
+
+export interface OpponentClubPlayer {
+  name: string;
+  jerseyNumber?: number;
+}
+
+export interface OpponentClub {
+  _id?: string;
+  name: string;
+  nameBn?: string;
+  logoUrl?: string;
+  players: OpponentClubPlayer[];
+  updatedAt?: string;
+  createdAt?: string;
+}
