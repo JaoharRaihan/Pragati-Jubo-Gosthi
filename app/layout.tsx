@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://pragatijubogosthi.vercel.app"),
   title: "Pragati Jubo Gosthi | Est. 1993 — Society Sports Club",
   description:
-    "Official hub of Pragati Jubo Gosthi (Est. 1993), Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattagram. Squad roster, match deadlines, club committee, grounds, and memories.",
+    "Official hub of Pragati Jubo Gosthi (Est. 1993), Moulovi Bazar, Kuchiamora, Bauria, Sandwip, Chattagram. Live match scores, squad roster, club committee, grounds, and memories.",
   icons: {
     icon: "/images/crest.jpg",
     apple: "/images/crest.jpg",
@@ -48,16 +48,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Pragati Jubo Gosthi | Est. 1993",
     description:
-      "Youth Unity, Social Progress — Check upcoming match deadlines, squad players, club committee, grounds, and free coaching courses.",
-    images: ["/images/hero-club-squad.jpg", "/images/crest.jpg"],
+      "Youth Unity, Social Progress — Check live match scores, squad players, club committee, grounds, and free coaching courses.",
+    images: ["/images/crest.jpg"],
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Pragati Jubo Gosthi | Est. 1993",
     description:
       "Official sports club hub — Matches, Players, Committee, Memories, Grounds & Courses.",
-    images: ["/images/hero-club-squad.jpg"],
+    images: ["/images/crest.jpg"],
   },
 };
 
