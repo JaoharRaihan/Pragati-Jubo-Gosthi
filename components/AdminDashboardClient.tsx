@@ -20,6 +20,7 @@ import {
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
 import {
   computeChaseSummary,
+  computeMatchOutcome,
   groupBallsIntoOvers,
   isFreeHitNext,
 } from "@/lib/overUtils";
@@ -1174,18 +1175,30 @@ export default function AdminDashboardClient({
       opponentSquad: completingOppSquad,
     });
 
+    const autoOutcome = computeMatchOutcome({
+      ...(currentMatch || {}),
+      teamScore: liveTeamScore,
+      teamOvers: liveTeamOvers,
+      opponentScore: liveOppScore,
+      opponentOvers: liveOppOvers,
+      battingTeam: liveBattingTeam,
+      playingSquad: completingSquad,
+      opponentSquad: completingOppSquad,
+      resultBadge: "",
+    });
+
     const finalResultBadge =
       overrides?.resultBadge ??
       (resultBadge.trim() ||
-        (targetStatus === "completed" && chase?.autoResultBadge
-          ? chase.autoResultBadge
+        (targetStatus === "completed"
+          ? chase?.autoResultBadge || autoOutcome.badge
           : ""));
 
     const finalScoreSummary =
       overrides?.scoreSummary ??
       (scoreSummary.trim() ||
-        (targetStatus === "completed" && chase?.headline
-          ? `Pragati ${liveTeamScore || "0/0"} (${liveTeamOvers || "0.0 Ov"}) • ${currentMatch?.opponent || "Opponent"} ${liveOppScore || "0/0"} (${liveOppOvers || "0.0 Ov"}) — ${chase.headline}`
+        (targetStatus === "completed"
+          ? `Pragati ${liveTeamScore || "0/0"} (${liveTeamOvers || "0.0 Ov"}) • ${currentMatch?.opponent || "Opponent"} ${liveOppScore || "0/0"} (${liveOppOvers || "0.0 Ov"}) — ${chase?.headline || autoOutcome.badge}`
           : ""));
 
     const res = await fetch(`/api/matches/${id}`, {

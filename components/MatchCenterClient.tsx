@@ -18,6 +18,7 @@ import type { Match, MatchPlayerStat } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
 import {
   computeChaseSummary,
+  computeMatchOutcome,
   groupBallsIntoOvers,
   isFreeHitNext,
 } from "@/lib/overUtils";
@@ -573,12 +574,27 @@ export default function MatchCenterClient({
                 <Radio className="w-3.5 h-3.5 animate-pulse" />
                 {t("LIVE", "লাইভ")}
               </span>
-            ) : match.status === "completed" ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#7AC143] text-[#183800]">
-                <Trophy className="w-3.5 h-3.5" />
-                {match.resultBadge || t("Completed", "সম্পন্ন")}
-              </span>
-            ) : (
+            ) : match.status === "completed" ? (() => {
+              const out = computeMatchOutcome(match);
+              return (
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                    out.outcome === "draw"
+                      ? "bg-amber-400 text-[#183800]"
+                      : out.outcome === "loss"
+                      ? "bg-rose-500 text-white"
+                      : "bg-[#7AC143] text-[#183800]"
+                  }`}
+                >
+                  {out.outcome === "draw" ? (
+                    <span>🤝</span>
+                  ) : (
+                    <Trophy className="w-3.5 h-3.5" />
+                  )}
+                  {t(out.badge, out.badgeBn)}
+                </span>
+              );
+            })() : (
               <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-[#183800]">
                 {t("Upcoming", "আসন্ন")}
               </span>

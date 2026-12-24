@@ -165,6 +165,95 @@ export function computeChaseSummary(match: Partial<Match>): ChaseSummary | null 
   };
 }
 
+export interface MatchOutcome {
+  outcome: "win" | "loss" | "draw" | "unknown";
+  badge: string;
+  badgeBn: string;
+}
+
+export function computeMatchOutcome(match: Partial<Match>): MatchOutcome {
+  const [tR, tW] = (match.teamScore || "").split("/");
+  const [oR, oW] = (match.opponentScore || "").split("/");
+  const teamRuns = Number.parseInt(tR || "0", 10) || 0;
+  const teamWkts = Number.parseInt(tW || "0", 10) || 0;
+  const oppRuns = Number.parseInt(oR || "0", 10) || 0;
+  const oppWkts = Number.parseInt(oW || "0", 10) || 0;
+  const oppName = match.opponent || "Opponent";
+
+  const existing = (match.resultBadge || "").trim();
+  if (existing) {
+    const lower = existing.toLowerCase();
+    if (lower.includes("tie") || lower.includes("draw")) {
+      return { outcome: "draw", badge: existing, badgeBn: existing };
+    }
+    if (
+      lower.includes(oppName.toLowerCase()) ||
+      lower.includes("lost") ||
+      lower.includes("loss")
+    ) {
+      return { outcome: "loss", badge: existing, badgeBn: existing };
+    }
+    return { outcome: "win", badge: existing, badgeBn: existing };
+  }
+
+  if (teamRuns === 0 && oppRuns === 0) {
+    return {
+      outcome: "unknown",
+      badge: "Completed",
+      badgeBn: "সম্পন্ন",
+    };
+  }
+
+  if (teamRuns === oppRuns) {
+    return {
+      outcome: "draw",
+      badge: "Match Tied / Draw",
+      badgeBn: "ম্যাচ টাই / ড্র",
+    };
+  }
+
+  const isOppBatting = match.battingTeam === "opponent";
+  if (teamRuns > oppRuns) {
+    if (!isOppBatting) {
+      const maxW =
+        (match.playingSquad?.length || 0) >= 2
+          ? match.playingSquad!.length - 1
+          : 10;
+      const wLeft = Math.max(1, maxW - teamWkts);
+      return {
+        outcome: "win",
+        badge: `Pragati Won by ${wLeft} Wicket${wLeft > 1 ? "s" : ""}`,
+        badgeBn: `প্রগতি ${wLeft} উইকেটে জয়ী`,
+      };
+    }
+    const margin = teamRuns - oppRuns;
+    return {
+      outcome: "win",
+      badge: `Pragati Won by ${margin} Run${margin > 1 ? "s" : ""}`,
+      badgeBn: `প্রগতি ${margin} রানে জয়ী`,
+    };
+  }
+
+  if (isOppBatting) {
+    const maxW =
+      (match.opponentSquad?.length || 0) >= 2
+        ? match.opponentSquad!.length - 1
+        : 10;
+    const wLeft = Math.max(1, maxW - oppWkts);
+    return {
+      outcome: "loss",
+      badge: `${oppName} Won by ${wLeft} Wicket${wLeft > 1 ? "s" : ""}`,
+      badgeBn: `${oppName} ${wLeft} উইকেটে জয়ী`,
+    };
+  }
+  const margin = oppRuns - teamRuns;
+  return {
+    outcome: "loss",
+    badge: `${oppName} Won by ${margin} Run${margin > 1 ? "s" : ""}`,
+    badgeBn: `${oppName} ${margin} রানে জয়ী`,
+  };
+}
+
 export interface OverSummary {
   overNumber: number;
   balls: string[];

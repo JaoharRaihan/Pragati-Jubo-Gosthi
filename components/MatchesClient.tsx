@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { Match } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
+import { computeMatchOutcome } from "@/lib/overUtils";
 import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
@@ -62,7 +63,13 @@ export default function MatchesClient({
 }) {
   const { lang, t } = useLanguage();
   const [liveMatches, setLiveMatches] = useState<Match[]>(matches);
-  const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
+  const initialHasActive = matches.some(
+    (m) => m.status === "upcoming" || m.status === "live"
+  );
+  const initialHasCompleted = matches.some((m) => m.status === "completed");
+  const [tab, setTab] = useState<"upcoming" | "completed">(
+    !initialHasActive && initialHasCompleted ? "completed" : "upcoming"
+  );
   const [sportFilter, setSportFilter] = useState("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedSquadId, setExpandedSquadId] = useState<string | null>(null);
@@ -91,6 +98,25 @@ export default function MatchesClient({
     return () => clearInterval(timer);
   }, [hasLive, hasUpcoming]);
 
+  const upcomingCount = liveMatches.filter(
+    (m) => m.status === "upcoming" || m.status === "live"
+  ).length;
+  const completedList = liveMatches.filter((m) => m.status === "completed");
+  const completedCount = completedList.length;
+
+  const historySummary = useMemo(() => {
+    let won = 0;
+    let lost = 0;
+    let draw = 0;
+    for (const m of completedList) {
+      const out = computeMatchOutcome(m).outcome;
+      if (out === "win") won += 1;
+      else if (out === "loss") lost += 1;
+      else if (out === "draw") draw += 1;
+    }
+    return { played: completedList.length, won, lost, draw };
+  }, [completedList]);
+
   const INITIAL_LIMIT = 2;
 
   const filtered = useMemo(() => {
@@ -114,7 +140,7 @@ export default function MatchesClient({
           new Date(b.matchDate).getTime() - new Date(a.matchDate).getTime()
         );
       });
-  }, [matches, tab, sportFilter]);
+  }, [liveMatches, tab, sportFilter]);
 
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
 
@@ -131,7 +157,6 @@ export default function MatchesClient({
 
   return (
     <div className="flex flex-col gap-6">
-      {!seeMoreHref && (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
         <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] self-start max-w-full">
           <button
@@ -146,7 +171,10 @@ export default function MatchesClient({
                 : "text-[var(--text-muted)]"
             }`}
           >
-            {t("Upcoming & Deadlines", "আসন্ন খেলা ও শেষ সময়")}
+            {t(
+              `Live & Upcoming (${upcomingCount})`,
+              `লাইভ ও আসন্ন (${upcomingCount})`
+            )}
           </button>
           <button
             type="button"
@@ -160,30 +188,69 @@ export default function MatchesClient({
                 : "text-[var(--text-muted)]"
             }`}
           >
-            {t("Past Results", "পূর্ববর্তী ফলাফল")}
+            {t(
+              `Match History (${completedCount})`,
+              `পূর্ববর্তী ফলাফল (${completedCount})`
+            )}
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {SPORTS.map((sport) => (
-            <button
-              key={sport}
-              type="button"
-              onClick={() => {
-                setSportFilter(sport);
-                setShowAll(false);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                sportFilter === sport
-                  ? "bg-[#7AC143] text-[#183800]"
-                  : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {translateFilter(sport, lang)}
-            </button>
-          ))}
-        </div>
+        {!seeMoreHref ? (
+          <div className="flex flex-wrap gap-2">
+            {SPORTS.map((sport) => (
+              <button
+                key={sport}
+                type="button"
+                onClick={() => {
+                  setSportFilter(sport);
+                  setShowAll(false);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  sportFilter === sport
+                    ? "bg-[#7AC143] text-[#183800]"
+                    : "bg-[var(--bg-surface-low)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {translateFilter(sport, lang)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          tab === "completed" &&
+          historySummary.played > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-[#7AC143]/20 text-[#135604] dark:text-[#ACF771]">
+                🏆 {t(`Won: ${historySummary.won}`, `জয়: ${historySummary.won}`)}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300">
+                🤝 {t(`Draw/Tie: ${historySummary.draw}`, `ড্র: ${historySummary.draw}`)}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300">
+                {t(`Lost: ${historySummary.lost}`, `হার: ${historySummary.lost}`)}
+              </span>
+            </div>
+          )
+        )}
       </div>
+
+      {!seeMoreHref && tab === "completed" && historySummary.played > 0 && (
+        <div className="flex flex-wrap items-center gap-2.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-4 py-3 text-xs font-bold">
+          <span className="text-[var(--text-muted)] uppercase tracking-wider mr-1">
+            {t("Club Match Record:", "ক্লাবের রেকর্ড:")}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-[var(--bg-surface-low)] text-[var(--text-primary)]">
+            {t(`Played: ${historySummary.played}`, `মোট খেলা: ${historySummary.played}`)}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-[#7AC143]/20 text-[#135604] dark:text-[#ACF771]">
+            🏆 {t(`Won: ${historySummary.won}`, `জয়: ${historySummary.won}`)}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300">
+            🤝 {t(`Draw / Tie: ${historySummary.draw}`, `ড্র / টাই: ${historySummary.draw}`)}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300">
+            {t(`Lost: ${historySummary.lost}`, `হার: ${historySummary.lost}`)}
+          </span>
+        </div>
       )}
 
       {filtered.length === 0 ? (
@@ -223,12 +290,27 @@ export default function MatchesClient({
                         labelBn="খেলা শুরু হতে বাকি"
                         compact
                       />
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#ACF771] text-[#183800]">
-                        <Trophy className="w-3.5 h-3.5" />
-                        {m.resultBadge || t("Completed", "সম্পন্ন")}
-                      </span>
-                    )}
+                    ) : (() => {
+                      const out = computeMatchOutcome(m);
+                      return (
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                            out.outcome === "draw"
+                              ? "bg-amber-400 text-[#183800]"
+                              : out.outcome === "loss"
+                              ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30"
+                              : "bg-[#ACF771] text-[#183800]"
+                          }`}
+                        >
+                          {out.outcome === "draw" ? (
+                            <span>🤝</span>
+                          ) : (
+                            <Trophy className="w-3.5 h-3.5" />
+                          )}
+                          {t(out.badge, out.badgeBn)}
+                        </span>
+                      );
+                    })()}
                   </div>
 
                   <div>
