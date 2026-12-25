@@ -3,9 +3,9 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 const HERO_VIDEO_DESKTOP =
-  "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_1280/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
+  "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_960/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
 const HERO_VIDEO_MOBILE =
-  "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_720/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
+  "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:low,w_480/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
 
 function subscribeToViewport(callback: () => void) {
   window.addEventListener("resize", callback);
@@ -14,13 +14,19 @@ function subscribeToViewport(callback: () => void) {
 
 function getHeroVideoSnapshot(): string | null {
   const nav = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
+    connection?: {
+      saveData?: boolean;
+      effectiveType?: string;
+      downlink?: number;
+    };
   };
   const conn = nav.connection;
   if (
     conn?.saveData ||
     conn?.effectiveType === "slow-2g" ||
-    conn?.effectiveType === "2g"
+    conn?.effectiveType === "2g" ||
+    conn?.effectiveType === "3g" ||
+    (typeof conn?.downlink === "number" && conn.downlink > 0 && conn.downlink < 1.2)
   ) {
     return null;
   }
@@ -28,7 +34,7 @@ function getHeroVideoSnapshot(): string | null {
 }
 
 function getHeroVideoServerSnapshot(): string | null {
-  return HERO_VIDEO_MOBILE;
+  return null;
 }
 
 export default function HeroVideo() {
@@ -101,7 +107,7 @@ export default function HeroVideo() {
       loop
       muted
       playsInline
-      preload="auto"
+      preload="metadata"
       aria-hidden="true"
       className="w-full h-full object-cover object-center pointer-events-none"
     >

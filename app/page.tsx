@@ -24,7 +24,7 @@ import HeroMatchCard from "@/components/HeroMatchCard";
 import TeamLogo from "@/components/TeamLogo";
 import T from "@/components/T";
 
-export const revalidate = 30;
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [players, matches, gallery, members, fields, squadBanner] =

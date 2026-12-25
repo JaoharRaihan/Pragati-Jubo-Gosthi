@@ -72,6 +72,10 @@ export default function RootLayout({
       className={`${radioCanada.variable} ${poppins.variable} ${sourceCodePro.variable} ${barlowCondensed.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body className="min-h-full flex flex-col relative">
         <LanguageProvider>
           <AmbientBackground />
