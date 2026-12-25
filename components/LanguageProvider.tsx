@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 
 export type Lang = "en" | "bn";
 
@@ -16,30 +16,45 @@ const LanguageContext = createContext<LanguageContextValue>({
   t: (en, _bn) => en,
 });
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
+const LANG_EVENT = "pjg-lang-change";
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("pjg-lang");
-      if (saved === "bn" || saved === "en") {
-        setLang(saved);
-      }
-    } catch {
-      // Ignore storage access errors in restricted mobile webviews
-    }
-  }, []);
+function subscribeLang(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(LANG_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(LANG_EVENT, callback);
+  };
+}
+
+function getLangSnapshot(): Lang {
+  try {
+    const saved = localStorage.getItem("pjg-lang");
+    return saved === "bn" ? "bn" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function getLangServerSnapshot(): Lang {
+  return "en";
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const lang = useSyncExternalStore(
+    subscribeLang,
+    getLangSnapshot,
+    getLangServerSnapshot
+  );
 
   const toggleLang = () => {
-    setLang((prev) => {
-      const next: Lang = prev === "en" ? "bn" : "en";
-      try {
-        localStorage.setItem("pjg-lang", next);
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
+    const next: Lang = lang === "en" ? "bn" : "en";
+    try {
+      localStorage.setItem("pjg-lang", next);
+    } catch {
+      // Ignore storage errors in restricted mobile webviews
+    }
+    window.dispatchEvent(new Event(LANG_EVENT));
   };
 
   const t = (en: string, bn: string) => (lang === "bn" ? bn : en);

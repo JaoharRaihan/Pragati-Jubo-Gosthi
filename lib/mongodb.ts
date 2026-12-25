@@ -63,16 +63,18 @@ async function runSeedOnce(): Promise<void> {
   ]);
 
   // Clean up any accidental duplicate seeded members from concurrent cold-starts
-  for (const serial of ["PJG-001", "PJG-002", "PJG-003", "PJG-004"]) {
-    const dupes = await membersCol
-      .find({ serialNo: serial })
-      .sort({ createdAt: 1 })
-      .toArray();
-    if (dupes.length > 1) {
-      const idsToDelete = dupes.slice(1).map((d) => d._id);
-      await membersCol.deleteMany({ _id: { $in: idsToDelete } });
-    }
-  }
+  await Promise.all(
+    ["PJG-001", "PJG-002", "PJG-003", "PJG-004"].map(async (serial) => {
+      const dupes = await membersCol
+        .find({ serialNo: serial })
+        .sort({ createdAt: 1 })
+        .toArray();
+      if (dupes.length > 1) {
+        const idsToDelete = dupes.slice(1).map((d) => d._id);
+        await membersCol.deleteMany({ _id: { $in: idsToDelete } });
+      }
+    })
+  );
 
   const [playerCount, galleryCount, memberCount, fieldCount] =
     await Promise.all([

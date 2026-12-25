@@ -62,7 +62,6 @@ export default function CountdownTimer({
   );
 
   useEffect(() => {
-    setTimeLeft(calcTimeLeft(targetIso));
     const timer = setInterval(() => {
       setTimeLeft(calcTimeLeft(targetIso));
     }, 1000);

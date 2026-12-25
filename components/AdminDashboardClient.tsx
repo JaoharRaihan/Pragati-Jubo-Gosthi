@@ -165,7 +165,7 @@ export default function AdminDashboardClient({
       tParam === "fields" ||
       tParam === "facebook"
     ) {
-      setTab(tParam);
+      queueMicrotask(() => setTab(tParam));
     }
   }, []);
   const [statusMsg, setStatusMsg] = useState<{

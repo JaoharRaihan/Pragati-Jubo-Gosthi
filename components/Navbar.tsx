@@ -3,13 +3,40 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+const THEME_EVENT = "pjg-theme-change";
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
+function getThemeSnapshot(): boolean {
+  try {
+    return localStorage.getItem("pjg-theme") === "dark";
+  } catch {
+    return false;
+  }
+}
+
+function getThemeServerSnapshot(): boolean {
+  return false;
+}
 import { Languages, Menu, X, Sun, Moon } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const isDark = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
   const pathname = usePathname();
   const { lang, toggleLang, t } = useLanguage();
 
@@ -23,20 +50,12 @@ export default function Navbar() {
   ];
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("pjg-theme");
-      if (saved === "dark") {
-        document.documentElement.classList.add("dark");
-        setIsDark(true);
-      }
-    } catch {
-      // Ignore storage access errors in restricted mobile webviews
-    }
-  }, []);
+    document.documentElement.classList.toggle("dark", isDark);
+  }, [isDark]);
 
   const toggleTheme = () => {
     const next = !isDark;
-    setIsDark(next);
+    queueMicrotask(() => window.dispatchEvent(new Event(THEME_EVENT)));
     try {
       if (next) {
         document.documentElement.classList.add("dark");
