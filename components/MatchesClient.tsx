@@ -80,7 +80,7 @@ export default function MatchesClient({
 
   useEffect(() => {
     if (!hasLive && !hasUpcoming) return;
-    const intervalMs = hasLive ? 4000 : 15000;
+    const intervalMs = hasLive ? 4000 : 60000;
     const timer = setInterval(async () => {
       if (document.visibilityState !== "visible") return;
       try {

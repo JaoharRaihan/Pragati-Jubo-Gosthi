@@ -30,7 +30,7 @@ export default function HeroMatchCard({
   const [nextMatch, setNextMatch] = useState<Match>(initialMatch);
 
   useEffect(() => {
-    const intervalMs = nextMatch.status === "live" ? 4000 : 15000;
+    const intervalMs = nextMatch.status === "live" ? 4000 : 60000;
     const timer = setInterval(async () => {
       if (document.visibilityState !== "visible") return;
       try {

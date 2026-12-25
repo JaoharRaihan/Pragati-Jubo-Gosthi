@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getMatchById } from "@/lib/data";
 import BroadcastOverlayClient from "@/components/BroadcastOverlayClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 5;
 
 export default async function MatchOverlayPage({
   params,
