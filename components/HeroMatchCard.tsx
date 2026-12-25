@@ -8,6 +8,7 @@ import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
 import { computeChaseSummary } from "@/lib/overUtils";
+import { fetchMatchesShared } from "@/lib/matchesClientSync";
 
 function pickHeroMatch(matches: Match[]): Match | undefined {
   const live = matches.find((m) => m.status === "live");
@@ -33,17 +34,10 @@ export default function HeroMatchCard({
     const intervalMs = nextMatch.status === "live" ? 4000 : 60000;
     const timer = setInterval(async () => {
       if (document.visibilityState !== "visible") return;
-      try {
-        const res = await fetch("/api/matches");
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.matches)) {
-            const picked = pickHeroMatch(data.matches);
-            if (picked) setNextMatch(picked);
-          }
-        }
-      } catch {
-        // Ignore transient network errors
+      const updated = await fetchMatchesShared();
+      if (updated) {
+        const picked = pickHeroMatch(updated);
+        if (picked) setNextMatch(picked);
       }
     }, intervalMs);
     return () => clearInterval(timer);

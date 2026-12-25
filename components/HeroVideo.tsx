@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const HERO_VIDEO_DESKTOP =
   "https://res.cloudinary.com/x8b058cz/video/upload/f_mp4,q_auto:eco,w_960/v1797691147/pragati-jubo-gosthi/hero/hero-full-video.mp4";
@@ -39,6 +39,7 @@ function getHeroVideoServerSnapshot(): string | null {
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [canLoadVideo, setCanLoadVideo] = useState(false);
   const videoSrc = useSyncExternalStore(
     subscribeToViewport,
     getHeroVideoSnapshot,
@@ -46,8 +47,32 @@ export default function HeroVideo() {
   );
 
   useEffect(() => {
+    if (!videoSrc) return;
+    let cancelled = false;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const enable = () => {
+      if (!cancelled) setCanLoadVideo(true);
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(enable, { timeout: 1200 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(enable, 900);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [videoSrc]);
+
+  useEffect(() => {
     const video = videoRef.current;
-    if (!video || !videoSrc) return;
+    if (!video || !videoSrc || !canLoadVideo) return;
 
     video.muted = true;
     video.defaultMuted = true;
@@ -93,9 +118,9 @@ export default function HeroVideo() {
       window.removeEventListener("touchstart", handleFirstInteraction);
       window.removeEventListener("click", handleFirstInteraction);
     };
-  }, [videoSrc]);
+  }, [videoSrc, canLoadVideo]);
 
-  if (!videoSrc) {
+  if (!videoSrc || !canLoadVideo) {
     return null;
   }
 

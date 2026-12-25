@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Calendar, ExternalLink, MapPin, Star, UserPlus, Users } from "lucide-react";
 import {
   getApprovedMembers,
@@ -12,17 +12,19 @@ import {
 } from "@/lib/data";
 import CountdownTimer from "@/components/CountdownTimer";
 import MatchesClient from "@/components/MatchesClient";
-import PlayersClient from "@/components/PlayersClient";
-import GalleryClient from "@/components/GalleryClient";
-import HeritageTimeline from "@/components/HeritageTimeline";
-import GroundExplorer from "@/components/GroundExplorer";
-import ClubMembersSection from "@/components/ClubMembersSection";
-import CoursesSection from "@/components/CoursesSection";
-// import FacebookHub from "@/components/FacebookHub"; // Hidden until Social & Live Updates is resumed
 import HeroVideo from "@/components/HeroVideo";
 import HeroMatchCard from "@/components/HeroMatchCard";
 import TeamLogo from "@/components/TeamLogo";
 import T from "@/components/T";
+
+const PlayersClient = dynamic(() => import("@/components/PlayersClient"));
+const GalleryClient = dynamic(() => import("@/components/GalleryClient"));
+const HeritageTimeline = dynamic(() => import("@/components/HeritageTimeline"));
+const GroundExplorer = dynamic(() => import("@/components/GroundExplorer"));
+const ClubMembersSection = dynamic(
+  () => import("@/components/ClubMembersSection")
+);
+const CoursesSection = dynamic(() => import("@/components/CoursesSection"));
 
 export const revalidate = 60;
 

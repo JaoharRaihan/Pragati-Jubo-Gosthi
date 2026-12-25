@@ -261,6 +261,7 @@ export async function getPlayers(): Promise<Player[]> {
           status: { $in: ["completed", "live"] },
           playingSquad: { $exists: true, $ne: [] },
         })
+        .project({ playingSquad: 1 })
         .toArray(),
     ]);
     const statsMap = aggregatePlayerMatchStats(
@@ -324,6 +325,7 @@ export async function getPlayerById(idOrSlug: string): Promise<Player | null> {
     const matchDocs = await db
       .collection("matches")
       .find({ status: "completed", playingSquad: { $exists: true, $ne: [] } })
+      .project({ playingSquad: 1 })
       .toArray();
     const statsMap = aggregatePlayerMatchStats(
       matchDocs.map((m) => ({ ...(m as unknown as Match), _id: m._id.toString() }))

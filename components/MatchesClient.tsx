@@ -22,6 +22,7 @@ import { computeMatchOutcome } from "@/lib/overUtils";
 import CountdownTimer from "./CountdownTimer";
 import TeamLogo from "./TeamLogo";
 import { useLanguage } from "./LanguageProvider";
+import { fetchMatchesShared } from "@/lib/matchesClientSync";
 import { translateFilter } from "@/lib/translateLabel";
 
 const SPORTS = [
@@ -83,16 +84,9 @@ export default function MatchesClient({
     const intervalMs = hasLive ? 4000 : 60000;
     const timer = setInterval(async () => {
       if (document.visibilityState !== "visible") return;
-      try {
-        const res = await fetch("/api/matches");
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.matches)) {
-            setLiveMatches(data.matches);
-          }
-        }
-      } catch {
-        // Ignore transient network errors
+      const updated = await fetchMatchesShared();
+      if (updated) {
+        setLiveMatches(updated);
       }
     }, intervalMs);
     return () => clearInterval(timer);

@@ -16,6 +16,7 @@ const radioCanada = Radio_Canada({
   variable: "--font-radio-canada",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+  preload: false,
 });
 
 const poppins = Poppins({
@@ -28,6 +29,7 @@ const sourceCodePro = Source_Code_Pro({
   variable: "--font-source-code-pro",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+  preload: false,
 });
 
 const barlowCondensed = Barlow_Condensed({
