@@ -20,6 +20,7 @@ import {
 import { compressImageFile, formatBytes } from "@/lib/compressImage";
 import {
   computeChaseSummary,
+  computeManOfTheMatch,
   computeMatchOutcome,
   groupBallsIntoOvers,
   isFreeHitNext,
@@ -1201,6 +1202,38 @@ export default function AdminDashboardClient({
           ? `Pragati ${liveTeamScore || "0/0"} (${liveTeamOvers || "0.0 Ov"}) • ${currentMatch?.opponent || "Opponent"} ${liveOppScore || "0/0"} (${liveOppOvers || "0.0 Ov"}) — ${chase?.headline || autoOutcome.badge}`
           : ""));
 
+    let finalSquad = completingSquad;
+    let finalOppSquad = completingOppSquad;
+    if (targetStatus === "completed") {
+      const hasManualMotm =
+        completingSquad.some((p) => p.isMotm) ||
+        completingOppSquad.some((p) => p.isMotm);
+      if (!hasManualMotm) {
+        const autoMotm = computeManOfTheMatch({
+          ...(currentMatch || {}),
+          teamScore: liveTeamScore,
+          teamOvers: liveTeamOvers,
+          opponentScore: liveOppScore,
+          opponentOvers: liveOppOvers,
+          battingTeam: liveBattingTeam,
+          playingSquad: completingSquad,
+          opponentSquad: completingOppSquad,
+          resultBadge: finalResultBadge,
+        });
+        if (autoMotm) {
+          if (autoMotm.team === "pragati") {
+            finalSquad = completingSquad.map((p) =>
+              p.playerId === autoMotm.playerId ? { ...p, isMotm: true } : p
+            );
+          } else {
+            finalOppSquad = completingOppSquad.map((p) =>
+              p.playerId === autoMotm.playerId ? { ...p, isMotm: true } : p
+            );
+          }
+        }
+      }
+    }
+
     const res = await fetch(`/api/matches/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -1223,8 +1256,8 @@ export default function AdminDashboardClient({
         recentBalls: liveRecentBalls,
         scoreSummary: finalScoreSummary,
         resultBadge: finalResultBadge,
-        playingSquad: completingSquad,
-        opponentSquad: completingOppSquad,
+        playingSquad: finalSquad,
+        opponentSquad: finalOppSquad,
       }),
     });
     if (res.ok) {

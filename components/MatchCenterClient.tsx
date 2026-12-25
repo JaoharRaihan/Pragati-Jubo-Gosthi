@@ -18,6 +18,7 @@ import type { Match, MatchPlayerStat } from "@/lib/types";
 import { getPlayerSlug } from "@/lib/playerSlug";
 import {
   computeChaseSummary,
+  computeManOfTheMatch,
   computeMatchOutcome,
   groupBallsIntoOvers,
   isFreeHitNext,
@@ -398,13 +399,16 @@ export default function MatchCenterClient({
         {/* Bowling Figures (Always visible for Cricket) */}
         {isCricket && (
           <div className="rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm">
-            <div className="px-4 py-3 bg-[var(--bg-surface-low)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
-              <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-[var(--text-primary)]">
+            <div className="px-4 py-3 bg-gradient-to-r from-[#0B3502] to-[#142619] text-white flex items-center justify-between gap-2">
+              <h3 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase tracking-wide text-lg text-white">
                 {t(
-                  `${bowlingTeamName} — Bowling & Wickets`,
-                  `${bowlingTeamName} — বোলিং ও উইকেট`
+                  `${bowlingTeamName} — Bowling`,
+                  `${bowlingTeamName} — বোলিং`
                 )}
               </h3>
+              <span className="text-[11px] text-white/70 font-semibold">
+                {t("Wickets & Economy", "উইকেট ও ইকোনমি")}
+              </span>
             </div>
             {bowlers.length === 0 ? (
               <p className="p-4 text-xs sm:text-sm text-[var(--text-muted)]">
@@ -428,23 +432,38 @@ export default function MatchCenterClient({
                     </tr>
                   </thead>
                   <tbody>
-                    {bowlers.map((p) => (
-                      <tr
-                        key={`bowl-${p.playerId}-${p.playerName}`}
-                        className="border-b border-[var(--border-subtle)]/60 hover:bg-[var(--bg-surface-low)] transition-colors"
-                      >
-                        <td className="py-2.5 px-3 sm:px-4 font-semibold text-[var(--text-primary)]">
-                          {!isHomeTeam ? (
-                            <Link
-                              href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
-                              className="hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
-                            >
-                              #{p.jerseyNumber} {p.playerName}
-                            </Link>
-                          ) : (
-                            <span>{p.playerName}</span>
-                          )}
-                        </td>
+                    {bowlers.map((p) => {
+                      const isBowlingNow =
+                        match.status === "live" &&
+                        p.playerName === match.bowlerName;
+                      return (
+                        <tr
+                          key={`bowl-${p.playerId}-${p.playerName}`}
+                          className={`border-b border-[var(--border-subtle)]/60 transition-colors ${
+                            isBowlingNow
+                              ? "bg-[#7AC143]/10 hover:bg-[#7AC143]/15"
+                              : "hover:bg-[var(--bg-surface-low)]"
+                          }`}
+                        >
+                          <td className="py-2.5 px-3 sm:px-4 font-semibold text-[var(--text-primary)]">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {!isHomeTeam ? (
+                                <Link
+                                  href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
+                                  className="hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
+                                >
+                                  #{p.jerseyNumber} {p.playerName}
+                                </Link>
+                              ) : (
+                                <span>{p.playerName}</span>
+                              )}
+                              {isBowlingNow && (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-[#135604] text-[#ACF771]">
+                                  ⚾ {t("Bowling", "বোলিং")}
+                                </span>
+                              )}
+                            </div>
+                          </td>
                         <td className="py-2.5 px-2.5 text-right tabular-nums text-[var(--text-muted)]">
                           {p.oversBowled || "0"}
                         </td>
@@ -458,7 +477,8 @@ export default function MatchCenterClient({
                           {calcEconomy(p.runsConceded, p.oversBowled)}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -980,6 +1000,111 @@ export default function MatchCenterClient({
         )}
       </section>
 
+      {/* Man of the Match Spotlight + Key Performers */}
+      {(() => {
+        const motm = computeManOfTheMatch(match);
+        const topHomeBat = [...squad].sort((a, b) => (b.runs || 0) - (a.runs || 0))[0];
+        const topOppBat = [...oppSquad].sort((a, b) => (b.runs || 0) - (a.runs || 0))[0];
+        const topHomeBowl = [...squad].sort((a, b) => (b.wickets || 0) - (a.wickets || 0) || (a.runsConceded || 0) - (b.runsConceded || 0))[0];
+        const topOppBowl = [...oppSquad].sort((a, b) => (b.wickets || 0) - (a.wickets || 0) || (a.runsConceded || 0) - (b.runsConceded || 0))[0];
+        const hasPerformers =
+          (topHomeBat && (topHomeBat.runs || 0) > 0) ||
+          (topOppBat && (topOppBat.runs || 0) > 0);
+
+        if (!motm && !hasPerformers) return null;
+
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {motm && (
+              <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#0B3502] via-[#124508] to-[#081A10] border-2 border-[#FACC15]/70 p-4 sm:p-5 text-white shadow-lg flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-1 min-w-0">
+                  <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#183800] text-[10px] font-black uppercase tracking-wider">
+                    🏆{" "}
+                    {match.status === "completed"
+                      ? t("Man of the Match", "ম্যান অব দ্য ম্যাচ")
+                      : t("Current MVP Leader", "বর্তমান সেরা খেলোয়াড়")}
+                  </span>
+                  {motm.team === "pragati" ? (
+                    <Link
+                      href={`/players/${getPlayerSlug(motm.playerName, motm.playerId)}`}
+                      className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-2xl sm:text-3xl text-[#FDE047] hover:underline truncate mt-1"
+                    >
+                      #{motm.jerseyNumber} {motm.playerName}
+                    </Link>
+                  ) : (
+                    <p className="font-[family-name:var(--font-barlow-condensed)] font-extrabold uppercase text-2xl sm:text-3xl text-[#FDE047] truncate mt-1">
+                      {motm.playerName}
+                    </p>
+                  )}
+                  <p className="text-xs text-[#D6E2CB] font-medium">
+                    {motm.teamName} • {t(motm.summary, motm.summaryBn)}
+                  </p>
+                </div>
+                <div className="shrink-0 text-center rounded-xl bg-black/35 border border-[#FACC15]/40 px-3 py-2">
+                  <p className="text-[10px] font-bold uppercase text-white/70">
+                    MVP
+                  </p>
+                  <p className="font-[family-name:var(--font-barlow-condensed)] font-black text-2xl text-[#ACF771] leading-none">
+                    {motm.points}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {hasPerformers && (
+              <div
+                className={`${
+                  motm ? "lg:col-span-7" : "lg:col-span-12"
+                } rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3`}
+              >
+                <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#387200] dark:text-[#91DA59]">
+                    {t("Pragati Top Performers", "প্রগতির সেরা পারফর্মার")}
+                  </span>
+                  <p className="text-xs font-bold text-[var(--text-primary)] truncate">
+                    🏏{" "}
+                    {topHomeBat && (topHomeBat.runs || 0) > 0
+                      ? `${topHomeBat.playerName} — ${topHomeBat.runs}(${topHomeBat.ballsFaced || 0})`
+                      : "—"}
+                  </p>
+                  <p className="text-xs font-semibold text-[var(--text-secondary)] truncate">
+                    ⚾{" "}
+                    {topHomeBowl &&
+                    ((topHomeBowl.wickets || 0) > 0 ||
+                      (topHomeBowl.oversBowled || "") !== "")
+                      ? `${topHomeBowl.playerName} — ${topHomeBowl.wickets || 0}W/${topHomeBowl.runsConceded || 0}R (${topHomeBowl.oversBowled || "0.0"})`
+                      : "—"}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3 flex flex-col gap-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    {t(
+                      `${match.opponent} Top Performers`,
+                      `${match.opponent} সেরা পারফর্মার`
+                    )}
+                  </span>
+                  <p className="text-xs font-bold text-[var(--text-primary)] truncate">
+                    🏏{" "}
+                    {topOppBat && (topOppBat.runs || 0) > 0
+                      ? `${topOppBat.playerName} — ${topOppBat.runs}(${topOppBat.ballsFaced || 0})`
+                      : "—"}
+                  </p>
+                  <p className="text-xs font-semibold text-[var(--text-secondary)] truncate">
+                    ⚾{" "}
+                    {topOppBowl &&
+                    ((topOppBowl.wickets || 0) > 0 ||
+                      (topOppBowl.oversBowled || "") !== "")
+                      ? `${topOppBowl.playerName} — ${topOppBowl.wickets || 0}W/${topOppBowl.runsConceded || 0}R (${topOppBowl.oversBowled || "0.0"})`
+                      : "—"}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Cricbuzz Tabs: Pragati Innings | Opponent Innings | Playing XI */}
       <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl sm:rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] self-start max-w-full">
         <button
@@ -991,7 +1116,8 @@ export default function MatchCenterClient({
               : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           }`}
         >
-          {t("Pragati Innings", "প্রগতি ইনিংস")}
+          {t("Pragati", "প্রগতি")}
+          {match.teamScore ? ` (${match.teamScore})` : ""}
         </button>
         <button
           type="button"
@@ -1003,6 +1129,7 @@ export default function MatchCenterClient({
           }`}
         >
           {t(match.opponent, match.opponentBn || match.opponent)}
+          {match.opponentScore ? ` (${match.opponentScore})` : ""}
         </button>
         <button
           type="button"
