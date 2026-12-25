@@ -2824,29 +2824,47 @@ export default function AdminDashboardClient({
                           </div>
 
                           {/* Both Teams Live Score Summary Bar in Admin */}
-                          <div className="rounded-xl bg-[#0B220E] text-white px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-[#ACF771]">
-                                Pragati:
+                          <div className="rounded-2xl bg-gradient-to-r from-[#06220A] via-[#0E3912] to-[#081A10] border border-[#4ADE80]/45 text-white px-3.5 py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+                            <div className="flex flex-col items-start min-w-0">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#ACF771] flex items-center gap-1 truncate max-w-full">
+                                {t("Pragati", "প্রগতি")}
+                                {liveBattingTeam === "pragati" && (
+                                  <span className="px-1 py-0.2 rounded bg-[#7AC143] text-[#183800] text-[9px]">
+                                    🏏
+                                  </span>
+                                )}
                               </span>
-                              <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-[#FDE047]">
-                                {liveTeamScore || "0/0"}
-                              </span>
-                              <span className="text-white/70">
-                                ({liveTeamOvers || "0.0 Ov"})
-                              </span>
+                              <div className="flex items-baseline gap-1.5 flex-wrap mt-0.5">
+                                <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-xl sm:text-2xl leading-none text-[#FDE047] tabular-nums">
+                                  {liveTeamScore || "0/0"}
+                                </span>
+                                <span className="font-[family-name:var(--font-source-code-pro)] text-[11px] text-white/75 tabular-nums">
+                                  ({liveTeamOvers || "0.0 Ov"})
+                                </span>
+                              </div>
                             </div>
-                            <span className="text-white/40 font-bold">VS</span>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-white">
-                                {m.opponent}:
+
+                            <span className="w-8 h-8 rounded-full bg-[#135604] border border-[#7AC143] text-white font-black text-[10px] flex items-center justify-center shrink-0 shadow">
+                              VS
+                            </span>
+
+                            <div className="flex flex-col items-end text-right min-w-0">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-white/80 flex items-center gap-1 truncate max-w-full">
+                                {liveBattingTeam === "opponent" && (
+                                  <span className="px-1 py-0.2 rounded bg-[#7AC143] text-[#183800] text-[9px]">
+                                    🏏
+                                  </span>
+                                )}
+                                <span className="truncate">{m.opponent}</span>
                               </span>
-                              <span className="font-[family-name:var(--font-source-code-pro)] font-bold text-[#FDE047]">
-                                {liveOppScore || "0/0"}
-                              </span>
-                              <span className="text-white/70">
-                                ({liveOppOvers || "0.0 Ov"})
-                              </span>
+                              <div className="flex items-baseline justify-end gap-1.5 flex-wrap mt-0.5">
+                                <span className="font-[family-name:var(--font-barlow-condensed)] font-black text-xl sm:text-2xl leading-none text-[#FDE047] tabular-nums">
+                                  {liveOppScore || "0/0"}
+                                </span>
+                                <span className="font-[family-name:var(--font-source-code-pro)] text-[11px] text-white/75 tabular-nums">
+                                  ({liveOppOvers || "0.0 Ov"})
+                                </span>
+                              </div>
                             </div>
                           </div>
 
