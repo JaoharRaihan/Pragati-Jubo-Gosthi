@@ -1399,6 +1399,117 @@ export default function AdminDashboardClient({
     }
   };
 
+  const handleResetMatchToUpcoming = async (id: string) => {
+    const confirmed = window.confirm(
+      t(
+        "Turn OFF Live and reset this match back to Upcoming (0/0)? Selected Playing XI will be kept.",
+        "লাইভ বন্ধ করে ম্যাচটি আবার আসন্ন (Upcoming) অবস্থায় ফিরিয়ে নিতে চান? নির্বাচিত একাদশ ঠিক থাকবে।"
+      )
+    );
+    if (!confirmed) return;
+
+    const resetRoster = (roster: MatchPlayerStat[]): MatchPlayerStat[] =>
+      roster.map((p) => ({
+        playerId: p.playerId,
+        playerName: p.playerName,
+        jerseyNumber: p.jerseyNumber,
+        runs: 0,
+        ballsFaced: 0,
+        dots: 0,
+        ones: 0,
+        twos: 0,
+        threes: 0,
+        fours: 0,
+        sixes: 0,
+        isOut: false,
+        dismissalText: "",
+        oversBowled: "",
+        runsConceded: 0,
+        wickets: 0,
+        catches: 0,
+        runOuts: 0,
+        stumpings: 0,
+        goals: 0,
+        assists: 0,
+        isMotm: false,
+      }));
+
+    const resetHome = resetRoster(completingSquad);
+    const resetOpp = resetRoster(completingOppSquad);
+
+    const res = await fetch(`/api/matches/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        status: "upcoming",
+        teamScore: "",
+        teamOvers: "",
+        teamExtras: 0,
+        opponentScore: "",
+        opponentOvers: "",
+        opponentExtras: 0,
+        battingTeam: "pragati",
+        strikerName: "",
+        nonStrikerName: "",
+        bowlerName: "",
+        recentBalls: [],
+        tossInfo: "",
+        liveNote: "",
+        scoreSummary: "",
+        resultBadge: "",
+        playingSquad: resetHome,
+        opponentSquad: resetOpp,
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      setMatches((prev) =>
+        prev.map((m) =>
+          m._id === id
+            ? data.match || {
+                ...m,
+                status: "upcoming",
+                teamScore: "",
+                teamOvers: "",
+                teamExtras: 0,
+                opponentScore: "",
+                opponentOvers: "",
+                opponentExtras: 0,
+                recentBalls: [],
+                playingSquad: resetHome,
+                opponentSquad: resetOpp,
+              }
+            : m
+        )
+      );
+      setCompletingId(null);
+      setLiveTeamScore("");
+      setLiveTeamOvers("");
+      setLiveTeamExtras("0");
+      setLiveOppScore("");
+      setLiveOppOvers("");
+      setLiveOppExtras("0");
+      setLiveRecentBalls([]);
+      setLiveStrikerId("");
+      setLiveNonStrikerId("");
+      setLiveBowlerId("");
+      setLiveTossInfo("");
+      setLiveNote("");
+      setScoreSummary("");
+      setResultBadge("");
+      notify(
+        "ok",
+        t(
+          "Live turned OFF. Match is back to Upcoming!",
+          "লাইভ বন্ধ করা হয়েছে। ম্যাচটি আবার আসন্ন (Upcoming) তালিকায় গেছে!"
+        )
+      );
+    } else {
+      notify("err", "Failed to turn off live.");
+    }
+  };
+
   const handleDeleteMatch = async (id: string) => {
     const res = await fetch(`/api/matches/${id}`, { method: "DELETE" });
     if (res.ok) {
@@ -4750,6 +4861,15 @@ export default function AdminDashboardClient({
                           "ম্যাচ শেষ ও ফলাফল সংরক্ষণ"
                         )}
                       </button>
+                      {m.status === "live" && (
+                        <button
+                          type="button"
+                          onClick={() => handleResetMatchToUpcoming(m._id!)}
+                          className="px-3.5 py-2 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 cursor-pointer"
+                        >
+                          {t("Off Live (Reset to Upcoming)", "লাইভ বন্ধ করুন (আসন্ন)")}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setCompletingId(null)}
