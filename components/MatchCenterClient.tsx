@@ -275,36 +275,43 @@ export default function MatchCenterClient({
                               }`}
                             >
                               <td className="py-2.5 px-3 sm:px-4 font-semibold text-[var(--text-primary)]">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  {isHomeTeam ? (
-                                    <Link
-                                      href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
-                                      className="inline-flex items-center gap-1.5 hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
-                                    >
-                                      <span className="font-[family-name:var(--font-source-code-pro)] text-[11px] text-[#387200] dark:text-[#91DA59]">
-                                        #{p.jerseyNumber}
-                                      </span>
+                                <div className="flex flex-col gap-0.5">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {isHomeTeam ? (
+                                      <Link
+                                        href={`/players/${getPlayerSlug(p.playerName, p.playerId)}`}
+                                        className="inline-flex items-center gap-1.5 hover:text-[#387200] dark:hover:text-[#91DA59] hover:underline"
+                                      >
+                                        <span className="font-[family-name:var(--font-source-code-pro)] text-[11px] text-[#387200] dark:text-[#91DA59]">
+                                          #{p.jerseyNumber}
+                                        </span>
+                                        <span>{p.playerName}</span>
+                                      </Link>
+                                    ) : (
                                       <span>{p.playerName}</span>
-                                    </Link>
-                                  ) : (
-                                    <span>{p.playerName}</span>
-                                  )}
-                                  {p.isOut === true && isCricket && (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-600 dark:text-red-400">
-                                      out
-                                    </span>
-                                  )}
-                                  {isBattingNow && (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-[#135604] text-[#ACF771]">
-                                      {p.playerName === match.strikerName
-                                        ? "Batting*"
-                                        : "Batting"}
-                                    </span>
-                                  )}
-                                  {p.isMotm && (
-                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
-                                      <Star className="w-2.5 h-2.5 fill-current" />
-                                      MOTM
+                                    )}
+                                    {p.isOut === true && isCricket && !p.dismissalText && (
+                                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-600 dark:text-red-400">
+                                        out
+                                      </span>
+                                    )}
+                                    {isBattingNow && (
+                                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-[#135604] text-[#ACF771]">
+                                        {p.playerName === match.strikerName
+                                          ? "Batting*"
+                                          : "Batting"}
+                                      </span>
+                                    )}
+                                    {p.isMotm && (
+                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
+                                        <Star className="w-2.5 h-2.5 fill-current" />
+                                        MOTM
+                                      </span>
+                                    )}
+                                  </div>
+                                  {isCricket && (p.dismissalText || (!p.isOut && ((p.ballsFaced || 0) > 0 || isBattingNow))) && (
+                                    <span className="text-[11px] font-normal text-[var(--text-muted)]">
+                                      {p.dismissalText ? p.dismissalText : "not out"}
                                     </span>
                                   )}
                                 </div>
@@ -337,6 +344,11 @@ export default function MatchCenterClient({
                                   </td>
                                   <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
                                     {p.catches ?? 0}
+                                    {(p.runOuts || 0) > 0 && (
+                                      <span className="ml-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                        +{p.runOuts}RO
+                                      </span>
+                                    )}
                                   </td>
                                 </>
                               ) : (

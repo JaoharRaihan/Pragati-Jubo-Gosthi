@@ -60,6 +60,19 @@ export async function POST(req: NextRequest) {
       isCaptain: Boolean(body.isCaptain),
       isLegend: Boolean(body.isLegend),
       matchesPlayed: Number(body.matchesPlayed) || 0,
+      baseStats:
+        body.baseStats && typeof body.baseStats === "object"
+          ? {
+              runs: Math.max(0, Number(body.baseStats.runs) || 0),
+              wickets: Math.max(0, Number(body.baseStats.wickets) || 0),
+              catches: Math.max(0, Number(body.baseStats.catches) || 0),
+              runOuts: Math.max(0, Number(body.baseStats.runOuts) || 0),
+              stumpings: Math.max(0, Number(body.baseStats.stumpings) || 0),
+              goals: Math.max(0, Number(body.baseStats.goals) || 0),
+              assists: Math.max(0, Number(body.baseStats.assists) || 0),
+              motm: Math.max(0, Number(body.baseStats.motm) || 0),
+            }
+          : undefined,
       joinedYear: Number(body.joinedYear) || new Date().getFullYear(),
       highlights: String(body.highlights || "").trim(),
       highlightsBn: body.highlightsBn ? String(body.highlightsBn).trim() : "",

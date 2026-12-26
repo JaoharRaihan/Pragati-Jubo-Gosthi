@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
+import { revalidateClubPaths } from "@/lib/revalidateClub";
 
 export async function PATCH(
   req: NextRequest,
@@ -31,6 +32,7 @@ export async function PATCH(
       "isCaptain",
       "isLegend",
       "matchesPlayed",
+      "baseStats",
       "joinedYear",
       "highlights",
       "highlightsBn",
@@ -41,7 +43,21 @@ export async function PATCH(
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) {
-        updateFields[key] = body[key];
+        if (key === "baseStats" && body[key] && typeof body[key] === "object") {
+          const b = body[key] as Record<string, unknown>;
+          updateFields.baseStats = {
+            runs: Math.max(0, Number(b.runs) || 0),
+            wickets: Math.max(0, Number(b.wickets) || 0),
+            catches: Math.max(0, Number(b.catches) || 0),
+            runOuts: Math.max(0, Number(b.runOuts) || 0),
+            stumpings: Math.max(0, Number(b.stumpings) || 0),
+            goals: Math.max(0, Number(b.goals) || 0),
+            assists: Math.max(0, Number(b.assists) || 0),
+            motm: Math.max(0, Number(b.motm) || 0),
+          };
+        } else {
+          updateFields[key] = body[key];
+        }
       }
     }
 
@@ -53,6 +69,8 @@ export async function PATCH(
         { $set: updateFields },
         { returnDocument: "after" }
       );
+
+    revalidateClubPaths();
 
     return NextResponse.json({
       ok: true,

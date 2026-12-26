@@ -21,9 +21,22 @@ export interface PlayerMatchLogEntry {
   runs?: number;
   wickets?: number;
   catches?: number;
+  runOuts?: number;
+  stumpings?: number;
   goals?: number;
   assists?: number;
   isMotm?: boolean;
+}
+
+export interface PlayerBaseStats {
+  runs?: number;
+  wickets?: number;
+  catches?: number;
+  runOuts?: number;
+  stumpings?: number;
+  goals?: number;
+  assists?: number;
+  motm?: number;
 }
 
 export interface PlayerMatchStats {
@@ -31,6 +44,8 @@ export interface PlayerMatchStats {
   runs: number;
   wickets: number;
   catches: number;
+  runOuts: number;
+  stumpings: number;
   goals: number;
   assists: number;
   motm: number;
@@ -50,6 +65,7 @@ export interface Player {
   isLegend?: boolean;
   matchesPlayed: number;
   baseMatchesPlayed?: number;
+  baseStats?: PlayerBaseStats;
   matchStats?: PlayerMatchStats;
   highlights: string;
   highlightsBn?: string;
@@ -103,10 +119,13 @@ export interface MatchPlayerStat {
   fours?: number;
   sixes?: number;
   isOut?: boolean;
+  dismissalText?: string;
   oversBowled?: string;
   runsConceded?: number;
   wickets?: number;
   catches?: number;
+  runOuts?: number;
+  stumpings?: number;
   goals?: number;
   assists?: number;
   isMotm?: boolean;

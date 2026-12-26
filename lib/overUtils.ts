@@ -291,6 +291,14 @@ export function computeManOfTheMatch(
       parts.push(`${p.catches}C`);
       partsBn.push(`${p.catches} ক্যাচ`);
     }
+    if ((p.runOuts || 0) > 0) {
+      parts.push(`${p.runOuts}RO`);
+      partsBn.push(`${p.runOuts} রান আউট`);
+    }
+    if ((p.stumpings || 0) > 0) {
+      parts.push(`${p.stumpings}ST`);
+      partsBn.push(`${p.stumpings} স্টাম্পিং`);
+    }
     if ((p.goals || 0) > 0) {
       parts.push(`${p.goals}G`);
       partsBn.push(`${p.goals} গোল`);
@@ -316,6 +324,8 @@ export function computeManOfTheMatch(
     const sixes = p.sixes || 0;
     const wkts = p.wickets || 0;
     const catches = p.catches || 0;
+    const runOuts = p.runOuts || 0;
+    const stumpings = p.stumpings || 0;
     const runsConceded = p.runsConceded || 0;
     const overs = oversToBalls(p.oversBowled) / 6;
 
@@ -342,8 +352,8 @@ export function computeManOfTheMatch(
       else if (eco >= 12) pts -= 8;
     }
 
-    // Fielding & non-cricket sports
-    pts += catches * 10;
+    // Fielding & non-cricket sports (ICC / Cricbuzz MVP: Catch = 10, Run-Out = 10, Stumping = 10)
+    pts += catches * 10 + runOuts * 10 + stumpings * 10;
     pts += (p.goals || 0) * 25 + (p.assists || 0) * 15;
 
     // Winning team bonus
@@ -415,6 +425,8 @@ export function computeManOfTheMatch(
       (p.runs || 0) > 0 ||
       (p.wickets || 0) > 0 ||
       (p.catches || 0) > 0 ||
+      (p.runOuts || 0) > 0 ||
+      (p.stumpings || 0) > 0 ||
       (p.goals || 0) > 0 ||
       (p.assists || 0) > 0;
     if (!hasStats) continue;

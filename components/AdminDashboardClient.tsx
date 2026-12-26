@@ -274,8 +274,10 @@ export default function AdminDashboardClient({
   const [overJustEnded, setOverJustEnded] = useState(false);
   const [lastOverBowlerId, setLastOverBowlerId] = useState("");
   const [extraDrawer, setExtraDrawer] = useState<
-    null | "wd" | "nb" | "bye" | "out"
+    null | "wd" | "nb" | "bye" | "out" | "wicket"
   >(null);
+  const [wicketFielderId, setWicketFielderId] = useState("");
+  const [roFielderId, setRoFielderId] = useState("");
   const [scorerSubTab, setScorerSubTab] = useState<
     "scorer" | "squad" | "analysis" | "info"
   >("scorer");
@@ -310,6 +312,13 @@ export default function AdminDashboardClient({
   const [pIsCaptain, setPIsCaptain] = useState(false);
   const [pIsLegend, setPIsLegend] = useState(false);
   const [pMatches, setPMatches] = useState("0");
+  const [pBaseRuns, setPBaseRuns] = useState("0");
+  const [pBaseWickets, setPBaseWickets] = useState("0");
+  const [pBaseCatches, setPBaseCatches] = useState("0");
+  const [pBaseRunOuts, setPBaseRunOuts] = useState("0");
+  const [pBaseGoals, setPBaseGoals] = useState("0");
+  const [pBaseAssists, setPBaseAssists] = useState("0");
+  const [pBaseMotm, setPBaseMotm] = useState("0");
   const [pJoinedYear, setPJoinedYear] = useState(
     String(new Date().getFullYear())
   );
@@ -794,6 +803,8 @@ export default function AdminDashboardClient({
     setOverJustEnded(false);
     setLastOverBowlerId("");
     setExtraDrawer(null);
+    setWicketFielderId("");
+    setRoFielderId("");
     setScorerSubTab("scorer");
     setCompletingSquad(m.playingSquad || []);
     setCompletingOppSquad(m.opponentSquad || []);
@@ -901,7 +912,18 @@ export default function AdminDashboardClient({
   const recordLiveBall = (
     matchId: string,
     ballType: string,
-    options?: { outTarget?: "striker" | "nonStriker" }
+    options?: {
+      outTarget?: "striker" | "nonStriker";
+      dismissalKind?:
+        | "bowled"
+        | "caught"
+        | "lbw"
+        | "stumped"
+        | "hitwicket"
+        | "runout"
+        | "retired";
+      fielderId?: string;
+    }
   ) => {
     setLiveUndoStack((prev) => [
       ...prev.slice(-19),
@@ -979,6 +1001,42 @@ export default function AdminDashboardClient({
     let nextSquad = completingSquad;
     let nextOppSquad = completingOppSquad;
 
+    const fieldingRoster =
+      liveBattingTeam === "pragati" ? completingOppSquad : completingSquad;
+    const bowlerName =
+      fieldingRoster.find((p) => p.playerId === liveBowlerId)?.playerName || "";
+    const fielderName = options?.fielderId
+      ? fieldingRoster.find((p) => p.playerId === options.fielderId)?.playerName || ""
+      : "";
+
+    let dismissalText = "";
+    if (isTeamWicket) {
+      const kind = options?.dismissalKind || (isRunOut ? "runout" : isRetireOut ? "retired" : "bowled");
+      if (kind === "caught") {
+        if (options?.fielderId && options.fielderId === liveBowlerId && bowlerName) {
+          dismissalText = `c & b ${bowlerName}`;
+        } else if (fielderName) {
+          dismissalText = `c ${fielderName} b ${bowlerName || "Bowler"}`;
+        } else {
+          dismissalText = `c b ${bowlerName || "Bowler"}`;
+        }
+      } else if (kind === "stumped") {
+        dismissalText = fielderName
+          ? `st ${fielderName} b ${bowlerName || "Bowler"}`
+          : `st b ${bowlerName || "Bowler"}`;
+      } else if (kind === "lbw") {
+        dismissalText = bowlerName ? `lbw b ${bowlerName}` : "lbw";
+      } else if (kind === "hitwicket") {
+        dismissalText = bowlerName ? `hit wicket b ${bowlerName}` : "hit wicket";
+      } else if (kind === "runout" || isRunOut) {
+        dismissalText = fielderName ? `run out (${fielderName})` : "run out";
+      } else if (kind === "retired" || isRetireOut) {
+        dismissalText = "retired out";
+      } else {
+        dismissalText = bowlerName ? `b ${bowlerName}` : "bowled";
+      }
+    }
+
     const updateBatRoster = (roster: MatchPlayerStat[]) =>
       roster.map((p) => {
         let next = p;
@@ -996,25 +1054,39 @@ export default function AdminDashboardClient({
           };
         }
         if (isTeamWicket && p.playerId === outPlayerId) {
-          next = { ...next, isOut: true };
+          next = {
+            ...next,
+            isOut: true,
+            ...(dismissalText ? { dismissalText } : {}),
+          };
         }
         return next;
       });
 
     const updateBowlRoster = (roster: MatchPlayerStat[]) =>
-      roster.map((p) =>
-        p.playerId === liveBowlerId
-          ? {
-              ...p,
-              oversBowled: isLegal
-                ? incrementOvers(p.oversBowled || "0.0")
-                : p.oversBowled || "0.0",
-              runsConceded:
-                (p.runsConceded || 0) + (isBye ? 0 : runsToAdd),
-              wickets: (p.wickets || 0) + (isBowlerWicket ? 1 : 0),
-            }
-          : p
-      );
+      roster.map((p) => {
+        let next = p;
+        if (liveBowlerId && p.playerId === liveBowlerId) {
+          next = {
+            ...next,
+            oversBowled: isLegal
+              ? incrementOvers(next.oversBowled || "0.0")
+              : next.oversBowled || "0.0",
+            runsConceded: (next.runsConceded || 0) + (isBye ? 0 : runsToAdd),
+            wickets: (next.wickets || 0) + (isBowlerWicket ? 1 : 0),
+          };
+        }
+        if (options?.fielderId && p.playerId === options.fielderId) {
+          if (options.dismissalKind === "caught") {
+            next = { ...next, catches: (next.catches || 0) + 1 };
+          } else if (options.dismissalKind === "stumped") {
+            next = { ...next, stumpings: (next.stumpings || 0) + 1 };
+          } else if (options.dismissalKind === "runout" || isRunOut) {
+            next = { ...next, runOuts: (next.runOuts || 0) + 1 };
+          }
+        }
+        return next;
+      });
 
     if (liveBattingTeam === "pragati") {
       const cur = parseScorePair(liveTeamScore);
@@ -1026,7 +1098,7 @@ export default function AdminDashboardClient({
         nextTeamExtras = String((Number(liveTeamExtras) || 0) + extrasToAdd);
       }
       nextSquad = updateBatRoster(completingSquad);
-      if (liveBowlerId && !isRetireOut && !isRetireHurt) {
+      if ((liveBowlerId || options?.fielderId) && !isRetireOut && !isRetireHurt) {
         nextOppSquad = updateBowlRoster(completingOppSquad);
       }
     } else {
@@ -1039,7 +1111,7 @@ export default function AdminDashboardClient({
         nextOppExtras = String((Number(liveOppExtras) || 0) + extrasToAdd);
       }
       nextOppSquad = updateBatRoster(completingOppSquad);
-      if (liveBowlerId && !isRetireOut && !isRetireHurt) {
+      if ((liveBowlerId || options?.fielderId) && !isRetireOut && !isRetireHurt) {
         nextSquad = updateBowlRoster(completingSquad);
       }
     }
@@ -1080,6 +1152,8 @@ export default function AdminDashboardClient({
     }
 
     setExtraDrawer(null);
+    setWicketFielderId("");
+    setRoFielderId("");
     setOverJustEnded(endedOver);
     const nextRecentBalls = [...liveRecentBalls.slice(-119), ballType];
 
@@ -1347,6 +1421,13 @@ export default function AdminDashboardClient({
     setPIsCaptain(Boolean(p.isCaptain));
     setPIsLegend(Boolean(p.isLegend));
     setPMatches(String(p.baseMatchesPlayed ?? p.matchesPlayed ?? 0));
+    setPBaseRuns(String(p.baseStats?.runs ?? 0));
+    setPBaseWickets(String(p.baseStats?.wickets ?? 0));
+    setPBaseCatches(String(p.baseStats?.catches ?? 0));
+    setPBaseRunOuts(String(p.baseStats?.runOuts ?? 0));
+    setPBaseGoals(String(p.baseStats?.goals ?? 0));
+    setPBaseAssists(String(p.baseStats?.assists ?? 0));
+    setPBaseMotm(String(p.baseStats?.motm ?? 0));
     setPJoinedYear(
       String(p.joinedYear || new Date(p.createdAt).getFullYear())
     );
@@ -1367,6 +1448,13 @@ export default function AdminDashboardClient({
     setPRole("");
     setPRoleBn("");
     setPMatches("0");
+    setPBaseRuns("0");
+    setPBaseWickets("0");
+    setPBaseCatches("0");
+    setPBaseRunOuts("0");
+    setPBaseGoals("0");
+    setPBaseAssists("0");
+    setPBaseMotm("0");
     setPJoinedYear(String(new Date().getFullYear()));
     setPHighlights("");
     setPBio("");
@@ -1403,6 +1491,15 @@ export default function AdminDashboardClient({
             isCaptain: pIsCaptain,
             isLegend: pIsLegend,
             matchesPlayed: Number(pMatches) || 0,
+            baseStats: {
+              runs: Number(pBaseRuns) || 0,
+              wickets: Number(pBaseWickets) || 0,
+              catches: Number(pBaseCatches) || 0,
+              runOuts: Number(pBaseRunOuts) || 0,
+              goals: Number(pBaseGoals) || 0,
+              assists: Number(pBaseAssists) || 0,
+              motm: Number(pBaseMotm) || 0,
+            },
             joinedYear: Number(pJoinedYear) || new Date().getFullYear(),
             highlights: pHighlights,
             bio: pBio,
@@ -1440,6 +1537,15 @@ export default function AdminDashboardClient({
           isCaptain: pIsCaptain,
           isLegend: pIsLegend,
           matchesPlayed: Number(pMatches) || 0,
+          baseStats: {
+            runs: Number(pBaseRuns) || 0,
+            wickets: Number(pBaseWickets) || 0,
+            catches: Number(pBaseCatches) || 0,
+            runOuts: Number(pBaseRunOuts) || 0,
+            goals: Number(pBaseGoals) || 0,
+            assists: Number(pBaseAssists) || 0,
+            motm: Number(pBaseMotm) || 0,
+          },
           joinedYear: Number(pJoinedYear) || new Date().getFullYear(),
           highlights: pHighlights,
           bio: pBio,
@@ -1463,6 +1569,14 @@ export default function AdminDashboardClient({
       setPBio("");
       setPFacebookUrl("");
       setPWhatsappUrl("");
+      setPMatches("0");
+      setPBaseRuns("0");
+      setPBaseWickets("0");
+      setPBaseCatches("0");
+      setPBaseRunOuts("0");
+      setPBaseGoals("0");
+      setPBaseAssists("0");
+      setPBaseMotm("0");
       setPJoinedYear(String(new Date().getFullYear()));
       setPFile(null);
       setPCompressInfo("");
@@ -2944,6 +3058,8 @@ export default function AdminDashboardClient({
                                   setLiveBowlerId(bId);
                                   setOverJustEnded(false);
     setExtraDrawer(null);
+    setWicketFielderId("");
+    setRoFielderId("");
     setScorerSubTab("scorer");
                                   if (m._id && m.status === "live") {
                                     void persistLiveSnapshot(m._id, {
@@ -2983,6 +3099,8 @@ export default function AdminDashboardClient({
                                   setLiveBowlerId(bId);
                                   setOverJustEnded(false);
     setExtraDrawer(null);
+    setWicketFielderId("");
+    setRoFielderId("");
     setScorerSubTab("scorer");
                                   if (m._id && m.status === "live") {
                                     void persistLiveSnapshot(m._id, {
@@ -3435,10 +3553,21 @@ export default function AdminDashboardClient({
                                       key={b}
                                       type="button"
                                       disabled={scoringLocked}
-                                      onClick={() => recordLiveBall(m._id!, b)}
+                                      onClick={() => {
+                                        if (b === "W") {
+                                          setWicketFielderId("");
+                                          setExtraDrawer((prev) =>
+                                            prev === "wicket" ? null : "wicket"
+                                          );
+                                        } else {
+                                          recordLiveBall(m._id!, b);
+                                        }
+                                      }}
                                       className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors min-h-[40px] min-w-[44px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                                         b === "W"
-                                          ? "bg-red-600 text-white hover:bg-red-700"
+                                          ? extraDrawer === "wicket"
+                                            ? "bg-red-700 text-white ring-2 ring-red-300"
+                                            : "bg-red-600 text-white hover:bg-red-700"
                                           : b === "4" || b === "6"
                                           ? "bg-[#135604] text-[#ACF771] hover:bg-[#2E6F1E]"
                                           : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#7AC143]"
@@ -3548,8 +3677,130 @@ export default function AdminDashboardClient({
                             )}
                           </div>
 
+                          {extraDrawer === "wicket" && (
+                            <div className="rounded-xl bg-red-500/10 border border-red-500/40 p-3 flex flex-col gap-2.5">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="text-xs font-bold text-red-700 dark:text-red-300">
+                                  🏏 {t("How was the batsman out? (ICC Rules)", "কিভাবে আউট হয়েছে? (আইসিসি নিয়ম)")}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setExtraDrawer(null)}
+                                  className="text-[11px] font-semibold text-[var(--text-muted)] hover:underline cursor-pointer"
+                                >
+                                  ✕ {t("Cancel", "বাতিল")}
+                                </button>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                <label className="text-[11px] font-semibold text-[var(--text-primary)]">
+                                  {t("Fielder / Catcher / Keeper:", "ফিল্ডার / ক্যাচার / কিপার:")}
+                                </label>
+                                <select
+                                  value={wicketFielderId}
+                                  onChange={(e) => setWicketFielderId(e.target.value)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] min-w-[160px]"
+                                >
+                                  <option value="">
+                                    {t("Select fielder (optional)", "ফিল্ডার বাছাই করুন (ঐচ্ছিক)")}
+                                  </option>
+                                  {(liveBattingTeam === "pragati"
+                                    ? completingOppSquad
+                                    : completingSquad
+                                  ).map((fp) => (
+                                    <option key={fp.playerId} value={fp.playerId}>
+                                      #{fp.jerseyNumber} {fp.playerName}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    recordLiveBall(m._id!, "W", {
+                                      dismissalKind: "caught",
+                                      fielderId: wicketFielderId || undefined,
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                                >
+                                  🧤 {t("Caught (c Fielder)", "ক্যাচ আউট")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    recordLiveBall(m._id!, "W", {
+                                      dismissalKind: "bowled",
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                                >
+                                  🎯 {t("Bowled", "বোল্ড")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    recordLiveBall(m._id!, "W", {
+                                      dismissalKind: "lbw",
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                                >
+                                  🦵 {t("LBW", "এলবিডব্লিউ")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    recordLiveBall(m._id!, "W", {
+                                      dismissalKind: "stumped",
+                                      fielderId: wicketFielderId || undefined,
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                                >
+                                  ⚡ {t("Stumped", "স্টাম্পড")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    recordLiveBall(m._id!, "W", {
+                                      dismissalKind: "hitwicket",
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-700 text-white hover:bg-red-800 cursor-pointer"
+                                >
+                                  {t("Hit Wicket", "হিট উইকেট")}
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
                           {extraDrawer === "out" && (
                             <div className="rounded-xl bg-red-500/10 border border-red-500/40 p-2.5 flex flex-col gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[11px] font-bold text-red-700 dark:text-red-300">
+                                  🏃 {t("Run-Out Fielder (No bowler wicket):", "রান-আউট ফিল্ডার (বোলার উইকেট পাবে না):")}
+                                </span>
+                                <select
+                                  value={roFielderId}
+                                  onChange={(e) => setRoFielderId(e.target.value)}
+                                  className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] min-w-[150px]"
+                                >
+                                  <option value="">
+                                    {t("Select fielder (optional)", "ফিল্ডার বাছাই করুন (ঐচ্ছিক)")}
+                                  </option>
+                                  {(liveBattingTeam === "pragati"
+                                    ? completingOppSquad
+                                    : completingSquad
+                                  ).map((fp) => (
+                                    <option key={fp.playerId} value={fp.playerId}>
+                                      #{fp.jerseyNumber} {fp.playerName}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-[11px] font-bold text-red-700 dark:text-red-300 mr-1">
                                   {t("Run Out Striker:", "রান আউট (স্ট্রাইকার):")}
@@ -3568,6 +3819,8 @@ export default function AdminDashboardClient({
                                     onClick={() =>
                                       recordLiveBall(m._id!, opt.tok, {
                                         outTarget: "striker",
+                                        dismissalKind: "runout",
+                                        fielderId: roFielderId || undefined,
                                       })
                                     }
                                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
@@ -3593,6 +3846,8 @@ export default function AdminDashboardClient({
                                     onClick={() =>
                                       recordLiveBall(m._id!, opt.tok, {
                                         outTarget: "nonStriker",
+                                        dismissalKind: "runout",
+                                        fielderId: roFielderId || undefined,
                                       })
                                     }
                                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
@@ -4089,6 +4344,23 @@ export default function AdminDashboardClient({
                                         setCompletingSquad((prev) =>
                                           prev.map((s, i) =>
                                             i === idx ? { ...s, catches: v } : s
+                                          )
+                                        );
+                                      }}
+                                      className="w-11 px-1.5 py-1 rounded bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+                                    />
+                                  </label>
+                                  <label className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                                    RO
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={entry.runOuts ?? 0}
+                                      onChange={(e) => {
+                                        const v = Number(e.target.value) || 0;
+                                        setCompletingSquad((prev) =>
+                                          prev.map((s, i) =>
+                                            i === idx ? { ...s, runOuts: v } : s
                                           )
                                         );
                                       }}
@@ -4980,6 +5252,92 @@ export default function AdminDashboardClient({
                   className="w-full min-w-0 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
                 />
               </label>
+            </div>
+
+            <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 flex flex-col gap-2.5">
+              <div>
+                <p className="text-xs font-bold text-[var(--text-primary)]">
+                  📊 {t("Past Career Stats (Before Website)", "পূর্বের ক্যারিয়ার পরিসংখ্যান (ওয়েবসাইটের আগে)")}
+                </p>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {t(
+                    "Enter existing stats by hand now. Future matches scored on the site will automatically add on top of these numbers.",
+                    "আগের পরিসংখ্যান হাতে লিখে দিন। ভবিষ্যতের সব ম্যাচের স্কোর অটোমেটিক এর সাথে যোগ হবে।"
+                  )}
+                </p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {t("Past Runs", "আগের রান")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={pBaseRuns}
+                    onChange={(e) => setPBaseRuns(e.target.value)}
+                    className="w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {t("Past Wickets", "আগের উইকেট")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={pBaseWickets}
+                    onChange={(e) => setPBaseWickets(e.target.value)}
+                    className="w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {t("Past Catches", "আগের ক্যাচ")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={pBaseCatches}
+                    onChange={(e) => setPBaseCatches(e.target.value)}
+                    className="w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {t("Past Run-Outs", "আগের রান-আউট")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={pBaseRunOuts}
+                    onChange={(e) => setPBaseRunOuts(e.target.value)}
+                    className="w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {t("Past MOTM 🏆", "আগের ম্যাচ সেরা")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={pBaseMotm}
+                    onChange={(e) => setPBaseMotm(e.target.value)}
+                    className="w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {t("Past Goals (FB)", "আগের গোল")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={pBaseGoals}
+                    onChange={(e) => setPBaseGoals(e.target.value)}
+                    className="w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {t("Past Assists (FB)", "আগের অ্যাসিস্ট")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={pBaseAssists}
+                    onChange={(e) => setPBaseAssists(e.target.value)}
+                    className="w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+              </div>
             </div>
 
             <input

@@ -196,6 +196,8 @@ function aggregatePlayerMatchStats(
           runs: 0,
           wickets: 0,
           catches: 0,
+          runOuts: 0,
+          stumpings: 0,
           goals: 0,
           assists: 0,
           motm: 0,
@@ -207,6 +209,8 @@ function aggregatePlayerMatchStats(
       stats.runs += entry.runs || 0;
       stats.wickets += entry.wickets || 0;
       stats.catches += entry.catches || 0;
+      stats.runOuts += entry.runOuts || 0;
+      stats.stumpings += entry.stumpings || 0;
       stats.goals += entry.goals || 0;
       stats.assists += entry.assists || 0;
       if (entry.isMotm) stats.motm += 1;
@@ -219,6 +223,8 @@ function aggregatePlayerMatchStats(
         runs: entry.runs || 0,
         wickets: entry.wickets || 0,
         catches: entry.catches || 0,
+        runOuts: entry.runOuts || 0,
+        stumpings: entry.stumpings || 0,
         goals: entry.goals || 0,
         assists: entry.assists || 0,
         isMotm: Boolean(entry.isMotm),
@@ -234,18 +240,45 @@ function attachStatsToPlayer(
   statsMap: Map<string, PlayerMatchStats>
 ): Player {
   const baseMatches = player.matchesPlayed || 0;
+  const base = player.baseStats || {};
   const stats = player._id ? statsMap.get(player._id) : undefined;
-  if (!stats) {
+  const hasBase = Boolean(
+    baseMatches > 0 ||
+      (base.runs || 0) > 0 ||
+      (base.wickets || 0) > 0 ||
+      (base.catches || 0) > 0 ||
+      (base.runOuts || 0) > 0 ||
+      (base.stumpings || 0) > 0 ||
+      (base.goals || 0) > 0 ||
+      (base.assists || 0) > 0 ||
+      (base.motm || 0) > 0
+  );
+
+  if (!stats && !hasBase) {
     return {
       ...player,
       baseMatchesPlayed: baseMatches,
     };
   }
+
+  const combinedStats: PlayerMatchStats = {
+    matches: baseMatches + (stats?.matches || 0),
+    runs: (base.runs || 0) + (stats?.runs || 0),
+    wickets: (base.wickets || 0) + (stats?.wickets || 0),
+    catches: (base.catches || 0) + (stats?.catches || 0),
+    runOuts: (base.runOuts || 0) + (stats?.runOuts || 0),
+    stumpings: (base.stumpings || 0) + (stats?.stumpings || 0),
+    goals: (base.goals || 0) + (stats?.goals || 0),
+    assists: (base.assists || 0) + (stats?.assists || 0),
+    motm: (base.motm || 0) + (stats?.motm || 0),
+    recentMatches: stats?.recentMatches || [],
+  };
+
   return {
     ...player,
     baseMatchesPlayed: baseMatches,
-    matchesPlayed: baseMatches + stats.matches,
-    matchStats: stats,
+    matchesPlayed: combinedStats.matches,
+    matchStats: combinedStats,
   };
 }
 
