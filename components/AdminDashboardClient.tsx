@@ -6,7 +6,6 @@ import {
   CalendarPlus,
   CheckCircle2,
   Crown,
-  Globe,
   ImagePlus,
   Lock,
   LogOut,
@@ -34,8 +33,6 @@ import type {
   AgeTrack,
   ClubField,
   ClubMember,
-  FacebookPost,
-  FacebookPostType,
   GalleryImage,
   Match,
   MatchPlayerStat,
@@ -112,7 +109,6 @@ interface AdminDashboardClientProps {
   initialGallery: GalleryImage[];
   initialMembers: ClubMember[];
   initialFields: ClubField[];
-  initialFacebookPosts: FacebookPost[];
   initialSquadBanner?: SquadBanner;
 }
 
@@ -123,7 +119,6 @@ export default function AdminDashboardClient({
   initialGallery,
   initialMembers,
   initialFields,
-  initialFacebookPosts,
   initialSquadBanner,
 }: AdminDashboardClientProps) {
   const { t } = useLanguage();
@@ -133,8 +128,8 @@ export default function AdminDashboardClient({
   const [authLoading, setAuthLoading] = useState(false);
 
   const [tab, setTab] = useState<
-    "gallery" | "matches" | "players" | "members" | "fields" | "facebook"
-  >("gallery");
+    "gallery" | "matches" | "players" | "members" | "fields"
+  >("matches");
 
   // Full Squad Banner state
   const [squadBanner, setSquadBanner] = useState<SquadBanner>(
@@ -162,8 +157,7 @@ export default function AdminDashboardClient({
       tParam === "matches" ||
       tParam === "players" ||
       tParam === "members" ||
-      tParam === "fields" ||
-      tParam === "facebook"
+      tParam === "fields"
     ) {
       queueMicrotask(() => setTab(tParam));
     }
@@ -178,17 +172,6 @@ export default function AdminDashboardClient({
   const [gallery, setGallery] = useState<GalleryImage[]>(initialGallery);
   const [members, setMembers] = useState<ClubMember[]>(initialMembers);
   const [fields, setFields] = useState<ClubField[]>(initialFields);
-  const [facebookPosts, setFacebookPosts] =
-    useState<FacebookPost[]>(initialFacebookPosts);
-
-  // Featured Facebook post form state
-  const [fbUrl, setFbUrl] = useState("");
-  const [fbTitle, setFbTitle] = useState("");
-  const [fbTitleBn, setFbTitleBn] = useState("");
-  const [fbType, setFbType] = useState<FacebookPostType>("post");
-  const [fbDateLabel, setFbDateLabel] = useState("");
-  const [fbSaving, setFbSaving] = useState(false);
-  const [editingFbId, setEditingFbId] = useState<string | null>(null);
 
   // Field photo upload state
   const [selectedFieldId, setSelectedFieldId] = useState<string>(
@@ -2057,18 +2040,6 @@ export default function AdminDashboardClient({
       <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1.5 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0">
         <button
           type="button"
-          onClick={() => setTab("gallery")}
-          className={`shrink-0 inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
-            tab === "gallery"
-              ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
-              : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
-          }`}
-        >
-          <ImagePlus className="w-4 h-4" />
-          {t(`Old Images (${gallery.length})`, `পুরোনো ছবি (${gallery.length})`)}
-        </button>
-        <button
-          type="button"
           onClick={() => setTab("matches")}
           className={`shrink-0 inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
             tab === "matches"
@@ -2077,7 +2048,7 @@ export default function AdminDashboardClient({
           }`}
         >
           <CalendarPlus className="w-4 h-4" />
-          {t(`Matches (${matches.length})`, `খেলা ও সময়সীমা (${matches.length})`)}
+          {t(`Matches (${matches.length})`, `খেলা (${matches.length})`)}
         </button>
         <button
           type="button"
@@ -2101,7 +2072,24 @@ export default function AdminDashboardClient({
           }`}
         >
           <Users className="w-4 h-4" />
-          {t(`Members & Committee (${members.length})`, `সদস্য ও কমিটি (${members.length})`)}
+          {t(`Members (${members.length})`, `সদস্য (${members.length})`)}
+          {members.filter((mb) => mb.status === "pending").length > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-[#183800]">
+              {members.filter((mb) => mb.status === "pending").length}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("gallery")}
+          className={`shrink-0 inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer min-h-[40px] ${
+            tab === "gallery"
+              ? "bg-[#135604] text-white dark:bg-[#91D87A] dark:text-[#063900]"
+              : "bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
+          }`}
+        >
+          <ImagePlus className="w-4 h-4" />
+          {t(`Old Images (${gallery.length})`, `পুরোনো ছবি (${gallery.length})`)}
         </button>
         <button
           type="button"
@@ -2113,9 +2101,46 @@ export default function AdminDashboardClient({
           }`}
         >
           <MapPin className="w-4 h-4" />
-          {t(`Fields & Training (${fields.length})`, `মাঠ ও অনুশীলন (${fields.length})`)}
+          {t(`Fields (${fields.length})`, `মাঠ (${fields.length})`)}
         </button>
       </div>
+
+      {/* Quick Action Bar for Live Match or Pending Members */}
+      {(matches.some((m) => m.status === "live") ||
+        members.some((mb) => mb.status === "pending")) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {matches
+            .filter((m) => m.status === "live")
+            .slice(0, 2)
+            .map((lm) => (
+              <button
+                key={`quick-live-${lm._id}`}
+                type="button"
+                onClick={() => {
+                  setTab("matches");
+                  if (lm._id) openScorecardEditor(lm);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer shadow-sm"
+              >
+                <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                {t(`LIVE: ${lm.title}`, `লাইভ: ${lm.title}`)} →
+              </button>
+            ))}
+          {members.filter((mb) => mb.status === "pending").length > 0 && (
+            <button
+              type="button"
+              onClick={() => setTab("members")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-[#183800] hover:bg-amber-300 cursor-pointer shadow-sm"
+            >
+              ⏳{" "}
+              {t(
+                `${members.filter((mb) => mb.status === "pending").length} Pending Member(s) — Review`,
+                `${members.filter((mb) => mb.status === "pending").length}টি নতুন সদস্য আবেদন`
+              )}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* TAB 1: GALLERY UPLOAD */}
       {tab === "gallery" && (
@@ -2798,7 +2823,18 @@ export default function AdminDashboardClient({
           </form>
 
           <div className="lg:col-span-7 flex flex-col gap-4">
-            {matches.map((m) => (
+            {[...matches]
+              .sort((a, b) => {
+                const rank = (s: Match["status"]) =>
+                  s === "live" ? 0 : s === "upcoming" ? 1 : 2;
+                const diff = rank(a.status) - rank(b.status);
+                if (diff !== 0) return diff;
+                return (
+                  new Date(a.matchDate).getTime() -
+                  new Date(b.matchDate).getTime()
+                );
+              })
+              .map((m) => (
               <div
                 key={m._id}
                 className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 flex flex-col gap-3"
@@ -6187,322 +6223,6 @@ export default function AdminDashboardClient({
         </div>
       )}
 
-      {/* TAB 6: FACEBOOK POSTS & REELS */}
-      {tab === "facebook" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setStatusMsg(null);
-              setFbSaving(true);
-              try {
-                const res = await fetch(
-                  editingFbId
-                    ? `/api/facebook-posts/${editingFbId}`
-                    : "/api/facebook-posts",
-                  {
-                    method: editingFbId ? "PATCH" : "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      url: fbUrl,
-                      title: fbTitle,
-                      titleBn: fbTitleBn,
-                      type: fbType,
-                      dateLabel: fbDateLabel,
-                    }),
-                  }
-                );
-                const data = await res.json();
-                if (!res.ok) {
-                  setStatusMsg({
-                    type: "err",
-                    text: data.error || t("Failed to save Facebook post.", "ফেসবুক পোস্ট সংরক্ষণ করা যায়নি।"),
-                  });
-                  return;
-                }
-                if (editingFbId) {
-                  setFacebookPosts((prev) =>
-                    prev.map((p) => (p._id === editingFbId ? data.post : p))
-                  );
-                  setEditingFbId(null);
-                  setStatusMsg({
-                    type: "ok",
-                    text: t("Facebook post updated!", "ফেসবুক পোস্ট আপডেট হয়েছে!"),
-                  });
-                } else {
-                  setFacebookPosts((prev) => [data.post, ...prev]);
-                  setStatusMsg({
-                    type: "ok",
-                    text: t("Facebook post added to website!", "ফেসবুক পোস্ট ওয়েবসাইটে যোগ হয়েছে!"),
-                  });
-                }
-                setFbUrl("");
-                setFbTitle("");
-                setFbTitleBn("");
-                setFbDateLabel("");
-              } catch {
-                setStatusMsg({
-                  type: "err",
-                  text: t("Network error while saving.", "সংরক্ষণে নেটওয়ার্ক সমস্যা হয়েছে।"),
-                });
-              } finally {
-                setFbSaving(false);
-              }
-            }}
-            className="lg:col-span-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 self-start"
-          >
-            <h2 className="font-[family-name:var(--font-barlow-condensed)] font-bold uppercase text-2xl text-[var(--text-primary)]">
-              {t("Pin Facebook Post / Reel", "ফেসবুক পোস্ট / রিল যোগ করুন")}
-            </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              {t(
-                "Paste any public Facebook post, photo, video, reel, or event link to feature it on the home page alongside the live Facebook feed.",
-                "যেকোনো পাবলিক ফেসবুক পোস্ট, ছবি, ভিডিও, রিল বা ইভেন্টের লিংক এখানে দিন — এটি হোমপেজের লাইভ ফিডের সাথে দেখাবে।"
-              )}
-            </p>
-
-            <div>
-              <label className="text-xs font-semibold text-[var(--text-secondary)]">
-                {t("Facebook URL *", "ফেসবুক লিংক *")}
-              </label>
-              <input
-                type="url"
-                required
-                value={fbUrl}
-                onChange={(e) => setFbUrl(e.target.value)}
-                placeholder="https://www.facebook.com/..."
-                className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
-              />
-            </div>
-
-            {opponentClubs.length > 0 && (
-              <div className="rounded-xl bg-[#7AC143]/10 border border-[#7AC143]/40 p-3 flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold text-[#135604] dark:text-[#ACF771]">
-                  ⚡{" "}
-                  {t(
-                    "Quick Fill from Saved Club (Logo + Squad)",
-                    "সেভ করা ক্লাব থেকে অটো-ফিল (লোগো ও খেলোয়াড়)"
-                  )}
-                </span>
-                <select
-                  value={selectedSavedClubId}
-                  onChange={(e) => {
-                    const cid = e.target.value;
-                    setSelectedSavedClubId(cid);
-                    const club = opponentClubs.find((c) => c._id === cid);
-                    if (!club) return;
-                    setMOpponent(club.name);
-                    setMOpponentBn(club.nameBn || "");
-                    setMOpponentLogoUrl(club.logoUrl || "");
-                    setMOpponentLogoFile(null);
-                    setMOppSquad(
-                      (club.players || []).map((p, idx) => ({
-                        playerId: `opp-${Date.now()}-${idx}`,
-                        playerName: p.name,
-                        jerseyNumber: p.jerseyNumber || idx + 1,
-                        runs: 0,
-                        ballsFaced: 0,
-                        fours: 0,
-                        sixes: 0,
-                        oversBowled: "",
-                        runsConceded: 0,
-                        wickets: 0,
-                        catches: 0,
-                      }))
-                    );
-                  }}
-                  className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold"
-                >
-                  <option value="">
-                    {t(
-                      "-- Select Saved Opponent Club --",
-                      "-- সেভ করা ক্লাব বেছে নিন --"
-                    )}
-                  </option>
-                  {opponentClubs.map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.name} ({c.players?.length || 0}{" "}
-                      {t("players", "খেলোয়াড়")})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {t("Type", "ধরন")}
-                </label>
-                <select
-                  value={fbType}
-                  onChange={(e) => setFbType(e.target.value as FacebookPostType)}
-                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
-                >
-                  <option value="post">{t("Post", "পোস্ট")}</option>
-                  <option value="video">{t("Video", "ভিডিও")}</option>
-                  <option value="reel">{t("Reel", "রিল")}</option>
-                  <option value="photo">{t("Photo", "ছবি")}</option>
-                  <option value="event">{t("Event", "ইভেন্ট")}</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {t("Date (optional)", "তারিখ (ঐচ্ছিক)")}
-                </label>
-                <input
-                  type="text"
-                  value={fbDateLabel}
-                  onChange={(e) => setFbDateLabel(e.target.value)}
-                  placeholder="Dec 19, 2026"
-                  className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-[var(--text-secondary)]">
-                {t("Title (English) *", "শিরোনাম (ইংরেজি) *")}
-              </label>
-              <input
-                type="text"
-                required
-                value={fbTitle}
-                onChange={(e) => setFbTitle(e.target.value)}
-                placeholder="e.g. Friday Friendly Match Highlights"
-                className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-[var(--text-secondary)]">
-                {t("Title (Bangla)", "শিরোনাম (বাংলা)")}
-              </label>
-              <input
-                type="text"
-                value={fbTitleBn}
-                onChange={(e) => setFbTitleBn(e.target.value)}
-                placeholder="যেমন: শুক্রবার প্রীতি ম্যাচের হাইলাইটস"
-                className="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-sm"
-              />
-            </div>
-
-            <div className="mt-2 flex items-center gap-2">
-              <button
-                type="submit"
-                disabled={fbSaving}
-                className="flex-1 py-3 rounded-xl font-bold text-sm bg-[#1877F2] text-white hover:bg-[#1464D0] disabled:opacity-60 transition-colors cursor-pointer"
-              >
-                {fbSaving
-                  ? t("Saving...", "সংরক্ষণ হচ্ছে...")
-                  : editingFbId
-                  ? t("Save Changes", "পরিবর্তন সংরক্ষণ করুন")
-                  : t("Add Facebook Post", "ফেসবুক পোস্ট যোগ করুন")}
-              </button>
-              {editingFbId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingFbId(null);
-                    setFbUrl("");
-                    setFbTitle("");
-                    setFbTitleBn("");
-                    setFbDateLabel("");
-                  }}
-                  className="px-4 py-3 rounded-xl font-bold text-sm bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)] cursor-pointer"
-                >
-                  {t("Cancel", "বাতিল")}
-                </button>
-              )}
-            </div>
-          </form>
-
-          <div className="lg:col-span-7 flex flex-col gap-3">
-            <h3 className="font-bold text-lg text-[var(--text-primary)]">
-              {t(
-                `Featured Facebook Posts (${facebookPosts.length})`,
-                `নির্বাচিত ফেসবুক পোস্ট (${facebookPosts.length})`
-              )}
-            </h3>
-            {facebookPosts.length === 0 ? (
-              <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 text-sm text-[var(--text-muted)]">
-                {t(
-                  "No featured Facebook posts yet. The Live Facebook Page feed still appears automatically on the Home page!",
-                  "এখনো কোনো নির্দিষ্ট ফেসবুক পোস্ট যোগ করা হয়নি। তবে হোমপেজে লাইভ ফেসবুক পেজ ফিড স্বয়ংক্রিয়ভাবে দেখানো হচ্ছে!"
-                )}
-              </div>
-            ) : (
-              facebookPosts.map((post) => (
-                <div
-                  key={post._id || post.url}
-                  className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 flex items-center justify-between gap-4"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                      <span className="px-2 py-0.5 rounded-full bg-[#1877F2]/15 text-[#1877F2] font-semibold uppercase">
-                        {post.type}
-                      </span>
-                      {post.dateLabel && <span>{post.dateLabel}</span>}
-                    </div>
-                    <p className="font-bold text-sm text-[var(--text-primary)] truncate mt-1">
-                      {post.title}
-                    </p>
-                    <a
-                      href={post.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-[#1877F2] hover:underline truncate block"
-                    >
-                      {post.url}
-                    </a>
-                  </div>
-                  {post._id && (
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingFbId(post._id || null);
-                          setFbUrl(post.url || "");
-                          setFbTitle(post.title || "");
-                          setFbTitleBn(post.titleBn || "");
-                          setFbType(post.type || "post");
-                          setFbDateLabel(post.dateLabel || "");
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                        className="p-2 rounded-xl text-[#135604] dark:text-[#91D87A] hover:bg-[var(--bg-surface-low)] transition-colors cursor-pointer"
-                        aria-label="Edit Facebook post"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const res = await fetch(`/api/facebook-posts/${post._id}`, {
-                            method: "DELETE",
-                          });
-                          if (res.ok) {
-                            setFacebookPosts((prev) =>
-                              prev.filter((p) => p._id !== post._id)
-                            );
-                            setStatusMsg({
-                              type: "ok",
-                              text: t("Facebook post removed.", "ফেসবুক পোস্ট মুছে ফেলা হয়েছে।"),
-                            });
-                          }
-                        }}
-                        className="p-2 rounded-xl text-[#BA1A1A] hover:bg-[#BA1A1A]/10 transition-colors cursor-pointer"
-                        aria-label="Delete Facebook post"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
