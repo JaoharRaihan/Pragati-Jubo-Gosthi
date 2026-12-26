@@ -182,6 +182,38 @@ export default function PlayersClient({
               </span>
             </div>
           </div>
+
+          {player.matchStats &&
+            (player.matchStats.runs > 0 ||
+              player.matchStats.wickets > 0 ||
+              player.matchStats.catches > 0 ||
+              (player.matchStats.runOuts ?? 0) > 0 ||
+              player.matchStats.goals > 0 ||
+              player.matchStats.assists > 0) && (
+              <div className="w-full mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-[#ACF771]">
+                {player.sport === "Football" ? (
+                  <>
+                    <span>⚽ {player.matchStats.goals}G</span>
+                    <span>•</span>
+                    <span>🎯 {player.matchStats.assists}A</span>
+                  </>
+                ) : (
+                  <>
+                    <span>🏏 {player.matchStats.runs}R</span>
+                    <span>•</span>
+                    <span>⚾ {player.matchStats.wickets}W</span>
+                    <span>•</span>
+                    <span>🧤 {player.matchStats.catches}C</span>
+                    {(player.matchStats.runOuts ?? 0) > 0 && (
+                      <>
+                        <span>•</span>
+                        <span>🏃 {player.matchStats.runOuts}RO</span>
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
         </div>
       </Link>
     );

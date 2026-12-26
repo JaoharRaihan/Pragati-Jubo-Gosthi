@@ -5645,6 +5645,11 @@ export default function AdminDashboardClient({
                     <p className="text-xs text-[var(--text-muted)]">
                       {p.sport} • {p.role}
                     </p>
+                    <p className="text-[11px] font-semibold text-[#135604] dark:text-[#91D87A] mt-0.5">
+                      {p.sport === "Football"
+                        ? `${p.matchesPlayed}M • ${p.matchStats?.goals ?? p.baseStats?.goals ?? 0}G • ${p.matchStats?.assists ?? p.baseStats?.assists ?? 0}A`
+                        : `${p.matchesPlayed}M • ${p.matchStats?.runs ?? p.baseStats?.runs ?? 0}R • ${p.matchStats?.wickets ?? p.baseStats?.wickets ?? 0}W • ${p.matchStats?.catches ?? p.baseStats?.catches ?? 0}C${(p.matchStats?.runOuts ?? p.baseStats?.runOuts ?? 0) > 0 ? ` • ${p.matchStats?.runOuts ?? p.baseStats?.runOuts ?? 0}RO` : ""}`}
+                    </p>
                   </div>
                 </div>
                 {p._id && (

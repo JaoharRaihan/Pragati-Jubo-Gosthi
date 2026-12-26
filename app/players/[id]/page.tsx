@@ -253,6 +253,49 @@ export default async function PlayerProfilePage({
                 <p className="text-base sm:text-lg text-[#D6E2CB] font-medium mt-2">
                   <T en={player.role} bn={player.roleBn || player.role} />
                 </p>
+                {player.matchStats &&
+                  (player.matchStats.runs > 0 ||
+                    player.matchStats.wickets > 0 ||
+                    player.matchStats.catches > 0 ||
+                    (player.matchStats.runOuts ?? 0) > 0 ||
+                    player.matchStats.goals > 0 ||
+                    player.matchStats.assists > 0 ||
+                    player.matchStats.motm > 0) && (
+                    <div className="flex flex-wrap items-center gap-2 mt-4">
+                      {player.sport === "Football" ? (
+                        <>
+                          <span className="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-[#7AC143]/50 text-[#ACF771]">
+                            ⚽ {player.matchStats.goals} <T en="Goals" bn="গোল" />
+                          </span>
+                          <span className="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-[#7AC143]/50 text-[#ACF771]">
+                            🎯 {player.matchStats.assists} <T en="Assists" bn="অ্যাসিস্ট" />
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-[#7AC143]/50 text-[#ACF771]">
+                            🏏 {player.matchStats.runs} <T en="Runs" bn="রান" />
+                          </span>
+                          <span className="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-[#7AC143]/50 text-[#ACF771]">
+                            ⚾ {player.matchStats.wickets} <T en="Wickets" bn="উইকেট" />
+                          </span>
+                          <span className="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-[#7AC143]/50 text-[#ACF771]">
+                            🧤 {player.matchStats.catches} <T en="Catches" bn="ক্যাচ" />
+                          </span>
+                          {(player.matchStats.runOuts ?? 0) > 0 && (
+                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-[#7AC143]/50 text-[#ACF771]">
+                              🏃 {player.matchStats.runOuts} <T en="Run-Outs" bn="রান-আউট" />
+                            </span>
+                          )}
+                        </>
+                      )}
+                      {player.matchStats.motm > 0 && (
+                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 border border-amber-400/50 text-[#FDE047]">
+                          🏆 {player.matchStats.motm} MOTM
+                        </span>
+                      )}
+                    </div>
+                  )}
               </div>
             </div>
 
@@ -465,6 +508,13 @@ export default async function PlayerProfilePage({
                   </span>
                 </div>
               </div>
+
+              <p className="text-[11px] text-[var(--text-muted)]">
+                <T
+                  en="Career totals combine historical stats entered by Club Admin and all live/completed matches scored on the website."
+                  bn="ক্যারিয়ার পরিসংখ্যান ক্লাব অ্যাডমিনের যুক্ত পূর্বের রেকর্ড এবং ওয়েবসাইটের লাইভ/সম্পন্ন ম্যাচগুলোর সমন্বয়ে স্বয়ংক্রিয়ভাবে আপডেট হয়।"
+                />
+              </p>
 
               {player.matchStats.recentMatches.length > 0 && (
                 <div className="rounded-2xl bg-[var(--bg-surface-low)] border border-[var(--border-subtle)] p-3.5 flex flex-col gap-2">
